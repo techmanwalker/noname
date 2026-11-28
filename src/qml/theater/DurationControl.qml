@@ -82,17 +82,9 @@ RowLayout {
         easing.type: Easing.Linear
     }
 
-    // Helper function to format seconds as mm:ss
-    function formatTime(ms: double): string {
-        let totalSeconds = Math.floor(ms / 1000)
-        let minutes = Math.floor(totalSeconds / 60)
-        let seconds = totalSeconds % 60
-        return minutes + ":" + (seconds < 10 ? "0" : "") + seconds
-    }
-
     Label {
         id: currentTime
-        text: root.formatTime(slider.value) // passive
+        text: PlayerPresenter.printableTime (slider.value) // passive
 
         font.weight: Font.Medium
 
@@ -174,7 +166,7 @@ RowLayout {
 
     Label {
         id: maximumTime
-        text: root.formatTime(root.stateModel.duration_ms)
+        text: PlayerPresenter.printableTime (root.stateModel.duration_ms)
 
         font.weight: Font.Medium
 

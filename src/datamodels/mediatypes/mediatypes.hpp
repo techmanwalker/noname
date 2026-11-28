@@ -124,3 +124,6 @@ fromBase64Url (const QByteArray &base64url);
 
 bool
 isBase64Url (const QByteArray &s);
+
+QString
+printable_time (quint64 ms);

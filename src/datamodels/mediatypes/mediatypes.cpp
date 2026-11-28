@@ -7,13 +7,6 @@
 
 Q_LOGGING_CATEGORY(l_mediatypes, "mediatypes")
 
-namespace {
-
-constexpr auto base64url_encode_options =
-    QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals;
-constexpr auto base64url_decode_options =
-    QByteArray::Base64UrlEncoding;
-
 QString
 printable_time (quint64 ms)
 {
@@ -29,6 +22,12 @@ printable_time (quint64 ms)
         (ss < 10 ? "0" : "") + QString::number(ss);
 }
 
+namespace {
+
+constexpr auto base64url_encode_options =
+    QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals;
+constexpr auto base64url_decode_options =
+    QByteArray::Base64UrlEncoding;
 }
 
 std::optional<QByteArray>

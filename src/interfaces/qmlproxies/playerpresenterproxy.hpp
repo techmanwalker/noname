@@ -106,6 +106,10 @@ public:
         return call_or(0.5, &PlayerPresenter::backdrop_lightness_for_rect, rect);
     }
 
+    Q_INVOKABLE QString printableTime (quint64 ms) {
+        return printable_time(ms);
+    }
+
 
 signals:
     void trackChanged();
