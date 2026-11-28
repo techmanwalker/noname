@@ -154,6 +154,7 @@ song_factory_impl::execute_extraction(QPromise<Types::Track> &promise)
     song.genre  = to_qstring(tag->genre());
     song.year   = tag->year();
 
+    song.fileformat = QMimeDatabase().mimeTypeForFile(m_source.toLocalFile(), QMimeDatabase::MatchContent).name();
     song.channels    = props->channels();
     song.sample_rate = props->sampleRate();
 
