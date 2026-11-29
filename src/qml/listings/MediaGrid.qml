@@ -52,6 +52,8 @@ GridView {
 
     clip: true
 
+    KineticWheel { flickable: root }
+
     // Reduce frame drops while scrolling
     displayMarginBeginning: 1000
     displayMarginEnd: 1000

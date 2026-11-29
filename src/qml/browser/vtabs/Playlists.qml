@@ -79,6 +79,8 @@ ColumnLayout {
                         Layout.fillWidth: true
             Layout.fillHeight: true
 
+            KineticWheel { flickable: pl }
+
             SelectionDrag {
                 id: selectionDrag
                 view: pl

@@ -27,8 +27,11 @@ AutoscrollListView {
     autoscrollCooldownMs: Animations.scroll.playlist.cooldown
     autoscrollPaged: true
 
-    // a drag never makes the ListView "move", so userInteracting is blind to it
-    autoscrollEnabled: !mediaDrag.armed
+    // a drag never makes the ListView "move", so userInteracting is blind to it,
+    // and so is a two-finger gesture until the fingers lift
+    autoscrollEnabled: !mediaDrag.armed && !trackpadScroll.active
+
+    KineticWheel { id: trackpadScroll; flickable: root }
 
     property int scrollBarWidth: Theme.sizes.scrollBarWidth
 

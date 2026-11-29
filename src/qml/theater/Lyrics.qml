@@ -80,6 +80,8 @@ ColumnLayout {
             readonly property color highlightedColor:   lightMode ? Theme.light.texts.highlightedLyric   : Theme.dark.texts.highlightedLyric
             readonly property color unhighlightedColor: lightMode ? Theme.light.texts.unhighlightedLyric : Theme.dark.texts.unhighlightedLyric
 
+            KineticWheel { flickable: lyricsRows_c }
+
             // Extra scroll room so row 0 / the last row can reach dead
             // center too, same as any line in the middle of the list.
 

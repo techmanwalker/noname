@@ -19,6 +19,8 @@ ListView {
 
     clip: true
 
+    KineticWheel { flickable: root; orientation: Qt.Horizontal }
+
     signal trackClicked (track clicked_track)
 
     // selection
