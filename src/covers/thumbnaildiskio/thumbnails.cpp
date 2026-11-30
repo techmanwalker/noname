@@ -22,7 +22,7 @@ namespace { // anonymous
 // path(dirs::thumbnails) is the *directory*; this resolves the per-hash file
 // inside it and guarantees the directory itself exists before use.
 
-// thumbnail encode+write thread pool; uastc is heavy
+// thumbnail encode+write thread pool; jxl with high effort is heavy
 QThreadPool *
 thumbnail_pool ()
 {
@@ -77,7 +77,7 @@ thumbnail_file_exists(
     return QFile::exists(thumbnail_file_path(media_source, target_size));
 }
 
-// Read the file ~/.local/share/<project name>/thumbnails/<hash>.tga and decode it
+// Read the file ~/.local/share/<project name>/thumbnails/<hash>.<ext> and decode it
 QImage
 fetch_thumbnail (
     const QUrl &media_source,
