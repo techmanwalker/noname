@@ -26,14 +26,14 @@ PlayerPresenterLI::PlayerPresenterLI(
     std::shared_ptr<audio_engine> audioengine,
     std::shared_ptr<PlayQueue> playqueue,
     std::shared_ptr<WindowGeometry> windowgeometry,
-    std::shared_ptr<cover_storage> coverprovider
+    std::shared_ptr<cover_storage> coverstorage
 )
     : QObject(parent),
       cm(std::move(confmanager)),
       ae(std::move(audioengine)),
       pq(std::move(playqueue)),
       wi(std::move(windowgeometry)),
-      cp(std::move(coverprovider))
+      cs(std::move(coverstorage))
 {
     connect (this, &PlayerPresenterLI::volume_changed,
              this, &PlayerPresenterLI::handle_volume_changed);
@@ -101,7 +101,7 @@ PlayerPresenterLI::recompute_lightness_levels(const Types::Track &backdrop_sourc
     m_lightness_values_future.cancel();
     const quint64 epoch = ++m_lightness_values_epoch;
 
-    m_lightness_values_future = cp->resolve(backdrop_source.source, {0, 256});
+    m_lightness_values_future = cs->resolve(backdrop_source.source, {0, 256});
 
     return m_lightness_values_future.then([epoch](QImage thumbnail) {
         using namespace covers::lightness;
