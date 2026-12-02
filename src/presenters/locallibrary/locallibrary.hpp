@@ -22,8 +22,7 @@ public:
     // Take a snapshot of the tracks metadata in given directory path
     QFuture<void> take_snapshot (const QString &dir_path);
     QFuture<void> take_snapshots (const QStringList &paths);
-    QFuture<void> retake_all_snapshots ();
-    QFuture<void> snapshot_known_directories () override;
+    QFuture<void> refresh () override;
 
     QStringList paths ();
     QList<Types::Track> flattened () const override; // equivalent to "All Tracks"

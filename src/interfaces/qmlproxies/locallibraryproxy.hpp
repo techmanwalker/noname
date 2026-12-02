@@ -19,8 +19,8 @@ public:
         forward(SIGNAL(refreshFinished()), SIGNAL(refreshFinished()));
     }
 
-    Q_INVOKABLE QFuture<void> snapshot_known_directories() {
-        return call_or(QtFuture::makeReadyVoidFuture(), &LocalLibrary::snapshot_known_directories);
+    Q_INVOKABLE QFuture<void> refresh() {
+        return call_or(QtFuture::makeReadyVoidFuture(), &LocalLibrary::refresh);
     }
     Q_INVOKABLE QList<Types::Track> flattened() const {
         return call(&LocalLibrary::flattened);

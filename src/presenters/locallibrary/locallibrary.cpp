@@ -154,16 +154,7 @@ LocalLibraryLI::take_snapshots (const QStringList &paths)
 }
 
 QFuture<void>
-LocalLibraryLI::retake_all_snapshots ()
-{
-    return take_snapshots(paths())
-    .then(this, [this]() {
-        emit refreshFinished();
-    });
-}
-
-QFuture<void>
-LocalLibraryLI::snapshot_known_directories ()
+LocalLibraryLI::refresh ()
 {
     // This is a full refresh.
 

@@ -202,7 +202,7 @@ main (int argc, char ** argv)
             pq.get(), &PlayQueueLI::handle_tape_ran_out);
 
     // read user's music directories, and load the music library as a whole
-    ll->snapshot_known_directories();
+    ll->refresh();
 
     // load shortcuts and user-defined playlists to display
     sl->read_conf_and_load();
