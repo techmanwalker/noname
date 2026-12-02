@@ -446,6 +446,7 @@ target_link_libraries (locallibrary
     PRIVATE
         diskio
         configuration_in
+        mediasort
         rolecompiler
         songfactory # local library interface, needs to load the tracks metadata
 

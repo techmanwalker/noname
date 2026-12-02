@@ -5,6 +5,7 @@
 #include "locallibrary.hpp"
 #include "mediatypes.hpp"
 #include "songfactory.hpp"
+#include "sort.hpp"
 #include <malloc.h>
 
 QList<Types::Track>
@@ -61,24 +62,28 @@ LocalLibraryLI::take_snapshot (const QString &dir_path)
     pointed_to<Types::Directory &>(
         dir_index_to_refresh,
         [&dir_path, &extract_future](Types::Directory &target_dir) -> void {
-            // Recursively list files in directory
-            QStringList files_in_path = diskio::list_dir(dir_path, true);
+            // Everything is compared as QUrl, the type of Track::source
+            QList<QUrl> on_disk;
+            for (const QString &raw : diskio::list_dir(dir_path, true)) // recursive
+                on_disk.append(QUrl::fromLocalFile(raw));
+            const QSet<QUrl> on_disk_set(on_disk.cbegin(), on_disk.cend());
 
-            // filter only tracks that don't exist already in found_dir.tracks
-            QSet<QUrl> already_loaded;
-            already_loaded.reserve(target_dir.tracks.size());
-            for (const Types::Track &existing_song : std::as_const(target_dir.tracks)) {
-                already_loaded.insert(existing_song.source);
-            }
+            QSet<QUrl> known;
+            known.reserve(target_dir.tracks.size());
+            for (const Types::Track &t : std::as_const(target_dir.tracks))
+                known.insert(t.source);
 
-            QList<QUrl> not_yet_loaded;
-            for (const QString &raw_source : files_in_path) {
-                QUrl one_source = QUrl::fromLocalFile(raw_source);
+            // known splits into still-on-disk (kept) and gone (doomed); new files are
+            // the rest of the disk, so no group overlaps another
+            QSet<QUrl> doomed = known;
+            doomed.subtract(on_disk_set);
 
-                if (!already_loaded.contains(one_source)) {
-                    not_yet_loaded.append(std::move(one_source));
-                }
-            }
+            QList<QUrl> not_yet_loaded; // keeps the disk order
+            for (QUrl &source : on_disk)
+                if (!known.contains(source))
+                    not_yet_loaded.append(std::move(source));
+
+            target_dir.remove_sources(doomed);
 
             // avoid unnecessarily triggering a thread if everything is up to date
             if (not_yet_loaded.isEmpty()) {
@@ -98,31 +103,8 @@ LocalLibraryLI::take_snapshot (const QString &dir_path)
             auto did_execute = pointed_to<Types::Directory &>(
                 dir_index_to_refresh,
                 [&tracks](Types::Directory &target_dir) -> bool {
-                    target_dir.tracks.reserve(target_dir.tracks.size() + tracks.size());
-
-                    // source -> position in target_dir.tracks, kept in sync as we append
-                    QHash<QUrl, qsizetype> index_of;
-                    index_of.reserve(target_dir.tracks.size() + tracks.size());
-                    for (qsizetype i = 0; i < target_dir.tracks.size(); ++i) {
-                        index_of.insert(target_dir.tracks.at(i).source, i);
-                    }
-
-                    // recheck if each track was truly not added yet; if so, overwrite it
-                    for (Types::Track &song : tracks) {
-                        // A song with empty source is considered invalid
-                        if (!song.is_valid()) {
-                            continue;
-                        }
-
-                        auto it = index_of.constFind(song.source);
-                        if (it != index_of.constEnd()) {
-                            target_dir.tracks[it.value()] = std::move(song);
-                        } else {
-                            index_of.insert(song.source, target_dir.tracks.size());
-                            target_dir.tracks.append(std::move(song));
-                        }
-                    }
-
+                    target_dir.upsert(std::move(tracks));
+                    target_dir.tracks = MediaTransforms::sort_by(&Types::Track::title, target_dir.tracks);
                     return true;
                 }
             );

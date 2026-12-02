@@ -118,4 +118,50 @@ Directory::is_valid () const
     return !path.isEmpty();
 }
 
+void
+Directory::upsert (QList<Track> incoming)
+{
+    // source -> position in tracks, kept in sync as we append
+    QHash<QUrl, qsizetype> index_of;
+    index_of.reserve(tracks.size() + incoming.size());
+    for (qsizetype i = 0; i < tracks.size(); ++i)
+        index_of.insert(tracks.at(i).source, i);
+
+    tracks.reserve(tracks.size() + incoming.size());
+    for (Track &song : incoming) {
+        if (!song.is_valid())
+            continue;
+
+        auto it = index_of.constFind(song.source);
+        if (it != index_of.constEnd()) {
+            tracks[it.value()] = std::move(song);
+        } else {
+            index_of.insert(song.source, tracks.size());
+            tracks.append(std::move(song));
+        }
+    }
+
+    Q_ASSERT_X(
+        has_unique_sources(),
+        "Types::Directory::has_unique_sources",
+        "A directory can contain at most one instance of the exact same file. This is developer's fault, not yours."
+    );
+}
+
+qsizetype
+Directory::remove_sources (const QSet<QUrl> &doomed)
+{
+    return tracks.removeIf([&doomed](const Track &t) { return doomed.contains(t.source); });
+}
+
+bool
+Directory::has_unique_sources () const
+{
+    QSet<QUrl> seen;
+    seen.reserve(tracks.size());
+    for (const Track &t : tracks)
+        seen.insert(t.source);
+    return seen.size() == tracks.size();
+}
+
 }

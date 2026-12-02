@@ -2,6 +2,7 @@
 
 #include <QFileInfo>
 #include <QLoggingCategory>
+#include <QSet>
 #include <QSize>
 #include <QString>
 #include <QUrl>
@@ -102,6 +103,12 @@ namespace Types {
     public:
         QString path;
         bool is_valid () const;
+
+        // no two tracks share a source.
+
+        void upsert (QList<Track> incoming); // replaces on source match, appends otherwise
+        qsizetype remove_sources (const QSet<QUrl> &doomed);
+        bool has_unique_sources () const;
     };
 
     using Any = std::variant<Types::Track, Types::Album, Types::Playlist, Types::Directory>;
