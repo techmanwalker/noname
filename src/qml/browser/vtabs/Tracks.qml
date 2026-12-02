@@ -33,6 +33,7 @@ ColumnLayout {
 
         function onSearchFinished(requestId, response) {
             if (requestId !== root.pendingSearch) return
+            root.searchHighScore = response.highScore
             root.pendingSearch = 0
             root.displayedTracks = response.items
         }
