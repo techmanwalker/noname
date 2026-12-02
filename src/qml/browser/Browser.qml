@@ -27,6 +27,9 @@ RowLayout {
 
     readonly property alias searching: tracksitem.searching
 
+    // anything the navbar should show its spinner for
+    readonly property bool loading: tracksitem.searching || tracksitem.refreshing
+
     // tracks are being dragged out of the Tracks grid; Esc cancels that (see Main)
     readonly property bool isDraggingTracks: tracksitem.isDragging || playlistsitem.isDragging
 
@@ -38,6 +41,7 @@ RowLayout {
         id: vtabsCol
 
         Layout.minimumHeight: 0
+        Layout.bottomMargin: nowplayingbar.bottomPadding
 
         ArrangementList {
             id: vtabList
@@ -151,6 +155,7 @@ RowLayout {
             id: nowplayingbar
 
             topPadding: 20
+            bottomPadding: topPadding
 
             Layout.fillWidth: true
             Layout.rightMargin: 24 // scrollBarWidth (4) * 6
@@ -174,7 +179,6 @@ RowLayout {
             showDropHereBanner: root.isCarryingTracks || containsDrag
 
             coverToMetadataSpacing: 8
-            volumeControlBottomPadding: 12
 
             onMetadataClicked: root.requestTheaterMode() // clicking cover and metadata also opens theater mode
         }

@@ -25,6 +25,10 @@ GridView {
 
     signal trackClicked(track clicked_track)
 
+    // opt-in: pulling past the start and letting go asks the page to refresh (PullToRefresh)
+    property bool pullToRefreshEnabled: false
+    signal refreshRequested()
+
     // selection
     property alias selectedIndices: selection.indices
     property alias additionalMenuActions: selection.extraActions
@@ -52,7 +56,18 @@ GridView {
 
     clip: true
 
-    KineticWheel { flickable: root }
+    KineticWheel {
+        id: kineticWheel
+        flickable: root
+    }
+
+    PullToRefresh {
+        flickable: root
+        wheel: kineticWheel
+        enabled: root.pullToRefreshEnabled
+        lightMode: root.lightMode
+        onRefreshRequested: root.refreshRequested()
+    }
 
     // Reduce frame drops while scrolling
     displayMarginBeginning: 1000

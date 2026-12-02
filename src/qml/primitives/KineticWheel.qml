@@ -45,6 +45,9 @@ MouseArea {
     // true from the first two-finger event until the fingers lift and any spring-back ends
     readonly property bool active: releaseTimer.running || rebound.running
 
+    // true only while the fingers are down: not through the glide or spring-back
+    readonly property bool fingersDown: gesture.down
+
     readonly property bool horizontal: orientation === Qt.Horizontal
 
     // Over the viewport, not inside the scrolling content
@@ -100,6 +103,7 @@ MouseArea {
         property real extreme: 0  // farthest offset reached in the stroke's direction
         property real extremeMs: 0
         property int direction: 0
+        property bool down: false // Timer.restart() makes `running` flicker, so it can't stand in
     }
 
     function position(): real {
@@ -295,6 +299,7 @@ MouseArea {
             gesture.extreme = 0
             gesture.extremeMs = now
             gesture.direction = 0
+            gesture.down = true
         }
 
         let delta
@@ -330,6 +335,7 @@ MouseArea {
     // Same entry point a finger release takes: the Flickable applies its own deceleration
     // and bounds handling
     function release(): void {
+        gesture.down = false
         const v = fingerSpeed()
         const min = minPosition()
         const max = maxPosition()

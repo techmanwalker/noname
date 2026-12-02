@@ -22,10 +22,20 @@ ColumnLayout {
     property real pendingSearch: 0
     readonly property bool searching: pendingSearch !== 0
 
+    // a refresh asked for by pulling the grid is in flight
+    property bool refreshing: false
+
     function requestSearch(query: string) {
         if (searching)
             MediaFilter.cancelSearch(pendingSearch)
         pendingSearch = MediaFilter.search(query, LocalLibrary)
+    }
+
+    function refreshLibrary() {
+        if (refreshing)
+            return;
+        refreshing = true;
+        LocalLibrary.refresh(); // QML can't await the QFuture; completion is refreshFinished
     }
 
     Connections {
@@ -46,6 +56,17 @@ ColumnLayout {
             root.requestSearch("");
             libraryChanges.enabled = true; // start reacting to dataChanged from now on
             target = null; // one-shot: stop listening after the first refresh completes
+        }
+    }
+
+    // Refreshes asked for by the pull; the initial one is handled above
+    Connections {
+        target: LocalLibrary
+        enabled: root.refreshing
+
+        function onRefreshFinished() {
+            root.requestSearch(root.searchBarItem.text);
+            root.refreshing = false;
         }
     }
 
@@ -81,7 +102,8 @@ ColumnLayout {
     // soft threshold
     BigThinLabel {
         text: qsTr("The track you are looking for is likely not in your Library.")
-        visible: !root.searching && root.searchHighScore > 0 && root.searchHighScore < 85
+        visible: root.searchHighScore > 0 && root.searchHighScore < 85
+        opacity: root.searching ? 0 : 1
         topPadding: 5
         bottomPadding: 10
     }
@@ -102,6 +124,10 @@ ColumnLayout {
         Layout.fillHeight: true
 
         reuseItems: true
+
+        // libraryChanges.enabled opens once the initial refresh is done
+        pullToRefreshEnabled: libraryChanges.enabled && !root.refreshing
+        onRefreshRequested: root.refreshLibrary()
 
         onTrackClicked: function(clicked_track: track) {
             PlayQueue.switchTo(clicked_track.source)

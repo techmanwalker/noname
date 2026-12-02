@@ -221,7 +221,7 @@ T.ApplicationWindow {
                 background: bg
 
                 backVisible: browser.aPlaylistIsOpen || browser.aDirectoryIsOpen
-                loading: browser.searching
+                loading: browser.loading
                 leadingWidth: browser.vtabsColWidth - searchBox.leftPadding
 
                 onBackClicked: root.goBack()
@@ -284,7 +284,7 @@ T.ApplicationWindow {
                 adaptive: true
                 autoHide: stack_player.immersive
                 backVisible: true
-                loading: browser.searching
+                loading: browser.loading
                 leadingWidth: browser.vtabsColWidth - searchBox.leftPadding
 
                 onBackClicked: root.goBack()
