@@ -47,6 +47,7 @@ AutoscrollListView {
     rightMargin: scrollbar.logicalWidth
 
     signal trackClicked(track clicked_track)
+    signal trackRowClicked (int row)
 
     // This list only reports the gesture; committing the move is the consumer's job.
     signal moveRequested(int from, int to)
@@ -193,6 +194,7 @@ AutoscrollListView {
         onClicked: {
             mediaSelection.clear() // a plain click drops the multi-selection
             root.trackClicked(modelData)
+            root.trackRowClicked(index)
         }
         onCtrlClicked: mediaSelection.toggle(index)
         onRightClicked: mediaSelection.openMenuFor(index)

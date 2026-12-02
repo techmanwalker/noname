@@ -393,7 +393,7 @@ Row {
 
                         onMoveRequested: (from, to) => PlayQueue.move(from, to)
 
-                        onTrackClicked: (track) => PlayQueue.playhead = PlayQueue.findBySource(track.source)
+                        onTrackRowClicked: (row) => PlayQueue.playhead = PlayQueue.index(row, 0)
 
                         additionalMenuActions: [
 
