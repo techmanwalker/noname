@@ -142,13 +142,26 @@ LocalLibraryLI::refresh ()
 
     using st = configuration::setting;
 
-    return take_snapshots(
-        cm->fetch_setting(
-            st::known_music_directories
-        ).value_or({})
-    ).then(this, [this]() {
+    QStringList dirlist = cm->fetch_setting(
+        st::known_music_directories
+    ).value_or({});
+
+    return take_snapshots(dirlist).then(this, [this, dirlist]() {
         // trim up the massive thread memory burden created by the extraction
         malloc_trim(0);
+
+        QStringList inmemorypaths = paths();
+
+        Q_ASSERT_X(
+            inmemorypaths == dirlist,
+            "LocalLibraryLI::refresh",
+            QString("Something went wrong when refreshing the directories subscribed to the library.\n"
+                "Library list of audio track paths in memory:\n"
+                "%1\n"
+                "Music directories listed by user:\n"
+                "%2\n").arg(inmemorypaths.join(", "), dirlist.join(", ")).toUtf8().constData()
+        );
+
         emit refreshFinished();
     });
 }
