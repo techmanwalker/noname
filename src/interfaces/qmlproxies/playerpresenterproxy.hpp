@@ -113,7 +113,6 @@ public:
 
 signals:
     void trackChanged();
-    void positionChanged();
     void volumeChanged();
     void playbackStateChanged();
     void lightnessLevelsChanged();

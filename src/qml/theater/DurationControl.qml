@@ -24,6 +24,13 @@ RowLayout {
     // one-shot snapshot; the first assignment in poll() replaces that binding.
     property real position_ms: stateModel.position_ms()
 
+    Connections {
+        target: PlayerPresenter
+
+        function onSeekFinished         () { root.poll() }
+        function onPlaybackStateChanged () { root.poll() }
+    }
+
     function poll(): void {
         if (slider.pressed) // the user owns the handle while scrubbing
             return

@@ -53,7 +53,7 @@ ColumnLayout {
 
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            
+
             width: 100
 
             stateModel: controls.stateModel
