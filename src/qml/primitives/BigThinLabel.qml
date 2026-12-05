@@ -1,9 +1,8 @@
 import QtQuick
-import QtQuick.Templates as T
 
 import Player.Primitives
 
-T.Label {
+Label {
     font.pointSize: 32
     font.weight: Font.Light
 
@@ -13,4 +12,6 @@ T.Label {
     verticalAlignment:   Text.AlignVCenter
 
     color: Theme.dark.texts.unhighlightedLyric
+
+    renderType: Text.CurveRendering
 }
