@@ -155,8 +155,8 @@ AutoscrollListView {
         playing: true
         lightMode: root.lightMode
 
-        inner_leftstop:   Theme.sizes.rowTrackFadePadding                       / Math.max(1, root.width)
-        inner_rightstop: (root.rowSize.width - Theme.sizes.rowTrackFadePadding) / Math.max(1, root.width)
+        inner_leftstop:   Theme.sizes.rowTrackFadePadding                       / Math.max(1, playheadBackground.width)
+        inner_rightstop: (playheadBackground.width - Theme.sizes.rowTrackFadePadding) / Math.max(1, playheadBackground.width)
     }
 
     delegate: MediaDelegate {
