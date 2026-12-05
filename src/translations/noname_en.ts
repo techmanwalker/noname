@@ -36,8 +36,8 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="96"/>
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="111"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="98"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="113"/>
         <source>%n track(s)</source>
         <comment>number of tracks in this playlist</comment>
         <translation>

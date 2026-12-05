@@ -1,48 +1,35 @@
 import QtQuick
-import QtQuick.Controls
 
 import Player.Primitives
+import Player.PlayQueue
 
 ResizableButton {
     id: root
 
-    // Define statuses
-    enum RepeatMode {
-        Off,
-        RepeatSingle,
-        RepeatAllTracks
-    }
-
-    // Initial state
-    property int currentMode: RepeatButton.RepeatMode.Off
-
     // Map state -> icon
     function getRepeatIcon(mode : int) : string {
         switch (mode) {
-            case RepeatButton.RepeatMode.RepeatSingle:    return "media-playlist-repeat-track";
-            case RepeatButton.RepeatMode.RepeatAllTracks: return "media-playlist-repeat";
-            case RepeatButton.RepeatMode.Off:             return "media-repeat-none";
-            default:                                      return "media-repeat-none";
+            case PlayQueue.RepeatMode.off: return "media-repeat-none";
+            case PlayQueue.RepeatMode.one: return "media-repeat-single";
+            case PlayQueue.RepeatMode.all: return "media-repeat-all";
+            default:                       return "question";
         }
     }
 
     // Assign icon dynamically
-    icon.name: getRepeatIcon(root.currentMode)
+    icon.name: getRepeatIcon(PlayQueue.repeat)
 
     // Cyclical rotation logic
-    onClicked: {
-        // (0+1)%3 = 1 -> (1+1)%3 = 2 -> (2+1)%3 = 0 ... and so on
-        root.currentMode = (root.currentMode + 1) % 3;
-    }
+    onClicked: PlayQueue.cycleRepeatMode();
 
     // Hovered tooltip
     Hint {
         visible: root.hovered
         text: {
-            switch (root.currentMode) {
-                case RepeatButton.RepeatMode.RepeatSingle:    return qsTr("Repeat one")
-                case RepeatButton.RepeatMode.RepeatAllTracks: return qsTr("Repeat all")
-                default:                                      return qsTr("Repeat disabled")
+            switch (PlayQueue.repeat) {
+                case PlayQueue.RepeatMode.off: return qsTr("Repeat disabled")
+                case PlayQueue.RepeatMode.one: return qsTr("Repeat one")
+                case PlayQueue.RepeatMode.all: return qsTr("Repeat all")
             }
         }
     }

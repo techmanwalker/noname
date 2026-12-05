@@ -45,12 +45,15 @@ PlayQueueLI::PlayQueueLI (
     sequence::on_count_changed(m_d->state, this, [this] { emit count_changed(); });
 
     connect (this, &PlayQueueLI::count_changed,
-            this, &PlayQueueLI::preload_next_track_whenever_possible);
-
-    connect (this, &PlayQueueLI::count_changed,
             this, &PlayQueueLI::handle_zero_item_count);
 
+    connect (this, &PlayQueueLI::count_changed,
+            this, &PlayQueueLI::preload_next_track_whenever_possible);
+
     connect (this, &PlayQueueLI::track_changed,
+            this, &PlayQueueLI::preload_next_track_whenever_possible);
+
+    connect (this, &PlayQueueLI::repeat_changed,
             this, &PlayQueueLI::preload_next_track_whenever_possible);
 }
 
@@ -320,13 +323,17 @@ PlayQueueLI::qml_switch_to(const QModelIndex &song)
 QFuture<void>
 PlayQueueLI::next ()
 {
-    QPersistentModelIndex upcoming = successor_of(playhead());
+    if (!playhead().isValid()) {
+        return switch_to(0, true);
+    }
+
+    QPersistentModelIndex upcoming = successor_of(playhead(), true);
     if (!upcoming.isValid()) {
         // equivalent
         handle_tape_ran_out();
     }
 
-    return switch_to(upcoming, true);
+    return switch_to(upcoming, m_d->ae->get_playback_state() == audio_engine::playback_state::playing);
 }
 
 QFuture<void>
@@ -446,12 +453,28 @@ PlayQueueLI::predecessor_of (const QPersistentModelIndex &mine) const
 }
 
 QPersistentModelIndex
-PlayQueueLI::successor_of (const QPersistentModelIndex &mine) const
+PlayQueueLI::successor_of (const QPersistentModelIndex &mine, bool strict) const
 {
-    // the successor of an invalid playhead is zero
-    if (!m_playhead.isValid()) return QPersistentModelIndex (index (0, 0));
+    const QPersistentModelIndex upcoming_from_sequence =
+        mapFromSource(sequence::successor_of(m_d->state, mapToSource(mine)));
 
-    return QPersistentModelIndex(mapFromSource(sequence::successor_of(m_d->state, mapToSource(mine))));
+    if (strict) return upcoming_from_sequence;
+
+    using enum PlayQueueLI::repeat_mode;
+
+    // repeat mode changes what's upcoming
+    switch (m_repetition) {
+        case off:
+            return upcoming_from_sequence;
+        case one:
+            return m_playhead;
+        case all:
+            return upcoming_from_sequence.isValid() ?
+                upcoming_from_sequence :
+                QPersistentModelIndex(index(0, 0));
+    }
+
+    Q_UNREACHABLE();
 }
 
 bool
@@ -477,6 +500,10 @@ PlayQueueLI::set_shuffle (bool enabled)
     emit track_changed(); // same track, different row: QML must re-read PlayQueue.playhead
     preload_next_track_whenever_possible(); // the upcoming track changed
 }
+
+PlayQueueLI::repeat_mode PlayQueueLI::repetition() const { return m_repetition; }
+void PlayQueueLI::set_repeat_mode(PlayQueueLI::repeat_mode mode)
+                                                         { m_repetition = mode; emit repeat_changed(); }
 
 bool
 PlayQueueLI::pointed_to (const QPersistentModelIndex &idx, std::function<bool(const Types::Track &)> callback) const

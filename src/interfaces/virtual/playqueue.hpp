@@ -12,6 +12,12 @@ class PlayQueue
 {
 
 public:
+    enum class repeat_mode {
+        off,
+        one,
+        all
+    };
+
     virtual ~PlayQueue () = default;
 
     virtual int item_count () const = 0;
@@ -46,6 +52,9 @@ public:
 
     virtual bool shuffled () const = 0;
     virtual void set_shuffle (bool enabled) = 0;
+
+    virtual repeat_mode repetition () const = 0;
+    virtual void set_repeat_mode (repeat_mode mode) = 0;
 
     virtual QFuture<bool> save_as_playlist_to_disk (const QString &name) = 0;
 };

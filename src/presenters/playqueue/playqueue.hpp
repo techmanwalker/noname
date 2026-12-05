@@ -69,6 +69,9 @@ public:
     bool shuffled () const override;
     void set_shuffle (bool enabled) override;
 
+    repeat_mode repetition () const override;
+    void set_repeat_mode (repeat_mode mode) override;
+
     QFuture<void> spawn_queue   (const QStringList &sources);
     QFuture<void> respawn_queue (const QStringList &sources) override;
     void respawn_queue (QList<Types::Track> tracks) override;
@@ -84,6 +87,7 @@ signals:
     void track_changed ();
     void count_changed ();
     void shuffle_changed ();
+    void repeat_changed();
 
 public slots:
     QFuture<void> preload_next_track_whenever_possible ();
@@ -100,9 +104,11 @@ private:
 
     // what comes after or before `mine` in the order the user *sees*
     QPersistentModelIndex predecessor_of (const QPersistentModelIndex &mine) const;
-    QPersistentModelIndex successor_of   (const QPersistentModelIndex &mine) const;
+    QPersistentModelIndex successor_of   (const QPersistentModelIndex &mine, bool strict = false) const;
 
     QPersistentModelIndex m_playhead;
+
+    std::atomic<repeat_mode> m_repetition;
 
     void set_playhead_  (const QPersistentModelIndex &to); // leaves the engine intact
     [[nodiscard]] QFuture<void> move_playhead_ (const QPersistentModelIndex &to, bool play_afterwards); // invokes ae->load
