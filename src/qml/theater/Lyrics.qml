@@ -56,8 +56,8 @@ ColumnLayout {
                 contentWidth, contentHeight)
 
             color: Light.lightModeForBounds (inkBounds, root.background, root.stateModel)
-                    ? Theme.light.texts.unhighlightedLyric
-                    : Theme.dark.texts.unhighlightedLyric
+                    ? Theme.light.texts.upcomingLyric
+                    : Theme.dark.texts.upcomingLyric
 
             TapHandler {
                 onTapped: root.clickedOnEmptySpace()
@@ -76,9 +76,6 @@ ColumnLayout {
                 Qt.rect(lyricsRows_cBounds.x + (lyricsRows_cBounds.width - interactiveWidth) / 2,
                         lyricsRows_cBounds.y, interactiveWidth, lyricsRows_cBounds.height),
                 root.background, root.stateModel)
-
-            readonly property color highlightedColor:   lightMode ? Theme.light.texts.highlightedLyric   : Theme.dark.texts.highlightedLyric
-            readonly property color unhighlightedColor: lightMode ? Theme.light.texts.unhighlightedLyric : Theme.dark.texts.unhighlightedLyric
 
             KineticWheel { flickable: lyricsRows_c }
 
@@ -158,7 +155,7 @@ ColumnLayout {
                         // actual on-screen width is implicit, so it's free to
                         // grow past this when highlighted.
                         wrapWidth: lyricsRows_c.wrapWidth
-                        topPadding: highlighted ? 20 : 10
+                        topPadding: highlighted ? 22 : 12
                         bottomPadding: topPadding
 
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -166,10 +163,14 @@ ColumnLayout {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
 
-                        unhighlightedColor: lyricsRows_c.unhighlightedColor
-                        highlightedColor: lyricsRows_c.highlightedColor
+                        lightMode: lyricsRows_c.lightMode
 
-                        highlighted: root.highlightedRowIndex === delegateRoot.index
+                        lyricRelativePos: root.highlightedRowIndex === delegateRoot.index ? LyricDelegate.Position.Highlighted : (
+                            delegateRoot.index < root.highlightedRowIndex ? LyricDelegate.Position.Past : (
+                                delegateRoot.index > root.highlightedRowIndex ? LyricDelegate.Position.Upcoming : "#80ff0000" // illegal
+                            )
+                        )
+
                     }
                 }
             }

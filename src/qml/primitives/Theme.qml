@@ -6,8 +6,9 @@ QtObject {
         required final property color primaryText
         required final property color secondaryText
         required final property color tertiaryText
-        required final property color unhighlightedLyric
+        required final property color pastLyric
         required final property color highlightedLyric
+        required final property color upcomingLyric
     }
 
     component SliderPalette: QtObject {
@@ -64,8 +65,9 @@ QtObject {
             primaryText: "white"
             secondaryText: "#dfdfdf"
             tertiaryText: "#cfcfcf"
-            unhighlightedLyric: "#80ffffff"
+            pastLyric: "#af6f6f6f"
             highlightedLyric: "white"
+            upcomingLyric: "#fc9f9f9f"
         }
         slider: SliderPalette {
             accentColor: "white"
@@ -100,8 +102,9 @@ QtObject {
             primaryText: "black"
             secondaryText: "#080808"
             tertiaryText: "#121212"
-            unhighlightedLyric: "#80000000"
+            pastLyric: "#af393939"
             highlightedLyric: "black"
+            upcomingLyric: "#fc1f1f1f"
         }
         slider: SliderPalette {
             accentColor: "black"

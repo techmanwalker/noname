@@ -11,7 +11,7 @@ Label {
     horizontalAlignment: Text.AlignHCenter
     verticalAlignment:   Text.AlignVCenter
 
-    color: Theme.dark.texts.unhighlightedLyric
+    color: Theme.dark.texts.upcomingLyric
 
     renderType: Text.CurveRendering
 }

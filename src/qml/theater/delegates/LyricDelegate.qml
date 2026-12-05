@@ -9,28 +9,43 @@ Label {
     id: root
 
     required property lyric model
-    required property bool highlighted
     required property real wrapWidth
 
     readonly property int baseFontSize: 20
     readonly property int baseFontWeight: Font.Medium
 
-    property color highlightedColor: Theme.dark.texts.unhighlightedLyric
-    property color unhighlightedColor: Theme.dark.texts.highlightedLyric
+    property bool lightMode: false
+
+    readonly property color pastColor:        lightMode ? Theme.light.texts.pastLyric        : Theme.dark.texts.pastLyric
+    readonly property color highlightedColor: lightMode ? Theme.light.texts.highlightedLyric : Theme.dark.texts.highlightedLyric
+    readonly property color upcomingColor:    lightMode ? Theme.light.texts.upcomingLyric    : Theme.dark.texts.upcomingLyric
 
     property string wrappedText: ""
 
     text: wrappedText
 
-    font.pointSize: highlighted ? 25 : baseFontSize
-    font.weight: highlighted ? Font.DemiBold : baseFontWeight
+    enum Position {
+        Past,
+        Highlighted,
+        Upcoming
+    }
+
+    required property int  lyricRelativePos // has this lyric already passed, is the current or is upcoming?
+    readonly property bool highlighted: lyricRelativePos === LyricDelegate.Position.Highlighted
+
+    font.pointSize: highlighted ? baseFontSize * 1.4 : baseFontSize
+    font.weight:    highlighted ? Font.DemiBold      : baseFontWeight
 
     Binding on font.bold {
         value: true
         when: root.highlighted
     }
 
-    color: root.highlighted ? root.highlightedColor : root.unhighlightedColor
+    color: highlighted ? highlightedColor : (
+        lyricRelativePos === LyricDelegate.Position.Past ? pastColor : (
+            lyricRelativePos === LyricDelegate.Position.Upcoming ? upcomingColor : "#80ffffff"
+        )
+    )
 
     // Breaks are computed once, against the *unhighlighted* font only —
     // never against `highlighted`. Since the highlighted font is strictly
