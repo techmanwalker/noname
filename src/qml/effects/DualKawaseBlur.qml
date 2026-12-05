@@ -34,13 +34,17 @@ Item {
         height: root.height
         live:   !root.frozen
         hideSource: true
+        format: ShaderEffectSource.RGBA16F
     }
 
     // Templates
 
     Component {
         id: _srcTemplate
-        ShaderEffectSource { hideSource: true }
+        ShaderEffectSource {
+            hideSource: true
+            format: ShaderEffectSource.RGBA16F
+        }
     }
 
     Component {
@@ -83,14 +87,14 @@ Item {
         for (let d = 0; d < root.passes; d++) {
             maxW = Math.max(1, Math.floor(maxW / 2))
             maxH = Math.max(1, Math.floor(maxH / 2))
-            
+
             let passDivisor = Math.pow(2, d + 1)
 
             let src = _srcTemplate.createObject(_passContainer, {
                 sourceItem: prevItem,
                 textureSize: Qt.size(maxW, maxH) // Hard-lock allocated FBO size
             })
-            
+
             // Dynamically bind active bounds inside the locked buffer
             src.live = Qt.binding(() => !root.frozen)
             src.width = Qt.binding(() => Math.max(1, Math.floor(root.width / passDivisor)))
@@ -112,7 +116,7 @@ Item {
         for (let u = 0; u < root.passes; u++) {
             let divForSrc = Math.pow(2, root.passes - u)
             let divForEffect = Math.pow(2, root.passes - u - 1)
-            
+
             let srcMaxW = maxW
             let srcMaxH = maxH
             maxW = Math.min(root.maximumWidth, maxW * 2)
@@ -122,7 +126,7 @@ Item {
                 sourceItem: prevItem,
                 textureSize: Qt.size(srcMaxW, srcMaxH) // Hard-lock allocated FBO size
             })
-            
+
             usrc.live = Qt.binding(() => !root.frozen)
             usrc.width = Qt.binding(() => Math.max(1, Math.floor(root.width / divForSrc)))
             usrc.height = Qt.binding(() => Math.max(1, Math.floor(root.height / divForSrc)))

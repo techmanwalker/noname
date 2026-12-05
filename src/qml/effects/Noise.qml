@@ -20,6 +20,7 @@ Item {
         visible: false
         width: root.width
         height: root.height
+        format: ShaderEffectSource.RGBA16F
     }
 
     // Generate the seed on GPU

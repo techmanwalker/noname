@@ -8,7 +8,7 @@ Item {
     property alias outputSource: _outputSource
 
     // Control points: vec3(x_normalized, L_mult, C_mult)
-    
+
     // x: 0.0 = left border, 1.0 = right border (bindable to UI items)
     // L_mult: 0.0 = black, 1.0 = no lightness change
     // C_mult: 0.0 = gray, 1.0 = no saturation change
@@ -57,5 +57,6 @@ Item {
         height: root.height
         hideSource: true
         live: true
+        format: ShaderEffectSource.RGBA16F
     }
 }
