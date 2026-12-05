@@ -31,8 +31,8 @@ Item {
         visible: false
 
         // uniforms linked to the 'buf' block of the shader
-        property var sourceTexture: _proxySource
-        
+        property var sourceTexture: root.source
+
         property vector2d outer_leftstop: root.outerLeftStop
         property vector2d inner_leftstop: root.innerLeftStop
         property vector2d inner_rightstop: root.innerRightStop
