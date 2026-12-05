@@ -64,6 +64,9 @@ ListView {
 
         racing = false
 
+        // Row sizes may have just changed (a highlight moved); resolve against settled geometry
+        forceLayout()
+
         const fromY = contentY
 
         // No focus row: rest at the very top, so whatever the header holds is
