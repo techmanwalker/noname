@@ -608,6 +608,7 @@ qt_add_qml_module(playerpresenter
     URI Player.Presenter
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/qmlproxies/playerpresenterproxy.hpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/virtual/playbackenums.hpp"
         ${PLAYERPRESENTER_SOURCES}
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/Player/Presenter"
 )

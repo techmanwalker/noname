@@ -66,9 +66,6 @@ public:
         std::shared_ptr<cover_storage> coverstorage
     );
 
-    using PlayerPresenter::PlaybackState;
-    Q_ENUM(PlaybackState)
-
     // Getters
     const Types::Track & current_track () const override;
     quint64 position_ms() const override;

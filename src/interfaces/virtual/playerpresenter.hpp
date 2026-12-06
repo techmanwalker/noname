@@ -1,10 +1,12 @@
 #pragma once
 
-#include "interfaceid.hpp"
 #include <QObject>
 #include <QString>
 #include <QUrl>
 #include <QtCore>
+
+#include "interfaceid.hpp"
+#include "playbackenums.hpp"
 
 namespace Types {
     struct Track;
@@ -15,11 +17,7 @@ class PlayerPresenter
 
 public:
     // direct mirror of audio_controller::playback_state
-    enum class PlaybackState {
-        paused,
-        playing,
-        stopped
-    };
+    using PlaybackState = Playback::State;
 
     virtual ~PlayerPresenter () = default;
 

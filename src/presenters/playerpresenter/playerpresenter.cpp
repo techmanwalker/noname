@@ -151,15 +151,7 @@ PlayerPresenterLI::backdrop_lightness_for_rect (QRect rect) const
 PlayerPresenterLI::PlaybackState
 PlayerPresenterLI::playback_state() const
 {
-    using ps = audio_engine::playback_state;
-
-    switch (ae->get_playback_state()) {
-        case ps::paused:  return PlaybackState::paused;
-        case ps::playing: return PlaybackState::playing;
-        case ps::stopped: return PlaybackState::stopped;
-    }
-
-    Q_UNREACHABLE(); // audio_engine::playback_state has no other members
+    return ae->get_playback_state();
 }
 
 

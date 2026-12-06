@@ -7,16 +7,13 @@
 #include <optional>
 
 #include "mediatypes.hpp"
+#include "playbackenums.hpp"
 
 class PlayQueue
 {
 
 public:
-    enum class repeat_mode {
-        off,
-        one,
-        all
-    };
+    using repeat_mode = Repeat::Mode;
 
     virtual ~PlayQueue () = default;
 

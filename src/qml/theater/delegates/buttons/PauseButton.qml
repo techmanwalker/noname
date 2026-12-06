@@ -8,10 +8,10 @@ ResizableButton {
 
     icon.name: {
         switch (PlayerPresenter.playbackState) {
-            case PlayerPresenter.PlaybackState.playing:
+            case Playback.State.playing:
                 return "media-playback-pause"
-            case PlayerPresenter.PlaybackState.paused:
-            case PlayerPresenter.PlaybackState.stopped:
+            case Playback.State.paused:
+            case Playback.State.stopped:
             default:
                 return "media-playback-start"
         }

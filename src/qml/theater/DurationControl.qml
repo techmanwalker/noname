@@ -65,7 +65,7 @@ RowLayout {
         repeat: true
         triggeredOnStart: true // sync immediately when playback/visibility resumes
         running: (root.visible || root.pollWhileNotVisible)
-                 && root.stateModel.playbackState === PlayerPresenter.PlaybackState.playing
+            && root.stateModel.playbackState === Playback.State.playing
         onRunningChanged: if (!running) sweep.stop()
         onTriggered: root.poll()
     }

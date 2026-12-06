@@ -20,14 +20,6 @@ class PlayerPresenterProxy : public QObject,
     QML_SINGLETON
 
 public:
-    // mirror PlayerPresenterLI::PlaybackState; this needs to be undone so TODO
-    enum class PlaybackState {
-        paused,
-        playing,
-        stopped
-    };
-    Q_ENUM(PlaybackState)
-
     Q_PROPERTY(Types::Track currentTrack READ current_track NOTIFY trackChanged)
 
     Q_PROPERTY(QString title       READ title       NOTIFY trackChanged FINAL)
@@ -40,7 +32,7 @@ public:
 
     Q_PROPERTY(bool isMediaLoaded  READ is_media_loaded NOTIFY trackChanged)
 
-    Q_PROPERTY(PlaybackState playbackState READ playback_state NOTIFY playbackStateChanged)
+    Q_PROPERTY(Playback::State playbackState READ playback_state NOTIFY playbackStateChanged)
 
     Q_PROPERTY(double coverNuclearLightness  READ cover_nuclear_lightness NOTIFY lightnessLevelsChanged)
     Q_PROPERTY(double coverCentricLightness  READ cover_centric_lightness NOTIFY lightnessLevelsChanged)
@@ -86,14 +78,8 @@ public:
     quint8 volume()          const { return call(&PlayerPresenter::volume); }
     bool   is_media_loaded() const { return call(&PlayerPresenter::is_media_loaded); }
 
-    PlaybackState playback_state() const {
-        using pp = PlayerPresenter::PlaybackState;
-        switch (call_or(pp::stopped, &PlayerPresenter::playback_state)) {
-            case pp::paused:  return PlaybackState::paused;
-            case pp::playing: return PlaybackState::playing;
-            case pp::stopped: return PlaybackState::stopped;
-        }
-        Q_UNREACHABLE();
+    Playback::State playback_state() const {
+        return call_or(Playback::State::stopped, &PlayerPresenter::playback_state);
     }
 
     void set_volume(quint8 volume) { call(&PlayerPresenter::set_volume, volume); }

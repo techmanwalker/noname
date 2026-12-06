@@ -7,6 +7,7 @@
 
 #include "interfaceid.hpp"
 #include "mediatypes.hpp"
+#include "playbackenums.hpp"
 
 namespace Types {
     struct Track;
@@ -33,11 +34,7 @@ class audio_engine
 {
 
 public:
-    enum class playback_state {
-        paused,
-        playing,
-        stopped
-    };
+    using playback_state = Playback::State;
 
     virtual ~audio_engine() = default;
 

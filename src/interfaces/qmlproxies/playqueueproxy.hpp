@@ -21,15 +21,9 @@ class PlayQueueProxy
     Q_PROPERTY(qsizetype   count    READ item_count NOTIFY countChanged)
 
     Q_PROPERTY(bool        shuffle READ shuffled   WRITE set_shuffle     NOTIFY shuffleChanged)
-    Q_PROPERTY(RepeatMode repeat  READ repetition WRITE set_repeat_mode NOTIFY repeatChanged)
+    Q_PROPERTY(Repeat::Mode repeat READ repetition WRITE set_repeat_mode NOTIFY repeatChanged)
 
 public:
-    enum class RepeatMode {
-        off,
-        one,
-        all
-    };
-    Q_ENUM (RepeatMode)
 
     explicit PlayQueueProxy(QObject *parent = nullptr) : QIdentityProxyModel (parent) {
         forward(SIGNAL(track_changed()),   SIGNAL(trackChanged()));
@@ -46,44 +40,12 @@ public:
     bool shuffled() const { return call(&PlayQueue::shuffled); }
     void set_shuffle(bool enabled) { call(&PlayQueue::set_shuffle, enabled); }
 
-    RepeatMode map_repeat_from_source (PlayQueue::repeat_mode mode) {
-        switch (mode) {
-            case PlayQueue::repeat_mode::off:
-                return RepeatMode::off;
-                break;
-            case PlayQueue::repeat_mode::one:
-                return RepeatMode::one;
-                break;
-            case PlayQueue::repeat_mode::all:
-                return RepeatMode::all;
-                break;
-        }
+    Repeat::Mode repetition ()            const { return call(&PlayQueue::repetition); } // off when no interface
+    void set_repeat_mode    (Repeat::Mode mode) { call(&PlayQueue::set_repeat_mode, mode); }
 
-        Q_UNREACHABLE();
-    }
-
-    PlayQueue::repeat_mode map_repeat_to_source (RepeatMode mode) {
-        switch (mode) {
-            case RepeatMode::off:
-                return PlayQueue::repeat_mode::off;
-                break;
-            case RepeatMode::one:
-                return PlayQueue::repeat_mode::one;
-                break;
-            case RepeatMode::all:
-                return PlayQueue::repeat_mode::all;
-                break;
-        }
-
-        Q_UNREACHABLE();
-    }
-
-    RepeatMode repetition () { return map_repeat_from_source(call(&PlayQueue::repetition)); }
-    void set_repeat_mode (RepeatMode mode) { call(&PlayQueue::set_repeat_mode, map_repeat_to_source(mode)); }
     Q_INVOKABLE void cycleRepeatMode() {
-        constexpr int count = 3; // off, one, all
-        const auto next = static_cast<RepeatMode>((static_cast<int>(repetition()) + 1) % count);
-        set_repeat_mode(next);
+        const int count = QMetaEnum::fromType<Repeat::Mode>().keyCount();
+        set_repeat_mode(static_cast<Repeat::Mode>((static_cast<int>(repetition()) + 1) % count));
     }
 
     void qml_switch_to(const QModelIndex &index) {
