@@ -119,6 +119,14 @@ private:
     // A's file is fully in the ring: hand over to B or end the tape. Returns the next timer interval.
     int on_end_of_A ();
 
+    // Arm the boundary behind A's samples and open B's file, or end the tape when there is no B.
+    // Caller holds m_B_mutex. A_file: the file whose end this is.
+    int commit_B (const QUrl &A_file);
+
+    // B was committed (boundary armed, its samples behind A's) but the engine designated another
+    // since: take it back while A is still audible. Decoder thread.
+    void repoint_armed_B ();
+
     // The open file ended while the boundary before it (A/B) was still drawn, so its own end cannot
     // be drawn yet: the ring holds ONE boundary. Decoder thread, under m_seek_decode_mutex. Cleared by
     // close_ffmpeg_contexts() and seek_and_reset() too (decoding moved on). Resolved by boundary_settled().

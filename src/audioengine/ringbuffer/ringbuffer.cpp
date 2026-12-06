@@ -35,7 +35,7 @@ audio_ring_buffer::push_blocking(const std::byte* data, size_t count)
     if (count >= m_capacity_frames) return false;
 
     std::unique_lock<std::mutex> lock(m_mutex);
-    
+
     // Nobody wakes us when the device frees space (the RT callback must not block, so no condvar:
     // its only syscall is the mailbox's non-blocking eventfd write),
     // so nap for as long as the device needs to drain the missing space, then re-check.
@@ -46,9 +46,9 @@ audio_ring_buffer::push_blocking(const std::byte* data, size_t count)
         if (room >= count) break;
         m_cv.wait_for(lock, nap_for(count - room));
     }
-    
+
     if (m_cancelled.load()) return false;
-    
+
     // guaranteed to succeed - do the push (two memcpys instead of a per-sample modulo loop)
     const size_t h     = head.load(std::memory_order_relaxed);
     const size_t first = std::min(count, m_capacity_frames - h);
@@ -254,6 +254,28 @@ audio_ring_buffer::skip_within_armed_tail (const rt_quiesce &, uint64_t target_m
     tail.store((tail.load(std::memory_order_relaxed) + skip) % m_capacity_frames, std::memory_order_relaxed);
     frames_played.fetch_add(skip, std::memory_order_relaxed);
     absolute_frames_played.fetch_add(skip, std::memory_order_relaxed);
+    return true;
+}
+
+bool
+audio_ring_buffer::retract_armed_boundary (const rt_quiesce &)
+{
+    std::lock_guard<std::mutex> lock(boundary_mutex);
+
+    // the RT thread is held out, so `played` can't move under this check
+    if (!has_upcoming_boundary
+        || absolute_frames_played.load(std::memory_order_relaxed) >= upcoming_boundary_frame)
+        return false;
+
+    const uint64_t behind = absolute_frames_decoded.load(std::memory_order_relaxed) - upcoming_boundary_frame;
+    const size_t   h      = head.load(std::memory_order_relaxed);
+
+    head.store((h + m_capacity_frames - behind % m_capacity_frames) % m_capacity_frames,
+               std::memory_order_relaxed);
+    absolute_frames_decoded.store(upcoming_boundary_frame, std::memory_order_relaxed);
+
+    has_upcoming_boundary = false;   // arm_boundary() will draw it again at the same frame
+    rt_trigger_frame.store(UINT64_MAX, std::memory_order_relaxed);
     return true;
 }
 

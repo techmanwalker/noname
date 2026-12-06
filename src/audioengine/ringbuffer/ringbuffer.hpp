@@ -115,7 +115,7 @@ private:
     uint64_t clock_origin_frame{0};   // absolute frame where the current track began; guarded by boundary_mutex
     uint64_t boundary_epoch{0};       // bumped (under boundary_mutex) each time a hit is consumed: a request
                                       // issued under an older epoch was about an A that is gone
-    
+
     // The boundary of upcoming_boundary_frame as the RT thread's one-shot trigger: an atomic mirror,
     // because the callback cannot take boundary_mutex. Armed, it equals upcoming_boundary_frame.
     // Lifetime differs: that one lives until consume_boundary_hit() (Qt-side bookkeeping), this one
@@ -137,18 +137,18 @@ private:
     // Transport state. Written by set_paused() (control) and pass::claim_tape_end() (RT),
     // read per chunk by the RT thread.
     std::atomic_bool is_paused {false};
-    
+
     // Playback time tracking
 
     // last manually seeked/loaded timestamp, where frames_played = 0 corresponds to
     std::atomic_uint64_t playback_base_ms {0};
 
     // delay, in frames, after the playback_base_ms time, never reset by write_callback
-    std::atomic_uint64_t frames_played {0}; 
+    std::atomic_uint64_t frames_played {0};
 
     // Tracks total frames pushed by the decoder since the engine started
     std::atomic_uint64_t absolute_frames_decoded{0};
-    
+
     // Tracks total frames consumed by libsoundio
     std::atomic_uint64_t absolute_frames_played{0};
 
@@ -158,7 +158,7 @@ private:
 
     // Governed by a perceptual volume control that rescales logarithmic values back for soundio
     std::atomic<float> volume_multiplier{1.0f};
-    
+
     // Flush protocol, decoder thread <-> RT callback (Dekker-style, all seq_cst):
     //   decoder: flush_request = true;  then waits while rt_active == true
     //   RT:      rt_active = true;      then reads flush_request
@@ -177,6 +177,11 @@ private:
     // Decoder thread, boundary armed: fast-forward through A's tail that is already in the ring.
     // false = target is behind the playhead (the ring only holds the future).
     bool skip_within_armed_tail (const rt_quiesce &, uint64_t target_ms);
+
+    // Decoder thread, boundary armed: drop what was pushed behind it and disarm it, so the
+    // producer can decide again what follows A's last frame. false = the RT thread already
+    // reached the boundary (what follows is being heard): nothing was changed.
+    bool retract_armed_boundary (const rt_quiesce &);
 
     // Decoder thread, NOT under quiesce (runs concurrently with the RT thread by design):
     // A's last frame is the one just pushed. Publishes the boundary to the UI side and the RT side.
@@ -225,7 +230,8 @@ public:
         [[nodiscard]] rt_quiesce quiesce () { return rt_quiesce(m_r); }
         void reset (const rt_quiesce &q, uint64_t base_ms) { m_r.reset(q, base_ms); }
         bool skip_within_armed_tail (const rt_quiesce &q, uint64_t target_ms)
-        { return m_r.skip_within_armed_tail(q, target_ms); }
+            { return m_r.skip_within_armed_tail(q, target_ms); }
+        bool retract_armed_boundary (const rt_quiesce &q) { return m_r.retract_armed_boundary(q); }
 
         boundary_view boundary_snapshot () const { return m_r.boundary_snapshot(); }
         void arm_boundary () { m_r.arm_boundary(); }

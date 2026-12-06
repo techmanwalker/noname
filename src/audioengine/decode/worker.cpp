@@ -450,7 +450,12 @@ audio_decode_worker::on_end_of_A ()
     m_end_deferred = false;
 
     std::lock_guard<std::mutex> B_lock(m_B_mutex);
+    return commit_B(m_open_source);
+}
 
+int
+audio_decode_worker::commit_B (const QUrl &A_file)
+{
     if (!m_has_B) {
         // No B prepared: the end of A's file is where the tape runs out, stop decoding
         m_ring.mark_tape_ended();
@@ -460,7 +465,7 @@ audio_decode_worker::on_end_of_A ()
     m_ring.arm_boundary();
 
     // Remember both files: seeks while armed need A's, on_boundary_hit() needs to know B's
-    m_track_A_source = m_open_source;       // close_ffmpeg_contexts() clears m_open_source
+    m_track_A_source = A_file;
     m_track_B_opened = m_track_B_source;    // m_B_mutex is held here
 
     // The decoder's single open file moves from A's to B's
@@ -558,9 +563,34 @@ audio_decode_worker::seek(uint64_t position_ms, uint64_t epoch, bool superseded)
 void
 audio_decode_worker::prepare_B(const QUrl &source)
 {
-    std::lock_guard<std::mutex> lock(m_B_mutex);
-    m_track_B_source = source;
-    m_has_B = true;
+    {
+        std::lock_guard<std::mutex> lock(m_B_mutex);
+        m_track_B_source = source;
+        m_has_B = true;
+    }
+
+    // The slot is only read when A's file ends. If that already happened, B was committed with
+    // whatever the slot held then.
+    repoint_armed_B();
+}
+
+void
+audio_decode_worker::repoint_armed_B ()
+{
+    std::lock_guard<std::mutex> lock(m_seek_decode_mutex);   // decode and seek are mutually exclusive
+
+    if (m_ring.boundary_snapshot().phase != audio_ring_buffer::boundary_phase::armed) return;
+
+    {
+        std::lock_guard<std::mutex> B_lock(m_B_mutex);
+        if (m_track_B_source == m_track_B_opened) return;   // the committed B is the right one
+    }
+
+    const auto quiesce = m_ring.quiesce();
+    if (!m_ring.retract_armed_boundary(quiesce)) return;    // RT got there first: the hit reports what was opened
+
+    std::lock_guard<std::mutex> B_lock(m_B_mutex);
+    m_decode_timer->setInterval(commit_B(m_track_A_source));
 }
 
 void
