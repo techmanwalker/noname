@@ -9,7 +9,9 @@ enum class setting {
     known_music_directories,
     shortcuts,
     window_geometry,
-    volume
+    volume,
+    shuffle,
+    repeat_mode
 };
 
 class manager

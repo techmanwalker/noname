@@ -29,6 +29,12 @@ file (setting s)
             break;
         case setting::volume:
             conf_file_name = "volume";
+            break;
+        case setting::shuffle:
+            conf_file_name = "shuffle";
+            break;
+        case setting::repeat_mode:
+            conf_file_name = "repeat_mode";
     }
 
     // should not happen unless someone leaves an unhandled enum value

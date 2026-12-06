@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mediatypes.hpp"
+#include "virtual/manager.hpp"
 #include "virtual/playlistslist.hpp"
 #include "virtual/playqueue.hpp"
 
@@ -27,8 +28,9 @@ class PlayQueueLI : public QIdentityProxyModel, public PlayQueue
 public:
     explicit PlayQueueLI(
         QObject *parent,
-        std::shared_ptr<audio_engine> audioengine,
-        std::shared_ptr<PlaylistsList> playlistslist
+        std::shared_ptr<configuration::manager> confmanager,
+        std::shared_ptr<audio_engine>           audioengine,
+        std::shared_ptr<PlaylistsList>          playlistslist
     );
 
 
@@ -108,7 +110,7 @@ private:
 
     QPersistentModelIndex m_playhead;
 
-    std::atomic<repeat_mode> m_repetition;
+    std::atomic<repeat_mode> m_repetition { Repeat::Mode::off };
 
     void set_playhead_  (const QPersistentModelIndex &to); // leaves the engine intact
     [[nodiscard]] QFuture<void> move_playhead_ (const QPersistentModelIndex &to, bool play_afterwards); // invokes ae->load

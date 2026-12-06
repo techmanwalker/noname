@@ -85,11 +85,6 @@ ColumnLayout {
                 Layout.alignment: Qt.AlignVCenter
 
                 lightMode: controls.lightMode
-
-                onCurrentModeChanged: {
-                    let mode = currentMode == ShuffleButton.ShuffleMode.ShuffleTracks
-                    controls.queue.shuffle = mode
-                }
             }
 
             RepeatButton {

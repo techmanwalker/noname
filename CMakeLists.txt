@@ -580,6 +580,7 @@ target_link_libraries(playqueue
 
     PRIVATE
         audioengine_in # coordinates the progression and flow of the batch that's currently playing, controls what will play
+        configuration_in
 
         mediasequences
         mediafilter

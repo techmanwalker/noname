@@ -17,26 +17,78 @@ Q_LOGGING_CATEGORY(l_playqueue, "playqueue")
 class PlayQueueLIPrivate
 {
 public:
-    sequence::State                state;
-    std::shared_ptr<audio_engine>  ae;
-    std::shared_ptr<PlaylistsList> pl;
+    sequence::State                         state;
+    std::shared_ptr<configuration::manager> cm;
+    std::shared_ptr<audio_engine>           ae;
+    std::shared_ptr<PlaylistsList>          pl;
 
     PlayQueueLIPrivate(
-        std::shared_ptr<audio_engine> audioengine,
-        std::shared_ptr<PlaylistsList> playlistslist
+        std::shared_ptr<configuration::manager> confmanager,
+        std::shared_ptr<audio_engine>           audioengine,
+        std::shared_ptr<PlaylistsList>          playlistslist
     ) :
+        cm(std::move(confmanager)),
         ae(std::move(audioengine)),
         pl(std::move(playlistslist))
     {}
 };
 
+namespace {
+
+QString
+repeat_mode_to_qstring (Repeat::Mode mode)
+{
+    using enum Repeat::Mode;
+    switch (mode) {
+        case off:
+            return "off";
+        case one:
+            return "one";
+        case all:
+            return "all";
+    }
+
+    Q_UNREACHABLE();
+}
+
+std::optional<Repeat::Mode>
+qstring_to_repeat_mode (const QString &prolly_mode)
+{
+    using enum Repeat::Mode;
+    if (prolly_mode.isEmpty()) return std::nullopt;
+
+    if (prolly_mode == "off") return off; else
+        if (prolly_mode == "one") return one; else
+            if (prolly_mode == "all") return all;
+
+    return std::nullopt;
+}
+
+QString
+shuffle_to_qstring (bool shuffle) {
+    return shuffle ? "true" : "false";
+}
+
+std::optional<bool>
+qstring_to_shuffle (const QString &shuffle) {
+    if (shuffle.isEmpty()) return std::nullopt;
+
+    if (shuffle == "true") return true; else
+        if (shuffle == "false") return false;
+
+    return std::nullopt;
+}
+
+}
+
 PlayQueueLI::PlayQueueLI (
     QObject *parent,
-    std::shared_ptr<audio_engine> audioengine,
-    std::shared_ptr<PlaylistsList> playlistslist
+    std::shared_ptr<configuration::manager> confmanager,
+    std::shared_ptr<audio_engine>           audioengine,
+    std::shared_ptr<PlaylistsList>          playlistslist
 )
     : QIdentityProxyModel(parent),
-      m_d(std::make_unique<PlayQueueLIPrivate> (audioengine, playlistslist))
+      m_d(std::make_unique<PlayQueueLIPrivate> (confmanager, audioengine, playlistslist))
 {
     // There are two lists behind this queue (the source and its shuffled view) and only the
     // sequence namespace may touch them. We present whatever it projects.
@@ -55,10 +107,40 @@ PlayQueueLI::PlayQueueLI (
 
     connect (this, &PlayQueueLI::repeat_changed,
             this, &PlayQueueLI::preload_next_track_whenever_possible);
+
+    // load shuffle and repeat from conf file
+    const auto shuffle_lines = m_d->cm->fetch_setting(configuration::setting::shuffle)    .value_or({});
+    const auto repeat_lines  = m_d->cm->fetch_setting(configuration::setting::repeat_mode).value_or({});
+
+    // one line each, nothing else
+    if (shuffle_lines.size() == 1) {
+        const QString &firstline = shuffle_lines[0];
+        std::optional<bool> prolly_shuffle = qstring_to_shuffle(firstline);
+
+        if (prolly_shuffle.has_value()) set_shuffle(prolly_shuffle.value());
+    }
+
+    if (repeat_lines.size() == 1) {
+        const QString &firstline = repeat_lines[0];
+        std::optional<Repeat::Mode> prolly_mode = qstring_to_repeat_mode(firstline);
+
+        if (prolly_mode.has_value()) set_repeat_mode(prolly_mode.value());
+    }
+
+    // persist on change; connected after the restore so loading doesn't write back
+    connect (this, &PlayQueueLI::shuffle_changed, this, [this] {
+        QStringList towrite = { shuffle_to_qstring(shuffled()) };
+        qCDebug(l_playqueue) << "Writing setting to disk: shuffle: " << towrite;
+        m_d->cm->write_setting(configuration::setting::shuffle, std::move(towrite));
+    });
+    connect (this, &PlayQueueLI::repeat_changed, this, [this] {
+        QStringList towrite = { repeat_mode_to_qstring(repetition()) };
+        qCDebug(l_playqueue) << "Writing setting to disk: repeat: " << towrite;
+        m_d->cm->write_setting(configuration::setting::repeat_mode, std::move(towrite));
+    });
 }
 
 PlayQueueLI::~PlayQueueLI() = default;
-
 
 QList<Types::Track>
 PlayQueueLI::items () const

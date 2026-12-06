@@ -150,7 +150,7 @@ main (int argc, char ** argv)
     auto wi = std::make_shared<WindowGeometryLI>  (nullptr, cm);
     auto sl = std::make_shared<ShortcutsListLI>   (nullptr, cm);
     auto pl = std::make_shared<PlaylistsListLI>   (nullptr, cm);
-    auto pq = std::make_shared<PlayQueueLI>       (nullptr, ae, pl);
+    auto pq = std::make_shared<PlayQueueLI>       (nullptr, cm, ae, pl);
     auto pp = std::make_shared<PlayerPresenterLI> (nullptr, cm, ae, pq, wi, cs);
     auto lm = std::make_shared<LyricsManifestLI>  (nullptr, ae); // ae to request current track source
 
