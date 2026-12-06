@@ -284,23 +284,23 @@
     <message>
         <location filename="../qml/primitives/PullToRefresh.qml" line="112"/>
         <source>Release to refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>Suelta para actualizar</translation>
     </message>
 </context>
 <context>
     <name>RepeatButton</name>
     <message>
-        <location filename="../qml/theater/delegates/buttons/RepeatButton.qml" line="31"/>
+        <location filename="../qml/theater/delegates/buttons/RepeatButton.qml" line="32"/>
         <source>Repeat one</source>
-        <translation>Repetir uno</translation>
+        <translation>Repetir esta pista</translation>
     </message>
     <message>
-        <location filename="../qml/theater/delegates/buttons/RepeatButton.qml" line="32"/>
+        <location filename="../qml/theater/delegates/buttons/RepeatButton.qml" line="33"/>
         <source>Repeat all</source>
         <translation>Repetir todas las pistas</translation>
     </message>
     <message>
-        <location filename="../qml/theater/delegates/buttons/RepeatButton.qml" line="30"/>
+        <location filename="../qml/theater/delegates/buttons/RepeatButton.qml" line="31"/>
         <source>Repeat disabled</source>
         <translation>No repetir</translation>
     </message>
@@ -498,7 +498,7 @@
         <location filename="../qml/theater/viewmodes/TrackDetails.qml" line="51"/>
         <source>&lt;b&gt;Sample rate:&lt;/b&gt; %1 Hz</source>
         <extracomment>%1 is the number of audio channels</extracomment>
-        <translation type="unfinished">&lt;b&gt;Tasa de muestreo:&lt;/b&gt; %1 Hz</translation>
+        <translation>&lt;b&gt;Tasa de muestreo:&lt;/b&gt; %1 Hz</translation>
     </message>
     <message>
         <location filename="../qml/theater/viewmodes/TrackDetails.qml" line="57"/>
