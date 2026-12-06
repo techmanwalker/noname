@@ -179,6 +179,9 @@ PlayerPresenterLI::relative_seek(qint64 ms) const
         return next();
     }
 
+    // its counterpart, where seeking lands before 0, is a signal
+    // audio_engine_LI::relative_seek_before_zero_performed
+
     return ae->relative_seek(ms);
 }
 
@@ -253,9 +256,7 @@ PlayerPresenterLI::prev() const
 {
     if (
         ae->current_position_ms() > 5000 ||
-
-        // the only track in queue
-        (pq->playhead().row() == 0 && pq->item_count() == 1)
+        !pq->predecessor_of(pq->playhead()).isValid()
     ) {
         return ae->seek_to(0);
     }

@@ -40,6 +40,10 @@ public:
     // getters
     QPersistentModelIndex playhead() const override;
 
+    // what comes after or before `mine` in the order the user *sees*
+    QPersistentModelIndex predecessor_of (const QPersistentModelIndex &mine) const override;
+    QPersistentModelIndex successor_of   (const QPersistentModelIndex &mine, bool strict = false) const override;
+
     // all items
     QList<Types::Track> items() const;
 
@@ -103,10 +107,6 @@ private slots:
 private:
     // PlayQueueLI space -> source space (the identity hop, then the sequence namespace's)
     QModelIndex to_sequence (const QModelIndex &mine) const;
-
-    // what comes after or before `mine` in the order the user *sees*
-    QPersistentModelIndex predecessor_of (const QPersistentModelIndex &mine) const;
-    QPersistentModelIndex successor_of   (const QPersistentModelIndex &mine, bool strict = false) const;
 
     QPersistentModelIndex m_playhead;
 

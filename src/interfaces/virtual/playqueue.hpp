@@ -19,7 +19,9 @@ public:
 
     virtual int item_count () const = 0;
 
-    virtual QPersistentModelIndex playhead () const = 0;
+    virtual QPersistentModelIndex playhead       () const = 0;
+    virtual QPersistentModelIndex predecessor_of (const QPersistentModelIndex &mine) const = 0;
+    virtual QPersistentModelIndex successor_of   (const QPersistentModelIndex &mine, bool strict = false) const = 0;
 
     virtual QFuture<void> switch_to (const QUrl &source) = 0;
     virtual QFuture<void> switch_to (const QPersistentModelIndex &song, bool play_afterwards = false) = 0;

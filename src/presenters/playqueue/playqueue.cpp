@@ -411,8 +411,7 @@ PlayQueueLI::next ()
 
     QPersistentModelIndex upcoming = successor_of(playhead(), true);
     if (!upcoming.isValid()) {
-        // equivalent
-        handle_tape_ran_out();
+        return m_d->ae->stop();
     }
 
     return switch_to(upcoming, m_d->ae->get_playback_state() == audio_engine::playback_state::playing);
