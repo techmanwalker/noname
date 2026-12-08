@@ -41,7 +41,8 @@ RowLayout {
         id: vtabsCol
 
         Layout.minimumHeight: 0
-        Layout.bottomMargin: nowplayingbar.bottomPadding
+
+        Layout.bottomMargin: nowplayingbar.Layout.bottomMargin
 
         ArrangementList {
             id: vtabList
@@ -154,15 +155,14 @@ RowLayout {
         MinibarPlayer {
             id: nowplayingbar
 
-            topPadding: 20
-            bottomPadding: topPadding
+            Layout.topMargin: 10
+            Layout.bottomMargin: Layout.topMargin
 
             Layout.fillWidth: true
-            Layout.rightMargin: 24 // scrollBarWidth (4) * 6
+            Layout.rightMargin: Theme.sizes.scrollBarWidth * 6
 
             // this match may explain why this drifts below the window when it is too small
             Layout.preferredHeight: implicitHeight
-            coverWidth: Theme.sizes.rowTrackCoverWidth
 
             stateModel: PlayerPresenter
 
@@ -177,8 +177,6 @@ RowLayout {
                 || nowplayingbar.isAcceptingADrop
 
             showDropHereBanner: root.isCarryingTracks || containsDrag
-
-            coverToMetadataSpacing: 8
 
             onMetadataClicked: root.requestTheaterMode() // clicking cover and metadata also opens theater mode
         }

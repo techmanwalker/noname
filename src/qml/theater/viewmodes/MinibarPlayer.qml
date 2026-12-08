@@ -5,6 +5,7 @@ import Player.Theater
 import Player.Presenter
 import Player.Primitives
 import Player.PlayQueue
+import Player.Listings
 
 // Inline view.
 // An Item, not a layout: the DropArea and its marker have to cover the whole bar, and an
@@ -22,24 +23,6 @@ Item {
 
     readonly property alias containsDrag: dropArea.containsDrag
 
-    // was the ColumnLayout's own: still the spacing of the rows below
-    property real spacing: 5
-
-    property real padding: 0
-    property real topPadding: padding
-    property real bottomPadding: padding
-    property real leftPadding: padding
-    property real rightPadding: padding
-
-    property real volumeControlBottomPadding: 0 // visual compensation
-
-    property real coverWidth:  Theme.sizes.rowTrackCoverWidth
-    property real coverHeight: Theme.sizes.rowTrackCoverHeight
-
-    property real coverToMetadataSpacing: 0
-
-    property bool insetDurationBarInPadding: true
-
     property bool showDropHereBanner: containsDrag
 
     // Drags carrying one of these keys can be dropped here. Empty: nothing is accepted
@@ -56,133 +39,47 @@ Item {
 
     signal metadataClicked () // the box containing the cover, title, album and/or artist
 
-    ColumnLayout {
+    RowLayout {
         id: content
 
         anchors.fill: parent
-        spacing: root.spacing
 
-        DurationControl {
-            id: duration
-            
-            Layout.fillWidth: true
+        PlaybackControls {
+            id: controls
 
-            Layout.bottomMargin: root.topPadding - (root.insetDurationBarInPadding ? height : 0)
-
-            stateModel: root.stateModel
+            Layout.preferredWidth: font.pointSize * 40
+            Layout.alignment: Qt.AlignVCenter
         }
 
-        RowLayout {
-            id: playerview
-
-            Layout.leftMargin: root.leftPadding
-            Layout.rightMargin: root.rightPadding
-            Layout.bottomMargin: root.bottomPadding
-
-            Layout.preferredHeight: root.coverHeight
-
-            spacing: root.spacing
-
+        MediaDelegate {
             Layout.fillWidth: true
+            Layout.alignment: Qt.AlignVCenter
 
-            BasicControls {
-                Layout.alignment: Qt.AlignVCenter
-            }
+            selected: false
+            onClicked: root.metadataClicked ()
 
-            RowLayout {
-                spacing: root.coverToMetadataSpacing
-
-                Layout.fillWidth: true
-
-                TapHandler {
-                    onTapped: root.metadataClicked()
-                }
-                
-                Cover {
-                    id: thiscover
-
-                    Layout.preferredWidth: root.coverWidth
-                    Layout.preferredHeight: root.coverHeight
-
-                    Layout.alignment: Qt.AlignVCenter
-
-                    source: root.stateModel.isMediaLoaded ? root.stateModel.cover
-                        : (PlayQueue.count > 0 ? PlayQueue.itemAt(0).cover : "")
-
-                    sourceSize: Qt.size(root.coverWidth, root.coverHeight)
-                }
-
-                ColumnLayout {
-                    id: metadata
-
-                    Layout.alignment: Qt.AlignVCenter
-
-                    Layout.fillHeight: true
-
-                    readonly property string displayArtist: root.stateModel.artist.length > 0 ? root.stateModel.artist : root.noArtistText
-
-                    Label {
-                        id: title
-
-                        text: {
-                            if (root.stateModel.isMediaLoaded) {
-                                return root.stateModel.title.length > 0 ? root.stateModel.title : root.noTitleText
-                            } else {
-                                if (PlayQueue.count === 0) {
-                                    return qsTr("No tracks in queue.");
-                                } else {
-                                    return qsTr("%n track(s) in queue.", "", PlayQueue.count)
-                                }
-                            }
-                        }
-
-                        color: Theme.dark.texts.secondaryText
-
-                        elide: Text.ElideRight
-
-                        Layout.fillWidth: true
-                    }
-
-                    Label {
-                        id: artistalbum
-
-                        text: {
-                            if (root.showDropHereBanner) {
-                                return qsTr("Drop here to add to the queue…")
-                            } else {
-                                if (root.stateModel.isMediaLoaded) {
-                                    return metadata.displayArtist + ((root.stateModel.album.length > 0) ? (" · " + root.stateModel.album) : "")
-                                } else {
-                                    return qsTr("Next: %1").arg(PlayQueue.count > 0 ? PlayQueue.itemAt(0).title : "")
-                                }
-                            }
-                        }
-
-                        color: Theme.dark.texts.tertiaryText
-
-                        elide: Text.ElideRight
-
-                        Layout.fillWidth: true
+            cover: root.stateModel.cover
+            title: {
+                if (root.stateModel.isMediaLoaded) {
+                    return root.stateModel.title.length > 0 ? root.stateModel.title : root.noTitleText
+                } else {
+                    if (PlayQueue.count === 0) {
+                        return qsTr("No tracks in queue.");
+                    } else {
+                        return qsTr("%n track(s) in queue.", "", PlayQueue.count)
                     }
                 }
             }
-
-            Item {
-                Layout.alignment: Qt.AlignVCenter
-
-                Layout.preferredWidth: thiscover.width * 8
-
-                Layout.preferredHeight: parent.height
-
-                VolumeControl {
-                    stateModel: root.stateModel
-
-                    anchors.fill: parent
-                    anchors.bottomMargin: root.volumeControlBottomPadding
-
-                    spacing: muteButtonWidth / 2
-
-                    visible: root.stateModel.isMediaLoaded
+            metadata: {
+                if (root.showDropHereBanner) {
+                    return qsTr("Drop here to add to the queue…")
+                } else {
+                    if (root.stateModel.isMediaLoaded) {
+                        metadata: (root.stateModel.artist.length > 0 ? root.stateModel.artist : root.noArtistText)
+                            + (root.stateModel.album.length > 0 ? " · " + root.stateModel.album : "")
+                    } else {
+                        return qsTr("Next: %1").arg(PlayQueue.count > 0 ? PlayQueue.itemAt(0).title : "")
+                    }
                 }
             }
         }
