@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Templates as T
 
@@ -37,6 +38,7 @@ ColumnLayout {
 
     readonly property bool isDragging: selectionDrag.armed  || openPlaylist.isDragging
     readonly property bool isCarrying: selectionDrag.active || openPlaylist.isCarrying
+
     SectionHeading {
         id: shortcutsHeading
 
@@ -70,14 +72,18 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
 
+        clip: true
+
         // playlist of playlists
         ListView {
             id: pl
 
             model: root.lists
 
-                        Layout.fillWidth: true
+            Layout.fillWidth: true
             Layout.fillHeight: true
+
+            rightMargin: scrollbar.logicalWidth
 
             KineticWheel { flickable: pl }
 
@@ -104,7 +110,7 @@ ColumnLayout {
                 required property playlist model
                 required property int index
 
-                width: pl.width
+                width: pl.width - pl.rightMargin
 
                 height: 80
 
@@ -139,6 +145,12 @@ ColumnLayout {
                 }
                 onCtrlClicked: selection.toggle(index)
                 onRightClicked: selection.openMenuFor(index)
+            }
+
+            ScrollBar.vertical: AccessibleScrollBar {
+                id: scrollbar
+
+                policy: ScrollBar.AsNeeded
             }
         }
 

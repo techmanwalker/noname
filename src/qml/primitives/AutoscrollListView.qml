@@ -36,7 +36,7 @@ ListView {
     // Idle time after the last user interaction before autoscroll resumes
     property int autoscrollCooldownMs: Animations.scroll.lyrics.cooldown
 
-    property bool autoscrollEnabled: true
+    property bool autoscrollEnabled: false
 
     // While the focus changes faster than the scroll transition, don't chase it: the running
     // transition finishes, the focus walks the rows in view, and the view scrolls only when it

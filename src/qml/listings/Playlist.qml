@@ -27,6 +27,8 @@ AutoscrollListView {
     autoscrollCooldownMs: Animations.scroll.playlist.cooldown
     autoscrollPaged: true
 
+    clip: true
+
     // a drag never makes the ListView "move", so userInteracting is blind to it,
     // and so is a two-finger gesture until the fingers lift
     autoscrollEnabled: !mediaDrag.armed && !trackpadScroll.active
@@ -180,8 +182,6 @@ AutoscrollListView {
 
         showSeparator: true
 
-        clip: true
-
         selected: mediaSelection.isSelected(index)
 
         onSelectedChanged: console.log("index " + index + " is now " + (selected ? "selected" : "not selected"))
@@ -202,9 +202,6 @@ AutoscrollListView {
 
     ScrollBar.vertical: AccessibleScrollBar {
         id: scrollbar
-        barWidth: root.scrollBarWidth
-        logicalWidth: root.scrollBarWidth * 3
-
         policy: ScrollBar.AsNeeded
 
         lightMode: root.trackRightLightMode

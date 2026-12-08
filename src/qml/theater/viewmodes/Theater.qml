@@ -367,6 +367,8 @@ Row {
                         clip: true
                         reuseItems: true // tons of tracks moving
 
+                        autoscrollEnabled: true
+
                         playheadRowIdx: PlayQueue.playhead.row
 
                         // metadata

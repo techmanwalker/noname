@@ -8,8 +8,8 @@ ScrollBar {
     id: root
     policy: ScrollBar.AsNeeded
 
-    property int barWidth: 4
-    property int logicalWidth: barWidth * 8 
+    property int barWidth: Theme.sizes.scrollBarWidth
+    property int logicalWidth: barWidth * 8
 
     property bool lightMode: false
 
@@ -31,11 +31,11 @@ ScrollBar {
         // Swap dimensions based on orientation
         width:  root.isVertical ? root.barWidth : root.width
         height: root.isVertical ? root.height   : root.barWidth
-        
+
         // Dynamic centering
         x: root.isVertical ? (root.width  - width)  / 2 : 0
         y: root.isVertical ? 0 : (root.height - height) / 2
-        
+
         radius: root.barWidth / 2
         color:  root.lightMode ?
             Theme.light.scrollbar.backgroundColor :
@@ -48,10 +48,10 @@ ScrollBar {
             // ScrollBar automatically manages parent.height/width length
             width:  root.isVertical ? root.barWidth : parent.width
             height: root.isVertical ? parent.height : root.barWidth
-            
+
             x: root.isVertical ? (parent.width  - width)  / 2 : 0
             y: root.isVertical ? 0 : (parent.height - height) / 2
-            
+
             radius: root.barWidth / 2
             color:  root.lightMode ?
                 Theme.light.scrollbar.accentColor :
@@ -65,7 +65,7 @@ ScrollBar {
 
         width:  root.isVertical ? root.logicalWidth : root.width
         height: root.isVertical ? root.height       : root.logicalWidth
-        
+
         anchors.centerIn: root
     }
 

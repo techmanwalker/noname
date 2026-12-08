@@ -1,5 +1,7 @@
 pragma ComponentBehavior: Bound
+
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Templates as T
 
@@ -14,7 +16,7 @@ ColumnLayout {
     property var directories: LocalLibrary
 
     // expose to Theater
-    property real trackInnerSpacing: 8
+    property real trackInnerSpacing: Theme.sizes.rowTrackCoverWidth / 8
     property real trackFadePadding: 10
     property real trackLateralPadding: 15
 
@@ -50,6 +52,16 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
+            clip: true
+            rightMargin: scrollbar.logicalWidth
+
+            KineticWheel { flickable: fl }
+
+            ScrollBar.vertical: AccessibleScrollBar {
+                id: scrollbar
+                policy: ScrollBar.AsNeeded
+            }
+
             MediaSelection {
                 id: selection
                 model: root.directories
@@ -68,7 +80,7 @@ ColumnLayout {
                 required property directory model
                 required property int index
 
-                width: fl.width
+                width: fl.width - fl.rightMargin
 
                 height: 80
 
