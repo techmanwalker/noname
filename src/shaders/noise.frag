@@ -9,6 +9,7 @@ layout(std140, binding = 0) uniform buf {
     vec2 nSize;      // noise texture size (ex. 64.0, 64.0)
     float intensity; // intensity control from caller
     float cellSeed;  // per-instance offset so tile transforms reroll each run
+    int blue;        // 0: white seed, 1: blue seed (build-time void-and-cluster)
 };
 
 layout(binding = 1) uniform sampler2D sourceTexture; // previous effect texture
@@ -39,6 +40,18 @@ void main() {
     // 1. Extract the base color coming from the previous link on the effect chain
     vec4 baseColor = texture(sourceTexture, qt_TexCoord0);
 
+    if (blue != 0) {
+        // Blue seed: one texel per physical pixel and only the 8 square symmetries per
+        // cell. Any resampling (arbitrary rotation, linear filtering) would low-pass the
+        // texture and destroy exactly the property it exists for.
+        int n = textureSize(noiseTexture, 0).x;
+        ivec2 px = ivec2(gl_FragCoord.xy);
+
+        float blueNoise = texelFetch(noiseTexture, px % n, 0).r;
+        fragColor = vec4(baseColor.rgb + (blueNoise - 0.5) * intensity, baseColor.a) * qt_Opacity;
+        return;
+    }
+
     // 2. Calculate the noise UV coordinates to apply the tiling without repeating tiles effect.
     // Driven by gl_FragCoord (the real physical pixel grid) rather than
     // qt_TexCoord0 * tSize (logical size): at a fractional Wayland scale,
@@ -49,23 +62,23 @@ void main() {
     vec2 uv = gl_FragCoord.xy / nSize;
     vec2 cell = floor(uv);
     vec2 localUV = fract(uv);
-    
+
     // Pseudo-random transforms for each cell
     vec3 rnd = hash32(cell, cellSeed);
     float angle  = rnd.x * 6.28318530718;
     float flipX  = rnd.y > 0.5 ? -1.0 : 1.0;
     float flipY  = rnd.z > 0.5 ? -1.0 : 1.0;
-    
+
     localUV = (localUV - 0.5) * vec2(flipX, flipY) + 0.5;
-    
+
     float s = sin(angle);
     float c = cos(angle);
     mat2 rotationMatrix = mat2(c, -s, s, c);
     vec2 rotatedUV = rotationMatrix * (localUV - 0.5) + 0.5;
-    
+
     // 3. Take the grain sample
     float noise = texture(noiseTexture, rotatedUV).r;
-    
+
     // 4. Blend the noise directly over the RGB channels of the base color
 
     vec3 finalColor = baseColor.rgb + (noise - 0.5) * intensity;

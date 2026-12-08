@@ -186,15 +186,12 @@ Item {
 
         anchors.fill: parent
 
-        // based on screen size
-        seedSize: (
-            Screen.height < 720 ? 96 : (
-                Screen.height >= 1440 ? 192 :
-                    144
-            )
-        )
+        // based on screen size, multiples
+        seedSize: 256
 
         visible: true
         intensity: 0.04
+
+        blue: true
     }
 }

@@ -666,6 +666,15 @@ qt_add_shaders(playereffects "_shaders"
         ${FRAGMENT_SHADERS}
 )
 
+include(BlueNoise)
+set(BLUE_NOISE_TEXTURES_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/assets/textures/bluenoise")
+blue_noise_texture(background_noise
+    SIZE 256
+    GENERATION_FORMAT gray8
+    EXPORT_FORMAT rgba8
+    EMBED_IN playereffects
+)
+
 # Primitives - basis of the style of the graphical view
 
 qt_add_qml_module(uiprimitives
@@ -841,6 +850,13 @@ qt_add_translations(${PROJECT_NAME}
 # Executable tests per module - filled with dummy data for easy development
 
 if(PLAYER_BUILD_TESTS)
+    add_executable(bluenoise_selftest src/tests/bluenoise_selftest.cpp)
+
+    target_include_directories(bluenoise_selftest
+        PRIVATE
+            src/buildtime/bluenoise
+    )
+
     qt_add_executable(backgroundgradinghelper
         src/tests/backgroundgradinghelper.cpp
     )
