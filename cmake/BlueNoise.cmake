@@ -16,7 +16,7 @@
 # Seed: a random one is drawn on the first configure and kept in the cache variable
 # BLUE_NOISE_SEED_<name>, so reconfiguring does not change the texture. To reproduce a
 # build, pass -DBLUE_NOISE_SEED_<name>=<seed>. With EMBED_IN, the seed is readable from
-# the final binary: strings <binary> | grep background-bluenoise
+# the final binary: strings <binary> | grep bluenoisetexture
 
 find_package(CLI11 REQUIRED)
 
