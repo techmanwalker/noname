@@ -14,7 +14,18 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
-find_package(Qt6 6.10 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 ShaderTools QmlIntegration LinguistTools Concurrent)
+find_package(Qt6 6.10 REQUIRED
+    COMPONENTS
+        Concurrent
+        Core
+        Gui
+        LinguistTools
+        Qml
+        QmlIntegration
+        Quick
+        QuickControls2
+        ShaderTools
+)
 
 find_package(SoundIo REQUIRED)
 
@@ -74,7 +85,8 @@ module_sources(PLAYERPRESENTER_SOURCES  "src/presenters/playerpresenter/*.cpp")
 module_sources(PLAYQUEUE_SOURCES        "src/presenters/playqueue/*.cpp")
 module_sources(WINDOWGEOMETRY_SOURCES   "src/presenters/windowgeometry/*.cpp")
 module_sources(LOCALLIBRARY_SOURCES     "src/presenters/locallibrary/*.cpp")
-module_sources(AUDIOENGINE_SOURCES      "src/audioengine/*.cpp" "src/audioengine/*.hpp")
+module_sources(AUDIOENGINE_SOURCES      "src/audioengine/*.cpp"
+                                        "src/audioengine/*.hpp")
 module_sources(COVERS_SOURCES           "src/covers/*.cpp")
 module_sources(DEBUGTOOLS_SOURCES       "src/debug/*.cpp")
 module_sources(CONFIGURATION_SOURCES    "src/configuration/*.cpp")
@@ -141,12 +153,13 @@ qt_add_qml_module(mediatypes
     URI Player.MediaTypes
 
     SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/datamodels/mediatypes/mediatypes_qml.hpp"
+        src/datamodels/mediatypes/mediatypes_qml.hpp
         ${MEDIATYPES_SOURCES}
 
-    # comment on how linking works: anything that does not explicitly import the "Player.MediaTypes"
-    # URI by itself won't link mediatypesplugin (QML backing target) and thus won't link anything
-    # related to QML itself as per official documentation, so there's no dependency violation here.
+    # comment on how linking works: anything that does not explicitly import
+    # the "Player.MediaTypes" URI by itself won't link mediatypesplugin
+    # (QML backing target) and thus won't link anything related to QML itself
+    # as per official documentation, so there's no dependency violation here.
     # Instantiated as a module to ensure type registration works on QML side.
 
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/Player/MediaTypes"
@@ -195,20 +208,25 @@ target_include_directories(mediasequences
 
 target_compile_definitions(mediasequences PRIVATE QT_NO_URL_CAST_FROM_STRING)
 
-# --- Media transforms: filter (service), sort (header-only templates, in the interface),
+# --- Media transforms: filter (service), sort (header-only templates,
+#     in the interface),
 #     shuffle (model). One entity, one interface, one target.
 
 add_library(mediatransforms_in INTERFACE)
 target_include_directories(mediatransforms_in INTERFACE src/interfaces)
-target_link_libraries(mediatransforms_in INTERFACE Qt6::Core Qt6::QmlIntegration mediatypes)
+target_link_libraries(mediatransforms_in
+    INTERFACE Qt6::Core Qt6::QmlIntegration mediatypes
+)
 
 qt_add_qml_module(mediatransforms
     STATIC
     URI Player.MediaTransforms
     SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/virtual/mediatransforms.hpp"
+        src/interfaces/virtual/mediatransforms.hpp
+
         "${QML_PROXIES_DIR}/mediatransformsproxy.hpp"
         ${MEDIATRANSFORMS_SOURCES}
+
     OUTPUT_DIRECTORY
         "${CMAKE_CURRENT_BINARY_DIR}/Player/MediaTransforms"
 )
@@ -240,7 +258,8 @@ target_include_directories(mediatransforms
 
 # --- Pure I/O Tooling
 
-# Basic misc disk operations - operates with text files and defining standard path schemes
+# Basic misc disk operations - operates with text files and defining standard
+# path schemes
 
 add_library(diskio STATIC
     ${DISKIO_SOURCES}
@@ -256,7 +275,8 @@ target_include_directories(diskio
         src/diskio
 )
 
-# Configuration, caching and all settings the player needs to remember from boot time
+# Configuration, caching and all settings the player needs
+# to remember at boot time
 add_library(configuration STATIC
     ${CONFIGURATION_SOURCES}
 )
@@ -283,8 +303,8 @@ target_link_libraries(configuration_in INTERFACE Qt6::Core)
 
 # --- Data ingest - data and metadata preprocessing
 
-# The Song factory - enables extracting metadata, media and covers from tracks themselves
-# performs direct I/O with audio files
+# The Song factory - enables extracting metadata, media and covers from
+# tracks themselves; performs direct I/O with audio files
 
 add_library(songfactory STATIC
     ${SONGFACTORY_SOURCES}
@@ -328,7 +348,8 @@ target_include_directories(debugtools
 )
 
 
-# List model role compiler - easy declaration of qml roles with header only files
+# List model role compiler
+# easy declaration of qml roles with header only files
 
 add_library(rolecompiler INTERFACE)
 
@@ -380,7 +401,9 @@ endif()
 
 add_library(audioengine_in INTERFACE)
 target_include_directories(audioengine_in INTERFACE src/interfaces)
-target_link_libraries(audioengine_in INTERFACE Qt6::Core mediatypes constexprstrings)
+target_link_libraries(audioengine_in
+    INTERFACE Qt6::Core mediatypes constexprstrings
+)
 
 
 
@@ -428,18 +451,24 @@ target_include_directories(locallibrary PUBLIC src/presenters/locallibrary)
 
 add_library(locallibrary_in INTERFACE)
 target_include_directories(locallibrary_in INTERFACE src/interfaces)
-target_link_libraries(locallibrary_in INTERFACE Qt6::Core mediatypes constexprstrings)
+target_link_libraries(locallibrary_in
+    INTERFACE Qt6::Core mediatypes constexprstrings
+)
 
 add_library(playlistslist_in INTERFACE)
 target_include_directories(playlistslist_in INTERFACE src/interfaces)
-target_link_libraries(playlistslist_in INTERFACE Qt6::Core mediatypes constexprstrings)
+target_link_libraries(playlistslist_in
+    INTERFACE Qt6::Core mediatypes constexprstrings
+)
 
 add_library(shortcutslist_in INTERFACE)
 target_include_directories(shortcutslist_in INTERFACE src/interfaces)
-target_link_libraries(shortcutslist_in INTERFACE Qt6::Core mediatypes constexprstrings)
+target_link_libraries(shortcutslist_in
+    INTERFACE Qt6::Core mediatypes constexprstrings
+)
 
 
-# Covers - where your vision lives, use the interface to register your cover on memory cache to display on any QML
+# Covers - where your vision lives
 add_library(covers STATIC
     ${COVERS_SOURCES}
 )
@@ -482,7 +511,8 @@ target_include_directories(coverstorage_in INTERFACE src/interfaces)
 target_link_libraries(coverstorage_in INTERFACE Qt6::Core Qt6::Gui)
 
 
-## --- Context presenters: everything the GUI can control and needs to watch on real time
+## --- Context presenters:
+# everything the GUI can control and needs to watch on real time
 
 # Lyrics manifest - access the lyrics from your playing song anywhere
 
@@ -540,12 +570,18 @@ target_link_libraries(playqueue
     PRIVATE
         proxysupport
 
-        audioengine_in # coordinates the progression and flow of the batch that's currently playing, controls what will play
+        # coordinates the progression and flow of the batch
+        # that's currently playing, controls what will play
+        audioengine_in
         configuration_in
 
         mediasequences
-        mediatransforms # ShuffleProxy: the queue owns one next to its PlaylistSequence
-        songfactory # qml can drop tracks to the play queue graphically, needs to read them
+
+        # ShuffleProxy: the queue owns one next to its PlaylistSequence
+        mediatransforms
+
+        # qml can drop tracks to the play queue graphically, needs to read them
+        songfactory
 
         rolecompiler
 )
@@ -557,14 +593,16 @@ target_include_directories(playqueue_in INTERFACE src/interfaces)
 target_link_libraries(playqueue_in INTERFACE Qt6::Core)
 
 
-# Playback presentation - playback control through simple button and indicator bindings
+# Playback presentation
+# playback control through simple button and indicator bindings
 
 qt_add_qml_module(playerpresenter
     STATIC
     URI Player.Presenter
     SOURCES
+        src/interfaces/virtual/playbackenums.hpp
+
         "${QML_PROXIES_DIR}/playerpresenterproxy.hpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/virtual/playbackenums.hpp"
         ${PLAYERPRESENTER_SOURCES}
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/Player/Presenter"
 )
@@ -576,7 +614,9 @@ target_link_libraries(playerpresenter
     PRIVATE
         proxysupport
 
-        audioengine_in # only has control over what is currently playing, hands switches and playlist/queue progression to playqueue
+        # only has control over what is currently playing
+        # hands switches and playlist/queue progression to playqueue
+        audioengine_in
         playqueue_in
 
         covers # temporary, for quick integration with lightness extraction
@@ -585,7 +625,9 @@ target_link_libraries(playerpresenter
         mediatypes
 )
 
-target_include_directories(playerpresenter PUBLIC src/presenters/playerpresenter)
+target_include_directories(playerpresenter
+    PUBLIC src/presenters/playerpresenter
+)
 
 
 add_library(playerpresenter_in INTERFACE)
@@ -619,7 +661,9 @@ qt_add_shaders(playereffects "_shaders"
 )
 
 include(BlueNoise)
-set(BLUE_NOISE_TEXTURES_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/assets/textures/bluenoise")
+set(BLUE_NOISE_TEXTURES_DIRECTORY
+    "${CMAKE_CURRENT_BINARY_DIR}/assets/textures/bluenoise"
+)
 blue_noise_texture(background_noise
     SIZE 256
     GENERATION_FORMAT gray8
@@ -652,7 +696,8 @@ target_include_directories(uiprimitives
 
 # Media sequences - playlists, queues and shorcuts representations
 
-# Listings - turning a song to logical pixels - basic tooling to display media metadata
+# Listings - turning music sets into actual pixels
+# basic tooling to display media metadata
 
 qt_add_qml_module(listings
     STATIC
@@ -748,11 +793,13 @@ target_link_libraries(${PROJECT_NAME}
         mediatransforms
         rolecompiler
 
-        covers # every executable that features its own cover storage will feature this
+        # every executable that features its own cover storage will feature this
+        covers
 
         mainwindow # window decorations and such
 
-        songfactory # MUST be able to shut down its thread pool if something goes wrong
+        # MUST be able to shut down its thread pool if something goes wrong
+        songfactory
 
         debugtools # printing
         constexprstrings # string baking
@@ -829,7 +876,8 @@ if(PLAYER_BUILD_TESTS)
             covers
             CLI11::CLI11
             Qt6::Concurrent
-            FFmpeg::avutil # codecs.hpp / pixelformats.hpp expose AVPixelFormat; covers links FFmpeg PRIVATE
+
+            FFmpeg::avutil
     )
 endif()
 
