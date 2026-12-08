@@ -1,18 +1,16 @@
 #pragma once
 
-#include "virtual/mediafilter.hpp"
+#include "virtual/mediatransforms.hpp"
 
 // forward declaration
 class MediaFilterLIPrivate;
 
-namespace MediaTransforms
-{
 
-class MediaFilterLI : public MediaFilter
+class MediaTransformsLI : public MediaTransforms
 {
 
 public:
-    explicit MediaFilterLI();
+    explicit MediaTransformsLI();
 
     search_job search (const QString &query, QObject *sourceModel) override;
     search_job search (const QString &query, const QList<Types::Track> &song_list);
@@ -21,5 +19,3 @@ private:
 
     std::shared_ptr<MediaFilterLIPrivate> m_internal;
 };
-
-}

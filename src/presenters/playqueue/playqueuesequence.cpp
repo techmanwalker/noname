@@ -3,8 +3,8 @@
 namespace sequence {
 
 struct Access {
-    static PlaylistSequence              &source (State &s) { return s.m_source; }
-    static MediaTransforms::ShuffleProxy &view   (State &s) { return s.m_view; }
+    static PlaylistSequence &source (State &s) { return s.m_source; }
+    static ShuffleProxy     &view   (State &s) { return s.m_view; }
 };
 
 State::State()
@@ -41,7 +41,7 @@ to_projected (State &s, const QModelIndex &source)
 QPersistentModelIndex
 predecessor_of (State &s, const QModelIndex &projected)
 {
-    const MediaTransforms::ShuffleProxy &view = Access::view(s);
+    const ShuffleProxy &view = Access::view(s);
     if (!projected.isValid() || projected.row() - 1 < 0) return {};
 
     return QPersistentModelIndex(view.index(projected.row() - 1, 0));
@@ -50,7 +50,7 @@ predecessor_of (State &s, const QModelIndex &projected)
 QPersistentModelIndex
 successor_of (State &s, const QModelIndex &projected)
 {
-    const MediaTransforms::ShuffleProxy &view = Access::view(s);
+    const ShuffleProxy &view = Access::view(s);
     if (!projected.isValid() || projected.row() + 1 >= view.rowCount()) return {};
 
     return QPersistentModelIndex(view.index(projected.row() + 1, 0));
@@ -75,7 +75,7 @@ items (State &s)
 {
     QList<Types::Track> in_source_order = Access::source(s).items();
 
-    const MediaTransforms::ShuffleProxy &view = Access::view(s);
+    const ShuffleProxy &view = Access::view(s);
     if (!view.shuffled()) return in_source_order;
 
     QList<Types::Track> presented;

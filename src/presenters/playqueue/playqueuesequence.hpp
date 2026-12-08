@@ -33,8 +33,8 @@ public:
 private:
     friend struct Access; // defined in playqueuesequence.cpp: the only code allowed in here
 
-    PlaylistSequence              m_source;
-    MediaTransforms::ShuffleProxy m_view;
+    PlaylistSequence m_source;
+    ShuffleProxy     m_view;
 };
 
 // the model the queue presents; PlayQueueLI is an identity proxy over it

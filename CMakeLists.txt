@@ -80,8 +80,7 @@ module_sources(DEBUGTOOLS_SOURCES       "src/debug/*.cpp")
 module_sources(CONFIGURATION_SOURCES    "src/configuration/*.cpp")
 module_sources(DISKIO_SOURCES           "src/diskio/*.cpp")
 module_sources(SONGFACTORY_SOURCES      "src/ingest/songfactory/*.cpp")
-module_sources(MEDIAFILTER_SOURCES      "src/transforms/filter/*.cpp")
-module_sources(MEDIASHUFFLE_SOURCES     "src/transforms/shuffle/*.cpp")
+module_sources(MEDIATRANSFORMS_SOURCES  "src/transforms/*.cpp")
 module_sources(TAGLIBLOGHOOK_SOURCES    "src/main/loghooks/taglib/*.cpp")
 module_sources(FFMPEGLOGHOOK_SOURCES    "src/main/loghooks/ffmpeg/*.cpp")
 
@@ -183,9 +182,10 @@ target_link_libraries(mediasequences
         Qt6::Core
         rolecompiler
 
-        mediasort
+        # sort_by / field_less: header-only, no implementation behind it
+        mediatransforms_in
 
-        locallibrary_in # for the shortcut in mediafilter_in
+        locallibrary_in
 )
 
 target_include_directories(mediasequences
@@ -195,65 +195,48 @@ target_include_directories(mediasequences
 
 target_compile_definitions(mediasequences PRIVATE QT_NO_URL_CAST_FROM_STRING)
 
-# --- Filters and transforms of media sequences
+# --- Media transforms: filter (service), sort (header-only templates, in the interface),
+#     shuffle (model). One entity, one interface, one target.
 
-# Layering: filter -> sequences -> sort ; shuffle -> mediatypes.
-# sequences already depend on sort, so sort can't share a target with filter (cycle).
-# The three only unite at the QML layer, which depends on interfaces, not implementations.
+add_library(mediatransforms_in INTERFACE)
+target_include_directories(mediatransforms_in INTERFACE src/interfaces)
+target_link_libraries(mediatransforms_in INTERFACE Qt6::Core Qt6::QmlIntegration mediatypes)
 
-add_library(mediasort INTERFACE) # header-only: sort.hpp / sort.tpp
-target_include_directories(mediasort INTERFACE src/transforms/sort)
-target_link_libraries(mediasort INTERFACE mediatypes)
-
-add_library(mediashuffle STATIC ${MEDIASHUFFLE_SOURCES})
-target_link_libraries(mediashuffle PUBLIC mediatypes PRIVATE Qt6::Core)
-target_include_directories(mediashuffle PUBLIC src/transforms/shuffle)
-
-add_library(mediafilter STATIC ${MEDIAFILTER_SOURCES})
-target_link_libraries(mediafilter
-    PUBLIC
-        mediafilter_in
-        mediatypes
-
-    PRIVATE
-        locallibrary_in
-
-        mediatransformslogging
-        mediasequences
-        mediasort
-
-        Qt6::Core
-)
-target_include_directories(mediafilter PUBLIC src/transforms/filter)
-
-add_library(mediafilter_in INTERFACE)
-target_include_directories(mediafilter_in INTERFACE src/interfaces)
-target_link_libraries(mediafilter_in INTERFACE Qt6::Core mediatypes)
-
-# The one QML-facing module of the transforms: proxies over the *_in interfaces only.
-# Add the sort/shuffle proxies here when they exist.
 qt_add_qml_module(mediatransforms
     STATIC
     URI Player.MediaTransforms
     SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/virtual/mediafilter.hpp"
-        "${QML_PROXIES_DIR}/mediafilterproxy.hpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/virtual/mediatransforms.hpp"
+        "${QML_PROXIES_DIR}/mediatransformsproxy.hpp"
+        ${MEDIATRANSFORMS_SOURCES}
     OUTPUT_DIRECTORY
         "${CMAKE_CURRENT_BINARY_DIR}/Player/MediaTransforms"
 )
 
 target_link_libraries(mediatransforms
     PUBLIC
-        mediafilter_in
+        mediatransforms_in
         mediatypes
 
     PRIVATE
         proxysupport
+
+        # the qobject_cast to AbstractMediaSequence and its item accessors
+        mediasequences
+        locallibrary_in
+
+        rapidfuzz::rapidfuzz
+        ICU::i18n
+        ICU::uc
 )
 
-add_library (mediatransformslogging STATIC src/transforms/logging/loggingcategory.cpp)
-target_link_libraries (mediatransformslogging PRIVATE Qt6::Core)
-target_include_directories (mediatransformslogging PUBLIC src/transforms/logging)
+target_include_directories(mediatransforms
+    PUBLIC
+        src/transforms/shuffle # playqueue instantiates ShuffleProxy
+        src/transforms/filter  # the composition root builds MediaTransformsLI
+    PRIVATE
+        src/transforms/logging
+)
 
 # --- Pure I/O Tooling
 
@@ -430,7 +413,7 @@ target_link_libraries (locallibrary
 
         diskio
         configuration_in
-        mediasort
+        mediatransforms_in
         rolecompiler
         songfactory # local library interface, needs to load the tracks metadata
 
@@ -561,8 +544,7 @@ target_link_libraries(playqueue
         configuration_in
 
         mediasequences
-        mediafilter
-        mediashuffle
+        mediatransforms # ShuffleProxy: the queue owns one next to its PlaylistSequence
         songfactory # qml can drop tracks to the play queue graphically, needs to read them
 
         rolecompiler
@@ -763,10 +745,7 @@ target_link_libraries(${PROJECT_NAME}
         playqueue
         configuration
         mediatypes
-        mediafilter
-        mediashuffle
-        mediasort
-        mediatransforms # Player.MediaTransforms: QML proxies over the transforms
+        mediatransforms
         rolecompiler
 
         covers # every executable that features its own cover storage will feature this

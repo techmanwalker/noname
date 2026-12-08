@@ -17,7 +17,7 @@
 #include "livecache/provider.hpp"
 #include "livecache/storage.hpp"
 #include "dump.hpp"
-#include "filter.hpp"
+#include "filter.hpp" // MediaTransformsLI
 #include "locallibrary.hpp"
 #include "lyricsmanifest.hpp"
 #include "playerpresenter.hpp"
@@ -30,7 +30,7 @@
 
 #include "qmlproxies/locallibraryproxy.hpp"
 #include "qmlproxies/lyricsmanifestproxy.hpp"
-#include "qmlproxies/mediafilterproxy.hpp"
+#include "qmlproxies/mediatransformsproxy.hpp"
 #include "qmlproxies/playerpresenterproxy.hpp"
 #include "qmlproxies/playqueueproxy.hpp"
 #include "qmlproxies/shortcutslistproxy.hpp"
@@ -140,7 +140,6 @@ main (int argc, char ** argv)
         }).onCanceled([] {});
     }
 
-    using MediaTransforms::MediaFilterLI;
     using configuration::managerLI;
     using covers::live::cover_storage_LI;
 
@@ -154,7 +153,7 @@ main (int argc, char ** argv)
     auto pp = std::make_shared<PlayerPresenterLI> (nullptr, cm, ae, pq, wi, cs);
     auto lm = std::make_shared<LyricsManifestLI>  (nullptr, ae); // ae to request current track source
 
-    auto mf = std::make_shared<MediaFilterLI>     ();
+    auto mf = std::make_shared<MediaTransformsLI> ();
 
     pp->set_lightness_awareness_enabled(!disable_lightness_awareness);
 
@@ -220,7 +219,7 @@ main (int argc, char ** argv)
     PlayQueueProxy        ::inject(pq);
     ShortcutsListProxy    ::inject(sl);
     PlaylistsListProxy    ::inject(pl);
-    MediaFilterProxy      ::inject(mf);
+    MediaTransformsProxy  ::inject(mf);
     WindowGeometryProxy   ::inject(wi);
 
     QTranslator translator;

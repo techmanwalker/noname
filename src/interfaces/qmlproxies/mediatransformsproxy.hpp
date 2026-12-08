@@ -1,6 +1,6 @@
 #pragma once
 
-#include "virtual/mediafilter.hpp"
+#include "virtual/mediatransforms.hpp"
 
 #include "objectproxybase.hpp"
 
@@ -8,20 +8,20 @@
 #include <QtQmlIntegration>
 
 // QObject MUST stay the first base: the QML prototype is resolved from it
-class MediaFilterProxy : public QObject,
-                         public ObjectProxyBase<MediaFilterProxy, MediaFilter>
+class MediaTransformsProxy : public QObject,
+                             public ObjectProxyBase<MediaTransformsProxy, MediaTransforms>
 {
     Q_OBJECT
-    QML_NAMED_ELEMENT(MediaFilter)
+    QML_NAMED_ELEMENT(MediaTransforms)
     QML_SINGLETON
 
 public:
-    explicit MediaFilterProxy(QObject *parent = nullptr) : QObject(parent) {}
+    explicit MediaTransformsProxy(QObject *parent = nullptr) : QObject(parent) {}
 
     // The result arrives through searchFinished; the id lets QML discard stale answers
     Q_INVOKABLE quint64 search(const QString &query, QObject *containerModel) {
         const quint64 id = ++m_lastRequestId;
-        auto job = call(&MediaFilter::search, query, containerModel);
+        auto job = call(&MediaTransforms::search, query, containerModel);
         m_inflight.insert(id, job.stop);
         job.future.then(this, [this, id](const search_response &response) {
             if (!m_inflight.remove(id)) return;   // cancelled: never emit

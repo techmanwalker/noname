@@ -122,7 +122,7 @@ private:
     template <typename... Ts> requires distinct_media_types<Ts...>
     std::tuple<QList<Ts>...> __items_of_types_unlocked () const;
 
-    // sort_by's type-erased core: sort.hpp stays an implementation detail of the .cpp
+    // sort_by's type-erased core
     using SortKey        = std::variant<QString, qint64, quint64>;
     using SortProjection = std::function<std::optional<SortKey>(const Types::Any &)>;
 

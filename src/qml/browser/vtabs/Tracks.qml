@@ -27,8 +27,8 @@ ColumnLayout {
 
     function requestSearch(query: string) {
         if (searching)
-            MediaFilter.cancelSearch(pendingSearch)
-        pendingSearch = MediaFilter.search(query, LocalLibrary)
+            MediaTransforms.cancelSearch(pendingSearch)
+        pendingSearch = MediaTransforms.search(query, LocalLibrary)
     }
 
     function refreshLibrary() {
@@ -39,7 +39,7 @@ ColumnLayout {
     }
 
     Connections {
-        target: MediaFilter
+        target: MediaTransforms
 
         function onSearchFinished(requestId, response) {
             if (requestId !== root.pendingSearch) return

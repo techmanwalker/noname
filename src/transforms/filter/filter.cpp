@@ -1,8 +1,5 @@
 #include "abstractmediasequence.hpp"
 #include "filter.hpp"
-#include "sort.hpp" // IWYU pragma: keep this provides prettifiers.tpp
-
-#include "virtual/mediafilter.hpp"
 #include "virtual/locallibrary.hpp" // IWYU pragma: keep for qobject_cast<LocalLibrary*>
 
 #include "l_mediatransforms.hpp"
@@ -134,18 +131,13 @@ public:
 };
 
 
-namespace MediaTransforms
-{
-
-// The Search proxy
-
-MediaFilterLI::MediaFilterLI()
+MediaTransformsLI::MediaTransformsLI()
     : m_internal ( std::make_shared<MediaFilterLIPrivate>() )
 {
 }
 
 search_job
-MediaFilterLI::search(const QString &query, QObject *sourceModel)
+MediaTransformsLI::search(const QString &query, QObject *sourceModel)
 {
     // Everything touching sourceModel stays on the calling thread;
     // only the track snapshot goes to a worker.
@@ -255,7 +247,7 @@ rank_tracks (const Transliterated &clean, const QList<Types::Track> &song_list, 
 } // namespace
 
 search_job
-MediaFilterLI::search (const QString &query, const QList<Types::Track> &song_list)
+MediaTransformsLI::search (const QString &query, const QList<Types::Track> &song_list)
 {
     // Tasks own their (implicitly shared) copies; `state` outlives them via ~MediaFilterLIPrivate
     auto *state = m_internal.get();
@@ -264,7 +256,7 @@ MediaFilterLI::search (const QString &query, const QList<Types::Track> &song_lis
     // Nothing to transliterate: skip the queue
     if (query.isEmpty()) {
         return {QtConcurrent::run(&state->score_pool, [song_list] {
-                    return search_response{sort_by (&Types::Track::title, song_list), -1};
+                    return search_response{MediaTransforms::sort_by (&Types::Track::title, song_list), -1};
                 }),
                 std::move(source)};
     }
@@ -278,6 +270,4 @@ MediaFilterLI::search (const QString &query, const QList<Types::Track> &song_lis
         });
 
     return {std::move(future), std::move(source)};
-}
-
 }
