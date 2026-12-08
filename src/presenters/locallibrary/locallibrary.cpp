@@ -1,12 +1,34 @@
 #include "basicdiskio.hpp"
 #include "coveruris.hpp"
+#include "l_locallibrary.hpp"
 #include "virtual/manager.hpp"
 #include "defaultroles.hpp"
 #include "locallibrary.hpp"
 #include "mediatypes.hpp"
 #include "songfactory.hpp"
 #include "sort.hpp"
+
 #include <malloc.h>
+#include <ranges>
+
+namespace {
+
+QString join_urls(const QList<QUrl> &urls, const QString &separator)
+{
+    if (urls.isEmpty()) {
+        return {};
+    }
+
+    QString joint = urls.first().toString();
+
+    for (const QUrl &url : urls | std::views::drop(1)) {
+        joint += separator + url.toString();
+    }
+
+    return joint;
+}
+
+}
 
 QList<Types::Track>
 LocalLibraryLI::flattened () const
@@ -30,7 +52,7 @@ LocalLibraryLI::flattened_sources () const
 }
 
 QFuture<void>
-LocalLibraryLI::take_snapshot (const QString &dir_path)
+LocalLibraryLI::take_snapshot (const QUrl &dir_path)
 {
 
     // Try to search if the directory already has a snapshot
@@ -59,12 +81,22 @@ LocalLibraryLI::take_snapshot (const QString &dir_path)
 
     QFuture<QList<Types::Track>> extract_future = QtFuture::makeReadyValueFuture<QList<Types::Track>>({});
 
+    if (!dir_path.isLocalFile()) {
+        qCWarning(l_locallibrary) << "Snapshots of non local directories are not supported. Leaving empty.";
+        return extract_future;
+    }
+
     pointed_to<Types::Directory &>(
         dir_index_to_refresh,
         [&dir_path, &extract_future](Types::Directory &target_dir) -> void {
             // Everything is compared as QUrl, the type of Track::source
             QList<QUrl> on_disk;
-            for (const QString &raw : diskio::list_dir(dir_path, true)) // recursive
+
+            // To support non-local sources, dir_path would have to be able to read those
+            // external sources, or the player would have to download them and copy to a
+            // tmpdir on its own, which is currently out of scope.
+
+            for (const QString &raw : diskio::list_dir(dir_path.toLocalFile(), true)) // recursive
                 on_disk.append(QUrl::fromLocalFile(raw));
             const QSet<QUrl> on_disk_set(on_disk.cbegin(), on_disk.cend());
 
@@ -121,12 +153,13 @@ LocalLibraryLI::take_snapshot (const QString &dir_path)
 }
 
 QFuture<void>
-LocalLibraryLI::take_snapshots (const QStringList &paths)
+LocalLibraryLI::take_snapshots (const QList<QUrl> &paths)
 {
+
     QList<QFuture<void>> snapshot_futures;
     snapshot_futures.reserve(paths.size());
 
-    for (const QString &dir_path : paths) {
+    for (const QUrl &dir_path : paths) {
         snapshot_futures.append(
             take_snapshot(dir_path)
         );
@@ -142,15 +175,24 @@ LocalLibraryLI::refresh ()
 
     using st = configuration::setting;
 
-    QStringList dirlist = cm->fetch_setting(
+    QStringList raw_dirlist = cm->fetch_setting(
         st::known_music_directories
     ).value_or({});
+
+    QList<QUrl> dirlist;
+    dirlist.reserve(raw_dirlist.length());
+    std::ranges::transform(raw_dirlist, std::back_inserter(dirlist), [](const QString &dir) {
+        return QUrl::fromUserInput(dir);
+    });
+
+    // non local is not yet supported
+    dirlist.removeIf([](const QUrl &prolly_local) { return !prolly_local.isLocalFile(); });
 
     return take_snapshots(dirlist).then(this, [this, dirlist]() {
         // trim up the massive thread memory burden created by the extraction
         malloc_trim(0);
 
-        QStringList inmemorypaths = paths();
+        QList<QUrl> inmemorypaths = paths();
 
         Q_ASSERT_X(
             inmemorypaths == dirlist,
@@ -159,20 +201,20 @@ LocalLibraryLI::refresh ()
                 "Library list of audio track paths in memory:\n"
                 "%1\n"
                 "Music directories listed by user:\n"
-                "%2\n").arg(inmemorypaths.join(", "), dirlist.join(", ")).toUtf8().constData()
+                "%2\n").arg(join_urls(inmemorypaths, ", "), join_urls(inmemorypaths, ", ")).toUtf8().constData()
         );
 
         emit refreshFinished();
     });
 }
 
-QStringList
+QList<QUrl>
 LocalLibraryLI::paths ()
 {
     // .path of all items that are Types::Directory
     QList<Types::Directory> dir_items = items<Types::Directory>();
 
-    QStringList dir_paths;
+    QList<QUrl> dir_paths;
     dir_paths.reserve(dir_items.size());
 
     for (Types::Directory &dir : dir_items) {

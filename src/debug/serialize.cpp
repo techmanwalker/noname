@@ -43,7 +43,7 @@ debug::serialize (const Types::Directory &dir)
 {
     QJsonObject out;
 
-    out["path"] = dir.path;
+    out["path"] = dir.path.toString();
     out["name"] = dir.title;
 
     QJsonArray tracks;

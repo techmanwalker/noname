@@ -183,6 +183,8 @@ target_include_directories(mediasequences
         src/datamodels/sequences # to make qmltyperegistrar happy
 )
 
+target_compile_definitions(mediasequences PRIVATE QT_NO_URL_CAST_FROM_STRING)
+
 # --- Filters and transforms of media sequences
 
 qt_add_qml_module (mediafilter

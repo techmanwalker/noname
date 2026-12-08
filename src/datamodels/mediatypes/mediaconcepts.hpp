@@ -12,6 +12,7 @@ concept media_sequence =
 template <typename F>
 concept sortable_field =
     std::is_convertible_v<F, QString>
+    ||  std::is_convertible_v<F, QUrl>
     ||  std::is_convertible_v<F, quint64>
     ||  std::is_convertible_v<F, qint64>;
 

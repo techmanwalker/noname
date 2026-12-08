@@ -98,10 +98,10 @@ namespace Types {
 
     struct Directory : public base_media_container_ {
         Q_GADGET
-        Q_PROPERTY(QString path MEMBER path)
+        Q_PROPERTY(QUrl path MEMBER path)
 
     public:
-        QString path;
+        QUrl path;
         bool is_valid () const;
 
         // no two tracks share a source.
