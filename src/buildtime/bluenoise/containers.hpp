@@ -76,29 +76,46 @@ inline Bytes zlibStored(const Bytes& raw) {
 
 } // namespace detail
 
-// `text` goes into a tEXt chunk (keyword "Comment")
+// `text` goes into a tEXt chunk (keyword "Comment").
+// RGBA8 is gray with opaque alpha (see pack()), so it is stored as an 8 bit palette whose
+// entry i is (i, i, i): a quarter of the size, and the decoded pixels are identical.
 inline Bytes encodePng(int size, ExportFormat f, const Bytes& rgba, const std::string& text) {
     using namespace detail;
+    const bool palette = f == ExportFormat::RGBA8;
     const int bytesPerPixel = f == ExportFormat::RGBA16 ? 8 : 4;
 
     Bytes raw;
     for (int y = 0; y < size; ++y) {
         raw.push_back(0); // filter: none
         const auto row = rgba.begin() + static_cast<std::ptrdiff_t>(y) * size * bytesPerPixel;
-        raw.insert(raw.end(), row, row + size * bytesPerPixel);
+        if (palette) {
+            for (int x = 0; x < size; ++x) raw.push_back(row[x * bytesPerPixel]);
+        } else {
+            raw.insert(raw.end(), row, row + size * bytesPerPixel);
+        }
     }
 
     Bytes out{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a};
     Bytes ihdr;
     put32be(ihdr, size);
     put32be(ihdr, size);
-    ihdr.insert(ihdr.end(), {static_cast<std::uint8_t>(bytesPerPixel * 2), 6, 0, 0, 0}); // depth, RGBA, deflate, filter 0, no interlace
+    // depth, colour type (3 palette, 6 RGBA), deflate, filter 0, no interlace
+    ihdr.insert(ihdr.end(), {static_cast<std::uint8_t>(palette ? 8 : bytesPerPixel * 2),
+                             static_cast<std::uint8_t>(palette ? 3 : 6), 0, 0, 0});
     chunk(out, "IHDR", ihdr);
 
-    Bytes comment{'C', 'o', 'm', 'm', 'e', 'n', 't', 0};
-    comment.insert(comment.end(), text.begin(), text.end());
-    comment.push_back('\n'); // ends the printable run for `strings`
-    chunk(out, "tEXt", comment);
+    if (palette) {
+        Bytes plte;
+        for (int i = 0; i < 256; ++i)
+            plte.insert(plte.end(), 3, static_cast<std::uint8_t>(i));
+        chunk(out, "PLTE", plte);
+    }
+
+    // keyword, NUL, text; the newline ends the printable run for `strings`. Built as a string
+    // and copied once: growing a vector sized by an initializer list trips a false
+    // -Wstringop-overflow in recent GCC
+    const std::string comment = std::string("Comment\0", 8) + text + '\n';
+    chunk(out, "tEXt", Bytes(comment.begin(), comment.end()));
 
     chunk(out, "IDAT", zlibStored(raw));
     chunk(out, "IEND", {});
