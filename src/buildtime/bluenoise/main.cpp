@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
     // greppable with `strings` in the final binary (the resource is embedded uncompressed)
     char sigmaText[32];
     std::snprintf(sigmaText, sizeof sigmaText, "%g", sigma);
-    const std::string text = "bluenoisetexture v1 name=" + textureName + " size=" + std::to_string(size)
+    const std::string text = "noname-bluenoise v2 name=" + textureName + " size=" + std::to_string(size)
         + " gen=" + std::string(name(generation)) + " export=" + std::string(name(exportFormat))
         + " sigma=" + sigmaText + " seed=" + seedHex;
 

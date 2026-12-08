@@ -3,6 +3,7 @@
 #include "vac.hpp"
 
 #include <cstdio>
+#include <stdexcept>
 
 using namespace bluenoise;
 
@@ -69,6 +70,20 @@ int main() {
         corr /= n * n;
         std::printf("lag-1 correlation %.3f (white noise: ~0)\n", corr);
         CHECK(corr < -0.1);
+    }
+
+    // the row summaries and incremental energies agree with a brute-force scan at every step,
+    // including sizes where the kernel wraps onto itself (n < 13) and non-square-friendly ones
+    for (const int n : {8, 12, 13, 24, 31}) {
+        try {
+            Rng rng(seedFrom(static_cast<std::uint8_t>(n)));
+            const auto verified = VoidAndCluster(n, 1.5, rng, true).run();
+            Rng again(seedFrom(static_cast<std::uint8_t>(n)));
+            CHECK(verified == VoidAndCluster(n, 1.5, again).run()); // verifying changes nothing
+        } catch (const std::logic_error& e) {
+            std::printf("FAIL n=%d: %s\n", n, e.what());
+            ++failures;
+        }
     }
 
     std::puts(failures ? "FAILED" : "all passed");
