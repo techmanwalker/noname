@@ -81,7 +81,6 @@ module_sources(CONFIGURATION_SOURCES    "src/configuration/*.cpp")
 module_sources(DISKIO_SOURCES           "src/diskio/*.cpp")
 module_sources(SONGFACTORY_SOURCES      "src/ingest/songfactory/*.cpp")
 module_sources(MEDIAFILTER_SOURCES      "src/transforms/filter/*.cpp")
-module_sources(MEDIASORT_SOURCES        "src/transforms/sort/*.cpp")
 module_sources(MEDIASHUFFLE_SOURCES     "src/transforms/shuffle/*.cpp")
 module_sources(TAGLIBLOGHOOK_SOURCES    "src/main/loghooks/taglib/*.cpp")
 module_sources(FFMPEGLOGHOOK_SOURCES    "src/main/loghooks/ffmpeg/*.cpp")
@@ -122,6 +121,17 @@ target_link_libraries(ffmpegloghook PRIVATE Qt6::Core)
 target_include_directories(ffmpegloghook
     PRIVATE src/main/loghooks/ffmpeg
     PUBLIC src/main/loghooks)
+
+## QML proxy plumbing
+
+# Header-only: nullguard / listproxybase / objectproxybase. Modules that
+# register a proxy link this PRIVATE; the include dir is how
+# qmltyperegistrar finds proxy headers by bare name.
+add_library(proxysupport INTERFACE)
+target_include_directories(proxysupport INTERFACE src/interfaces/qmlproxies)
+target_link_libraries(proxysupport INTERFACE Qt6::Core Qt6::QmlIntegration)
+
+set(QML_PROXIES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/qmlproxies")
 
 ### C++ Modules
 
@@ -187,17 +197,19 @@ target_compile_definitions(mediasequences PRIVATE QT_NO_URL_CAST_FROM_STRING)
 
 # --- Filters and transforms of media sequences
 
-qt_add_qml_module (mediafilter
-    STATIC
-    URI Player.MediaFilter
-    SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/virtual/mediafilter.hpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/qmlproxies/mediafilterproxy.hpp"
-        ${MEDIAFILTER_SOURCES}
-    OUTPUT_DIRECTORY
-        "${CMAKE_CURRENT_BINARY_DIR}/Player/MediaFilter"
-)
+# Layering: filter -> sequences -> sort ; shuffle -> mediatypes.
+# sequences already depend on sort, so sort can't share a target with filter (cycle).
+# The three only unite at the QML layer, which depends on interfaces, not implementations.
 
+add_library(mediasort INTERFACE) # header-only: sort.hpp / sort.tpp
+target_include_directories(mediasort INTERFACE src/transforms/sort)
+target_link_libraries(mediasort INTERFACE mediatypes)
+
+add_library(mediashuffle STATIC ${MEDIASHUFFLE_SOURCES})
+target_link_libraries(mediashuffle PUBLIC mediatypes PRIVATE Qt6::Core)
+target_include_directories(mediashuffle PUBLIC src/transforms/shuffle)
+
+add_library(mediafilter STATIC ${MEDIAFILTER_SOURCES})
 target_link_libraries(mediafilter
     PUBLIC
         mediafilter_in
@@ -211,64 +223,32 @@ target_link_libraries(mediafilter
         mediasort
 
         Qt6::Core
-        Qt6::QmlIntegration
 )
-
-target_include_directories(mediafilter
-    PUBLIC
-        src/transforms/filter
-    PRIVATE
-        src/interfaces/qmlproxies # registrar resolves proxy headers by bare name
-)
+target_include_directories(mediafilter PUBLIC src/transforms/filter)
 
 add_library(mediafilter_in INTERFACE)
 target_include_directories(mediafilter_in INTERFACE src/interfaces)
 target_link_libraries(mediafilter_in INTERFACE Qt6::Core mediatypes)
 
-qt_add_qml_module (mediasort
+# The one QML-facing module of the transforms: proxies over the *_in interfaces only.
+# Add the sort/shuffle proxies here when they exist.
+qt_add_qml_module(mediatransforms
     STATIC
-    URI Player.MediaSort
+    URI Player.MediaTransforms
     SOURCES
-        ${MEDIASORT_SOURCES}
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/virtual/mediafilter.hpp"
+        "${QML_PROXIES_DIR}/mediafilterproxy.hpp"
     OUTPUT_DIRECTORY
-        "${CMAKE_CURRENT_BINARY_DIR}/Player/MediaSort"
+        "${CMAKE_CURRENT_BINARY_DIR}/Player/MediaTransforms"
 )
 
-target_link_libraries(mediasort
+target_link_libraries(mediatransforms
     PUBLIC
+        mediafilter_in
         mediatypes
 
     PRIVATE
-        Qt6::Core
-        Qt6::QmlIntegration
-)
-
-target_include_directories(mediasort
-    PUBLIC
-        src/transforms/sort
-)
-
-qt_add_qml_module (mediashuffle
-    STATIC
-    URI Player.MediaShuffle
-    SOURCES
-        ${MEDIASHUFFLE_SOURCES}
-    OUTPUT_DIRECTORY
-        "${CMAKE_CURRENT_BINARY_DIR}/Player/MediaShuffle"
-)
-
-target_link_libraries(mediashuffle
-    PUBLIC
-        mediatypes
-
-    PRIVATE
-        Qt6::Core
-        Qt6::QmlIntegration
-)
-
-target_include_directories(mediashuffle
-    PUBLIC
-        src/transforms/shuffle
+        proxysupport
 )
 
 add_library (mediatransformslogging STATIC src/transforms/logging/loggingcategory.cpp)
@@ -429,9 +409,9 @@ qt_add_qml_module(locallibrary
     URI Player.LocalLibrary
 
     SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/qmlproxies/locallibraryproxy.hpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/qmlproxies/playlistslistproxy.hpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/qmlproxies/shortcutslistproxy.hpp"
+        "${QML_PROXIES_DIR}/locallibraryproxy.hpp"
+        "${QML_PROXIES_DIR}/playlistslistproxy.hpp"
+        "${QML_PROXIES_DIR}/shortcutslistproxy.hpp"
         ${LOCALLIBRARY_SOURCES}
     OUTPUT_DIRECTORY
         "${CMAKE_CURRENT_BINARY_DIR}/Player/LocalLibrary"
@@ -446,6 +426,8 @@ target_link_libraries (locallibrary
         mediasequences
 
     PRIVATE
+        proxysupport
+
         diskio
         configuration_in
         mediasort
@@ -459,12 +441,7 @@ target_link_libraries (locallibrary
         ICU::uc
 )
 
-target_include_directories(locallibrary
-    PUBLIC
-        src/presenters/locallibrary
-    PRIVATE
-        src/interfaces/qmlproxies # registrar resolves proxy headers by bare name
-)
+target_include_directories(locallibrary PUBLIC src/presenters/locallibrary)
 
 add_library(locallibrary_in INTERFACE)
 target_include_directories(locallibrary_in INTERFACE src/interfaces)
@@ -530,8 +507,8 @@ qt_add_qml_module(lyricsmanifest
     STATIC
     URI Player.LyricsManifest
     SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/qmlproxies/lyricsmanifestproxy.hpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/qmlproxies/lyrictypesproxy.hpp"
+        "${QML_PROXIES_DIR}/lyricsmanifestproxy.hpp"
+        "${QML_PROXIES_DIR}/lyrictypesproxy.hpp"
         ${LYRICSMANIFEST_SOURCES}
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/Player/LyricsManifest"
 )
@@ -541,6 +518,8 @@ target_link_libraries(lyricsmanifest
         lyricsmanifest_in
 
     PRIVATE
+        proxysupport
+
         Qt6::Core
 
         audioengine_in # track position, ask for current track if requested
@@ -553,12 +532,7 @@ target_link_libraries(lyricsmanifest
         audio
 )
 
-target_include_directories(lyricsmanifest
-    PUBLIC
-        src/presenters/lyrics
-    PRIVATE
-        src/interfaces/qmlproxies # registrar resolves proxy headers by bare name
-)
+target_include_directories(lyricsmanifest PUBLIC src/presenters/lyrics)
 
 add_library(lyricsmanifest_in INTERFACE)
 target_include_directories(lyricsmanifest_in INTERFACE src/interfaces)
@@ -571,7 +545,7 @@ qt_add_qml_module(playqueue
     STATIC
     URI Player.PlayQueue
     SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/qmlproxies/playqueueproxy.hpp"
+        "${QML_PROXIES_DIR}/playqueueproxy.hpp"
         ${PLAYQUEUE_SOURCES}
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/Player/PlayQueue"
 )
@@ -581,6 +555,8 @@ target_link_libraries(playqueue
         playqueue_in
 
     PRIVATE
+        proxysupport
+
         audioengine_in # coordinates the progression and flow of the batch that's currently playing, controls what will play
         configuration_in
 
@@ -592,12 +568,7 @@ target_link_libraries(playqueue
         rolecompiler
 )
 
-target_include_directories(playqueue
-    PUBLIC
-        src/presenters/playqueue
-    PRIVATE
-        src/interfaces/qmlproxies # registrar resolves proxy headers by bare name
-)
+target_include_directories(playqueue PUBLIC src/presenters/playqueue)
 
 add_library(playqueue_in INTERFACE)
 target_include_directories(playqueue_in INTERFACE src/interfaces)
@@ -610,7 +581,7 @@ qt_add_qml_module(playerpresenter
     STATIC
     URI Player.Presenter
     SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/qmlproxies/playerpresenterproxy.hpp"
+        "${QML_PROXIES_DIR}/playerpresenterproxy.hpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/virtual/playbackenums.hpp"
         ${PLAYERPRESENTER_SOURCES}
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/Player/Presenter"
@@ -621,6 +592,8 @@ target_link_libraries(playerpresenter
         playerpresenter_in
 
     PRIVATE
+        proxysupport
+
         audioengine_in # only has control over what is currently playing, hands switches and playlist/queue progression to playqueue
         playqueue_in
 
@@ -630,12 +603,7 @@ target_link_libraries(playerpresenter
         mediatypes
 )
 
-target_include_directories(playerpresenter
-    PUBLIC
-        src/presenters/playerpresenter
-    PRIVATE
-        src/interfaces/qmlproxies # registrar resolves proxy headers by bare name
-)
+target_include_directories(playerpresenter PUBLIC src/presenters/playerpresenter)
 
 
 add_library(playerpresenter_in INTERFACE)
@@ -798,6 +766,7 @@ target_link_libraries(${PROJECT_NAME}
         mediafilter
         mediashuffle
         mediasort
+        mediatransforms # Player.MediaTransforms: QML proxies over the transforms
         rolecompiler
 
         covers # every executable that features its own cover storage will feature this
@@ -818,9 +787,7 @@ qt_add_qml_module(mainwindow
     STATIC
     URI Player.App
     SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/qmlproxies/windowgeometryproxy.hpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/qmlproxies/listproxybase.hpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/interfaces/qmlproxies/objectproxybase.hpp"
+        "${QML_PROXIES_DIR}/windowgeometryproxy.hpp"
         ${WINDOWGEOMETRY_SOURCES}
     QML_FILES
         ${MAINWINDOW_QMLS}
@@ -830,6 +797,8 @@ qt_add_qml_module(mainwindow
 
 target_link_libraries(mainwindow
     PRIVATE
+        proxysupport
+
         Qt6::Core
         Qt6::Quick
         Qt6::Qml
@@ -837,12 +806,7 @@ target_link_libraries(mainwindow
         configuration_in
 )
 
-target_include_directories(mainwindow
-    PUBLIC
-        src/presenters/windowgeometry
-    PRIVATE
-        src/interfaces/qmlproxies # registrar resolves proxy headers by bare name
-)
+target_include_directories(mainwindow PUBLIC src/presenters/windowgeometry)
 
 qt_add_translations(${PROJECT_NAME}
     TS_FILE_BASE ${PROJECT_NAME}

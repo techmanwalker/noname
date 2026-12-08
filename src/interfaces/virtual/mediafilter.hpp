@@ -2,7 +2,7 @@
 
 #include <QFuture>
 #include <QList>
-#include <QtQmlIntegration>
+#include <QtQmlIntegration/qqmlintegration.h>
 
 #include <stop_token>
 

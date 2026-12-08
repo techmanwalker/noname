@@ -9,7 +9,7 @@
 #include <QLoggingCategory>
 #include <QReadWriteLock>
 
-#include <QtQmlIntegration>
+#include <QtQmlIntegration/qqmlintegration.h>
 
 #include <functional>
 #include <memory>
