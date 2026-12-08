@@ -1,6 +1,7 @@
 #pragma once
 
 #include "listproxybase.hpp"
+
 #include <QtQmlIntegration>
 #include <QIdentityProxyModel>
 

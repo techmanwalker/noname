@@ -1,9 +1,10 @@
 #pragma once
 
 #include "abstractmediasequence.hpp"
+#include "mediatypes.hpp"
+
 #include "virtual/locallibrary.hpp" // interface header
 #include "virtual/manager.hpp"
-#include "mediatypes.hpp"
 
 #include <QFuture>
 #include <QLoggingCategory>

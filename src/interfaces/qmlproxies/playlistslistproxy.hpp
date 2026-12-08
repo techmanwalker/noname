@@ -1,12 +1,13 @@
 #pragma once
 
 #include "mediatypes.hpp"
+
 #include "virtual/playlistslist.hpp"
+
 #include <QIdentityProxyModel>
+#include <QtQmlIntegration>
 
 #include "listproxybase.hpp"
-
-#include <QtQmlIntegration>
 
 // QIdentityProxyModel MUST stay the first base: the QML prototype is resolved from it
 class PlaylistsListProxy : public QIdentityProxyModel,

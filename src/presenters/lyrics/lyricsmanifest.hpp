@@ -4,12 +4,13 @@
 #include <QFuture>
 #include <QLoggingCategory>
 #include <QObject>
+
 #include <memory>
 #include <string>
 #include <vector>
 
-#include "virtual/lyricsmanifest.hpp"
 #include "virtual/audioengine.hpp"
+#include "virtual/lyricsmanifest.hpp"
 
 Q_DECLARE_LOGGING_CATEGORY(l_lyricsmanifest);
 

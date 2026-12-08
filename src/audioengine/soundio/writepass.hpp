@@ -3,8 +3,6 @@
 #include "realtime/rtfeed.hpp"
 
 #include <algorithm>
-
-#include <algorithm>
 #include <cmath>
 #include <concepts>
 #include <cstdint>

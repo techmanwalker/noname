@@ -16,7 +16,6 @@
 #include "configuration.hpp"
 #include "livecache/provider.hpp"
 #include "livecache/storage.hpp"
-#include "dump.hpp"
 #include "filter.hpp" // MediaTransformsLI
 #include "locallibrary.hpp"
 #include "lyricsmanifest.hpp"

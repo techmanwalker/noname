@@ -1,4 +1,5 @@
 #include "songfactoryimpl.hpp"
+
 #include "mediatypes.hpp"
 
 #include <QCryptographicHash>

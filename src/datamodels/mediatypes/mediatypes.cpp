@@ -1,4 +1,5 @@
 #include "mediatypes.hpp"
+
 #include "coveruris.hpp"
 
 #include <QCryptographicHash>

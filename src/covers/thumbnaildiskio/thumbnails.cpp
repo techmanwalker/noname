@@ -1,9 +1,11 @@
+#include "thumbnaildiskio/thumbnails.hpp"
+
 #include "decodeedit/codecs.hpp"
 #include "decodeedit/pixelformats.hpp"
 #include "livecache/hashing.hpp"
+
 #include "mediatypes.hpp"
 #include "standardpaths.hpp"
-#include "thumbnaildiskio/thumbnails.hpp"
 
 #include <QDir>
 #include <QFile>

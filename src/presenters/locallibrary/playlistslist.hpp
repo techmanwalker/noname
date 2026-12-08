@@ -2,9 +2,9 @@
 
 #include "abstractmediasequence.hpp"
 #include "basicsequenceops.hpp"
+#include "mediatypes.hpp"
 
 #include "virtual/manager.hpp"
-#include "mediatypes.hpp"
 #include "virtual/playlistslist.hpp"
 
 #include <memory>

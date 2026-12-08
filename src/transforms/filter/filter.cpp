@@ -1,5 +1,7 @@
-#include "abstractmediasequence.hpp"
 #include "filter.hpp"
+
+#include "abstractmediasequence.hpp"
+
 #include "virtual/locallibrary.hpp" // IWYU pragma: keep for qobject_cast<LocalLibrary*>
 
 #include "l_mediatransforms.hpp"

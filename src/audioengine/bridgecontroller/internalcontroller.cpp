@@ -1,4 +1,5 @@
 #include "bridgecontroller/internalcontroller.hpp"
+
 #include "decode/worker.hpp"
 #include "logging/l_audioengine.hpp" // logging categories
 #include "soundio/backends.hpp"

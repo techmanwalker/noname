@@ -1,4 +1,5 @@
 #include "decode/worker.hpp"
+
 #include "ringbuffer/ringbuffer.hpp"
 
 #include <cerrno>

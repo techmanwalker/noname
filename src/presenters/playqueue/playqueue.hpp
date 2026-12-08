@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mediatypes.hpp"
+
 #include "virtual/manager.hpp"
 #include "virtual/playlistslist.hpp"
 #include "virtual/playqueue.hpp"

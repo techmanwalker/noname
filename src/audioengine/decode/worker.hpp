@@ -5,12 +5,12 @@
 #include <QTimer>
 #include <QUrl>
 
-#include "ringbuffer/ringbuffer.hpp"
 #include "decode/avscratch.hpp"
+#include "ringbuffer/ringbuffer.hpp"
 
 extern "C" {
-#include <libavformat/avformat.h>
 #include <libavcodec/avcodec.h>
+#include <libavformat/avformat.h>
 #include <libswresample/swresample.h>
 }
 

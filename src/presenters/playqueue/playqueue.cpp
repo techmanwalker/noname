@@ -1,9 +1,12 @@
-#include "abstractmediasequence.hpp"
-#include "virtual/audioengine.hpp"
-
 #include "playqueue.hpp"
+
+#include "abstractmediasequence.hpp"
+
 #include "playqueuesequence.hpp"
+
 #include "songfactory.hpp"
+
+#include "virtual/audioengine.hpp"
 #include "virtual/playlistslist.hpp"
 
 #include <QLoggingCategory>

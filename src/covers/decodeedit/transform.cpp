@@ -1,6 +1,8 @@
-#include "decodeedit/codecs.hpp"
 #include "decodeedit/transform.hpp"
+
+#include "decodeedit/codecs.hpp"
 #include "decodeedit/pixelformats.hpp"
+
 #include <libswscale/swscale.h>
 
 namespace covers::transform

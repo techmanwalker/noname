@@ -1,13 +1,14 @@
 #include "lyricsmanifest.hpp"
+
 #include "qmlproxies/lyrictypesproxy.hpp"
 
 // syrinc includes now strictly bound to the implementation file
-#include "globals.hpp" 
-#include "rolecompiler.hpp"
-#include "timestamps.hpp"
+#include "globals.hpp"
 #include "lines.hpp"
 #include "metadata.hpp"
 #include "process.hpp"
+#include "rolecompiler.hpp"
+#include "timestamps.hpp"
 #include "tokens.hpp"
 
 #include <QFile>
@@ -84,7 +85,7 @@ public:
         if (!QFile::exists(source)) {
             return QtFuture::makeReadyValueFuture(filelines());
         }
-        
+
         return QtConcurrent::run([source]() {
             std::string nativeString = source.toStdString();
             return get_audio_lyrics(nativeString);
@@ -152,7 +153,7 @@ LyricsManifestLI::current_lines() const
     // utilizes a const ref to strictly avoid copying
     for (const syrinc_lyric_ &single_timestamp_line : m_d->m_lyrics) {
         lrc_lines.emplace_back(
-            "[" + single_timestamp_line.ts.as_string() + "] " 
+            "[" + single_timestamp_line.ts.as_string() + "] "
             + single_timestamp_line.text.toStdString());
     };
 

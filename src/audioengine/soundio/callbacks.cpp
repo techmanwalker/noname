@@ -1,6 +1,7 @@
 #include "soundio/callbacks.hpp"
-#include "soundio/writepass.hpp"
+
 #include "ringbuffer/ringbuffer.hpp"
+#include "soundio/writepass.hpp"
 
 #include <soundio/soundio.h>
 

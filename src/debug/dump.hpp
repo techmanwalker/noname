@@ -1,7 +1,7 @@
 #pragma once
 
-#include <QLoggingCategory>
 #include <QAbstractListModel>
+#include <QLoggingCategory>
 
 namespace debug
 {

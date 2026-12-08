@@ -1,12 +1,6 @@
 #pragma once
 
-#include "virtual/audioengine.hpp"
-
-#include "virtual/coverstorage.hpp"
 #include "presentation/lightness.hpp"
-#include "virtual/manager.hpp"
-#include "virtual/playerpresenter.hpp"
-#include "virtual/windowgeometry.hpp"
 
 #include <QFuture>
 #include <QImage>
@@ -15,6 +9,12 @@
 #include <QString>
 #include <QTimer>
 #include <QUrl>
+
+#include "virtual/audioengine.hpp"
+#include "virtual/coverstorage.hpp"
+#include "virtual/manager.hpp"
+#include "virtual/playerpresenter.hpp"
+#include "virtual/windowgeometry.hpp"
 
 #include <atomic>
 #include <memory>

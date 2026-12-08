@@ -1,5 +1,6 @@
-#include "decodeedit/codecs.hpp"
 #include "decodeedit/extract.hpp"
+
+#include "decodeedit/codecs.hpp"
 #include "decodeedit/pixelformats.hpp"
 
 namespace covers {

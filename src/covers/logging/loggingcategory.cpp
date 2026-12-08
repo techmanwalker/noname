@@ -1,4 +1,5 @@
 #include "logging/l_coverprovider.hpp"
+
 #include "presentation/lightness.hpp"
 
 #include <QJsonArray>

@@ -12,9 +12,8 @@
 
 #include "bridgecontroller/pendingcalls.hpp"
 #include "decode/worker.hpp"
-#include "ringbuffer/ringbuffer.hpp"
-
 #include "realtime/rteventpump.hpp"
+#include "ringbuffer/ringbuffer.hpp"
 
 enum class audio_backend;
 

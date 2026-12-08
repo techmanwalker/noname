@@ -1,4 +1,5 @@
 #include "audioengine.hpp"
+
 #include "bridgecontroller/internalcontroller.hpp"
 #include "soundio/backends.hpp"
 
@@ -6,7 +7,6 @@
 #include <QThread>
 
 #include <memory>
-#include <optional>
 
 #include <soundio/soundio.h>
 

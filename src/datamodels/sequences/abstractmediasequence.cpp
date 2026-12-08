@@ -1,6 +1,7 @@
 #include "abstractmediasequence.hpp"
-#include "rolecompiler.hpp" // Isolated completely to the implementation
+
 #include "mediatypes.hpp"
+#include "rolecompiler.hpp" // Isolated completely to the implementation
 
 #include "virtual/mediatransforms.hpp"
 

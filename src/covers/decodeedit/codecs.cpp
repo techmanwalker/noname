@@ -1,6 +1,6 @@
 #include "decodeedit/codecs.hpp"
-#include "decodeedit/pixelformats.hpp"
 
+#include "decodeedit/pixelformats.hpp"
 #include "logging/l_coverprovider.hpp"
 
 extern "C" {
@@ -8,8 +8,8 @@ extern "C" {
 #include <libavformat/avformat.h>
 #include <libavformat/avio.h>
 #include <libavutil/imgutils.h>
-#include <libswscale/swscale.h>
 #include <libavutil/mathematics.h>
+#include <libswscale/swscale.h>
 }
 
 #include <jxl/encode.h>

@@ -1,4 +1,5 @@
 #include "serialize.hpp"
+
 #include "mediatypes.hpp"
 
 #include <QLoggingCategory>

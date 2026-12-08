@@ -3,6 +3,7 @@
 #include "abstractmediasequence.hpp"
 
 #include "basicsequenceops.hpp"
+
 #include "virtual/manager.hpp"
 #include "virtual/shortcutslist.hpp"
 

@@ -1,12 +1,14 @@
-#include "decodeedit/extract.hpp"
 #include "livecache/storage.hpp"
-#include "decodeedit/transform.hpp"
-#include "coveruris.hpp"
-#include "livecache/hashing.hpp"
-#include "mediatypes.hpp"
+
+#include "decodeedit/extract.hpp"
 #include "decodeedit/pixelformats.hpp"
-#include "thumbnaildiskio/thumbnails.hpp"
+#include "decodeedit/transform.hpp"
+#include "livecache/hashing.hpp"
 #include "logging/l_coverprovider.hpp"
+#include "thumbnaildiskio/thumbnails.hpp"
+
+#include "coveruris.hpp"
+#include "mediatypes.hpp"
 
 #include <QtConcurrent/QtConcurrent>
 

@@ -1,6 +1,6 @@
-#include "songfactoryimpl.hpp"
-
 #include "songfactory.hpp"
+
+#include "songfactoryimpl.hpp"
 
 #include <QUrl>
 

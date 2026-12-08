@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QSocketNotifier>
+
 #include <array>
 
 #include "realtime/rteventmailbox.hpp"

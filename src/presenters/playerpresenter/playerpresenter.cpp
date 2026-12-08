@@ -1,13 +1,14 @@
 
 #include "playerpresenter.hpp"
 
-#include "virtual/audioengine.hpp"
-
 #include "logging/l_coverprovider.hpp"
 #include "presentation/lightness.hpp"
+
+#include "mediatypes.hpp"
+
+#include "virtual/audioengine.hpp"
 #include "virtual/coverstorage.hpp"
 #include "virtual/manager.hpp"
-#include "mediatypes.hpp"
 #include "virtual/playqueue.hpp"
 
 #include <QImage>

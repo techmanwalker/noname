@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mediatypes.hpp"
+
 #include "virtual/playerpresenter.hpp"
 
 #include <QObject>
@@ -8,7 +9,6 @@
 #include <QUrl>
 #include <QtQmlIntegration>
 
-#include <memory>
 #include "objectproxybase.hpp"
 
 // QObject MUST stay the first base: the QML prototype is resolved from it

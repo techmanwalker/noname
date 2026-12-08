@@ -1,12 +1,14 @@
+#include "playlistslist.hpp"
+
 #include "basicdiskio.hpp"
-#include "virtual/manager.hpp"
 #include "defaultroles.hpp"
-#include "coveruris.hpp"
 #include "mediatypes.hpp"
 #include "songfactory.hpp" // IWYU pragma: keep
 #include "standardpaths.hpp"
-#include "playlistslist.hpp"
+
 #include "l_locallibrary.hpp"
+
+#include "virtual/manager.hpp"
 
 #include <QtConcurrent/QtConcurrent>
 

@@ -1,5 +1,6 @@
-#include "virtual/manager.hpp"
 #include "windowgeometry.hpp"
+
+#include "virtual/manager.hpp"
 
 #include <memory>
 

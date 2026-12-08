@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QImage>
+
 #include <cstddef>
 
 namespace covers::transform

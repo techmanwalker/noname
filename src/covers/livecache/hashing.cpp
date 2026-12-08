@@ -1,11 +1,12 @@
 #include "livecache/hashing.hpp"
+
 #include "logging/l_coverprovider.hpp"
 
 #include "mediatypes.hpp"
 
 #include <QCryptographicHash>
 
-namespace covers::hash 
+namespace covers::hash
 {
 
 QString
@@ -18,7 +19,7 @@ payload_and_size (
     // not reversible, collisions negligible. The key itself must be injective: '|' cannot
     // occur in a base64url payload, and the size is digits around an 'x'.
 
-    Q_ASSERT_X(isBase64Url(payload), "covers::hash::payload_and_size", 
+    Q_ASSERT_X(isBase64Url(payload), "covers::hash::payload_and_size",
         "payload must be unpadded base64url (see toBase64Url)");
 
 #ifndef QT_NO_DEBUG
@@ -36,7 +37,7 @@ payload_and_size (
     }
 #endif
 
-    QByteArray key = 
+    QByteArray key =
         payload
         + "|"
         + QByteArray::number(target_thumbnail_size.width())

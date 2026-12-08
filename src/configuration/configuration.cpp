@@ -1,5 +1,6 @@
-#include "basicdiskio.hpp"
 #include "configuration.hpp"
+
+#include "basicdiskio.hpp"
 #include "standardpaths.hpp"
 
 #include <QDir>

@@ -4,6 +4,7 @@
 #include <QString>
 #include <QUrl>
 #include <QVariant>
+
 #include <memory>
 
 namespace covers::live {

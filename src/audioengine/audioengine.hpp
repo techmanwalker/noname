@@ -1,8 +1,8 @@
 #pragma once
 
-#include "virtual/audioengine.hpp"
-
 #include "bridgecontroller/internalcontroller.hpp"
+
+#include "virtual/audioengine.hpp"
 
 #include <QLoggingCategory>
 #include <QFuture>

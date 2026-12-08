@@ -1,12 +1,13 @@
-#include "basicdiskio.hpp"
-#include "coveruris.hpp"
-#include "l_locallibrary.hpp"
-#include "virtual/manager.hpp"
-#include "defaultroles.hpp"
 #include "locallibrary.hpp"
-#include "virtual/mediatransforms.hpp"
+
+#include "basicdiskio.hpp"
+#include "defaultroles.hpp"
+#include "l_locallibrary.hpp"
 #include "mediatypes.hpp"
 #include "songfactory.hpp"
+
+#include "virtual/manager.hpp"
+#include "virtual/mediatransforms.hpp"
 
 #include <malloc.h>
 #include <ranges>
