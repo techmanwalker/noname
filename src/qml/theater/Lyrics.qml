@@ -198,8 +198,11 @@ ColumnLayout {
         pollWhileNotVisible: true
         onPosition_msChanged: root.highlightedRowIndex = LyricsManifest.indexOfLyricToHighlight().row
 
-        Layout.maximumWidth: lyricsRows_c.wrapWidth
+        Layout.maximumWidth: lyricsRows_c.wrapWidth * 0.7
         Layout.alignment: Qt.AlignBottom | Qt.AlignHCenter
+
+        Layout.topMargin: 15
+        Layout.bottomMargin: Layout.topMargin
     }
 
     Connections {
