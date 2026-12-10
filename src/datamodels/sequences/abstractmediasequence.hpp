@@ -70,9 +70,12 @@ public:
     template <typename... Ts> requires distinct_media_types<Ts...>
     std::tuple<QList<Ts>...> items_of_types () const;
 
-    // Find an item whose pointed member matches the needle, returns invalid if not found
+    // Find all items whose pointed member match the needle, returns invalid if not found
     template <typename MediaType, typename FieldType>
-    QPersistentModelIndex find(FieldType MediaType::* member, const FieldType &needle) const;
+    QList<QPersistentModelIndex> find_all (FieldType MediaType::* member, const FieldType &needle) const;
+    // find one
+    template <typename MediaType, typename FieldType>
+    QPersistentModelIndex find (FieldType MediaType::* member, const FieldType &needle) const;
 
 signals:
     void count_changed();

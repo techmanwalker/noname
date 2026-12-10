@@ -68,19 +68,30 @@ AbstractMediaSequence::sources (const container &items)
 
 template <typename MediaType, typename FieldType>
 QPersistentModelIndex
-AbstractMediaSequence::find(FieldType MediaType::* member, const FieldType &needle) const
+AbstractMediaSequence::find (FieldType MediaType::* member, const FieldType &needle) const
+{
+    QList<QPersistentModelIndex> prolly_exists = find_all(member, needle);
+
+    return prolly_exists.size() == 0 ? QPersistentModelIndex () : std::move(prolly_exists[0]);
+}
+
+template <typename MediaType, typename FieldType>
+QList<QPersistentModelIndex>
+AbstractMediaSequence::find_all (FieldType MediaType::* member, const FieldType &needle) const
 {
     QReadLocker locker (&_lock());
+
+    QList<QPersistentModelIndex> matching_indices;
 
     for (qsizetype i = 0; i < _items().size(); ++i) {
         if (const MediaType *actual_media = std::get_if<MediaType>(&_items().at(i))) {
             if (actual_media->*member == needle) {
-                return index(static_cast<int>(i));
+                matching_indices.emplace_back(index(static_cast<int>(i)));
             }
         }
     }
 
-    return QPersistentModelIndex();
+    return matching_indices;
 }
 
 
