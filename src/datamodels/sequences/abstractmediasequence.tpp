@@ -139,6 +139,26 @@ AbstractMediaSequence::append(T item)
     return batch_append(std::array<T, 1>{std::move(item)}).at(0);
 }
 
+template <media_type T, std::predicate<const std::remove_cvref_t<T> &> P>
+qsizetype
+AbstractMediaSequence::remove_if (P predicate)
+{
+    using Item = std::remove_cvref_t<T>;
+
+    std::vector<size_t> doomed_indices;
+    {
+        QReadLocker locker (&_lock());
+        const QList<Types::Any> &all = _items();
+
+        for (qsizetype row = 0; row < all.size(); ++row) {
+            if (const Item *item = std::get_if<Item>(&all.at(row)); item && predicate(*item))
+                doomed_indices.push_back(static_cast<size_t>(row));
+        }
+    }
+
+    return __batch_remove_rows(std::move(doomed_indices));
+}
+
 template <media_type T>
 bool
 AbstractMediaSequence::pointed_to(const QPersistentModelIndex &idx, std::invocable<T> auto callback)

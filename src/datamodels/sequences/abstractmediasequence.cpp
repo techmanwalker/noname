@@ -140,12 +140,20 @@ AbstractMediaSequence::batch_remove(const QList<QPersistentModelIndex> &items)
         indices.push_back(static_cast<size_t>(row));
     }
 
-    if (indices.empty()) return;
+    __batch_remove_rows(std::move(indices));
+}
+
+qsizetype
+AbstractMediaSequence::__batch_remove_rows (std::vector<size_t> indices)
+{
+    if (indices.empty()) return 0;
 
     // descending, deduplicated: the run-merging loop below relies on both
     std::ranges::sort(indices, std::greater<size_t>());
     const auto dupes = std::ranges::unique(indices);
     indices.erase(dupes.begin(), dupes.end());
+
+    const auto removed = static_cast<qsizetype>(indices.size());
 
     size_t i = 0;
     while (i < indices.size()) {
@@ -172,6 +180,7 @@ AbstractMediaSequence::batch_remove(const QList<QPersistentModelIndex> &items)
     }
 
     emit count_changed();
+    return removed;
 }
 
 void

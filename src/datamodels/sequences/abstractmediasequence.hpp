@@ -94,6 +94,11 @@ protected:
     void remove(size_t index);
     void clear();
 
+    // Removes every item of type T for which the predicate holds; returns how many.
+    // The predicate runs under the read lock: it must not call back into the model.
+    template <media_type T, std::predicate<const std::remove_cvref_t<T> &> P>
+    qsizetype remove_if (P predicate);
+
     // Moves the item at src so that it ends up at dest's row; everything in between shifts by one.
     // Returns false if either index is invalid, foreign to this model, or out of range.
     bool move_item (const QPersistentModelIndex &src, const QPersistentModelIndex &dest);
@@ -121,6 +126,9 @@ private:
 
     template <typename... Ts> requires distinct_media_types<Ts...>
     std::tuple<QList<Ts>...> __items_of_types_unlocked () const;
+
+    // shared core of batch_remove and remove_if: takes the write lock itself, per contiguous run
+    qsizetype __batch_remove_rows (std::vector<size_t> rows);
 
     // sort_by's type-erased core
     using SortKey        = std::variant<QString, qint64, quint64>;

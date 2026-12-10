@@ -22,7 +22,7 @@ public:
 
     // Take a snapshot of the tracks metadata in given directory path
     QFuture<void> take_snapshot (const QUrl &dir_path);
-    QFuture<void> take_snapshots (const QList<QUrl> &paths);
+    QFuture<void> take_snapshots (const QSet<QUrl> &paths);
     QFuture<void> refresh () override;
 
     QList<QUrl> paths ();

@@ -14,16 +14,23 @@
 
 namespace {
 
-QString join_urls(const QList<QUrl> &urls, const QString &separator)
+template <typename Range>
+    requires std::ranges::input_range<Range>
+            && std::same_as<std::ranges::range_value_t<Range>, QUrl>
+QString join_urls(const Range &urls, const QString &separator)
 {
-    if (urls.isEmpty()) {
+    auto it = std::ranges::begin(urls);
+    const auto end = std::ranges::end(urls);
+
+    if (it == end) {
         return {};
     }
 
-    QString joint = urls.first().toString();
+    QString joint = it->toString();
+    ++it;
 
-    for (const QUrl &url : urls | std::views::drop(1)) {
-        joint += separator + url.toString();
+    for (; it != end; ++it) {
+        joint += separator + it->toString();
     }
 
     return joint;
@@ -154,7 +161,7 @@ LocalLibraryLI::take_snapshot (const QUrl &dir_path)
 }
 
 QFuture<void>
-LocalLibraryLI::take_snapshots (const QList<QUrl> &paths)
+LocalLibraryLI::take_snapshots (const QSet<QUrl> &paths)
 {
 
     QList<QFuture<void>> snapshot_futures;
@@ -180,10 +187,19 @@ LocalLibraryLI::refresh ()
         st::known_music_directories
     ).value_or({});
 
-    QList<QUrl> dirlist;
+    QSet<QUrl> dirlist;
     dirlist.reserve(raw_dirlist.length());
-    std::ranges::transform(raw_dirlist, std::back_inserter(dirlist), [](const QString &dir) {
-        return QUrl::fromUserInput(dir);
+    std::ranges::transform(
+        raw_dirlist,
+        std::inserter(dirlist, dirlist.end()),
+        [](const QString &dir) {
+            return QUrl::fromUserInput(dir);
+        }
+    );
+
+    // not listed anymore in the config file
+    remove_if<Types::Directory>([&dirlist](const Types::Directory &dir) {
+        return !dirlist.contains(dir.path);
     });
 
     // non local is not yet supported
@@ -193,7 +209,13 @@ LocalLibraryLI::refresh ()
         // trim up the massive thread memory burden created by the extraction
         malloc_trim(0);
 
-        QList<QUrl> inmemorypaths = paths();
+        // paths() as a set
+        QSet<QUrl> inmemorypaths;
+        std::ranges::transform(
+            paths(),
+            std::inserter(inmemorypaths, inmemorypaths.end()),
+            std::identity{}
+        );
 
         Q_ASSERT_X(
             inmemorypaths == dirlist,
@@ -202,7 +224,7 @@ LocalLibraryLI::refresh ()
                 "Library list of audio track paths in memory:\n"
                 "%1\n"
                 "Music directories listed by user:\n"
-                "%2\n").arg(join_urls(inmemorypaths, ", "), join_urls(inmemorypaths, ", ")).toUtf8().constData()
+                "%2\n").arg(join_urls(inmemorypaths, ", "), join_urls(dirlist, ", ")).toUtf8().constData()
         );
 
         emit refreshFinished();
