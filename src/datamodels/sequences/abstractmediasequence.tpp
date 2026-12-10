@@ -170,6 +170,76 @@ AbstractMediaSequence::remove_if (P predicate)
     return __batch_remove_rows(std::move(doomed_indices));
 }
 
+template <media_type T, typename K>
+void
+AbstractMediaSequence::batch_upsert_by (K T::* key, QList<T> incoming)
+{
+    QHash<K, qsizetype> last_of; // key -> index of its last occurrence in incoming
+    last_of.reserve(incoming.size());
+    for (qsizetype i = 0; i < incoming.size(); ++i)
+        last_of.insert(incoming.at(i).*key, i);
+
+    std::vector<std::pair<qsizetype, qsizetype>> replacements; // stored row, incoming index
+    std::vector<qsizetype> additions;                          // incoming indices
+    qsizetype first_new_row = 0;
+
+    {
+        QReadLocker locker (&_lock());
+        const QList<Types::Any> &all = _items();
+
+        QHash<K, qsizetype> row_of;
+        row_of.reserve(all.size());
+        for (qsizetype row = 0; row < all.size(); ++row)
+            if (const T *stored = std::get_if<T>(&all.at(row)))
+                row_of.insert(stored->*key, row);
+
+        for (qsizetype i = 0; i < incoming.size(); ++i) {
+            const K &k = incoming.at(i).*key;
+            if (last_of.value(k) != i) continue; // superseded by a later occurrence
+
+            if (const auto stored = row_of.constFind(k); stored != row_of.constEnd())
+                replacements.emplace_back(stored.value(), i);
+            else
+                additions.push_back(i);
+        }
+
+        first_new_row = all.size();
+    }
+
+    if (replacements.empty() && additions.empty()) return;
+
+    // single critical section: readers never see a half-applied upsert
+    const auto apply = [&] {
+        QWriteLocker locker (&_lock());
+        QList<Types::Any> &all = _items();
+
+        for (const auto &[row, from] : replacements)
+            all[row] = Types::Any{std::move(incoming[from])};
+
+        all.reserve(all.size() + static_cast<qsizetype>(additions.size()));
+        for (qsizetype from : additions)
+            all.append(Types::Any{std::move(incoming[from])});
+    };
+
+    if (additions.empty()) {
+        apply();
+    } else {
+        const int first = static_cast<int>(first_new_row);
+        const int last  = first + static_cast<int>(additions.size()) - 1;
+
+        beginInsertRows({}, first, last);
+        apply();
+        endInsertRows();
+        emit count_changed();
+    }
+
+    // index() takes the read lock, so only after apply()
+    for (const auto &[row, from] : replacements) {
+        const QModelIndex changed = index(static_cast<int>(row));
+        emit dataChanged(changed, changed);
+    }
+}
+
 template <media_type T>
 bool
 AbstractMediaSequence::pointed_to(const QPersistentModelIndex &idx, std::invocable<T> auto callback)

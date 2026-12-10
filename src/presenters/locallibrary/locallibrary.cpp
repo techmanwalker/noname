@@ -1,7 +1,6 @@
 #include "locallibrary.hpp"
 
 #include "basicdiskio.hpp"
-#include "defaultroles.hpp"
 #include "l_locallibrary.hpp"
 #include "mediatypes.hpp"
 #include "songfactory.hpp"
@@ -41,7 +40,7 @@ QString join_urls(const Range &urls, const QString &separator)
 QList<Types::Track>
 LocalLibraryLI::flattened () const
 {
-    auto dirs= items<Types::Directory>();
+    auto dirs = items();
 
     QList<Types::Track> flattened_directories_tracks;
     flattened_directories_tracks.reserve(dirs.size());
@@ -59,121 +58,85 @@ LocalLibraryLI::flattened_sources () const
     return AbstractMediaSequence::sources<QList<Types::Track>>(flattened());
 }
 
-QFuture<void>
+QFuture<Types::Directory>
 LocalLibraryLI::take_snapshot (const QUrl &dir_path)
 {
+    // what the library knows now; a directory not seen before starts empty
+    Types::Directory base {
+        { .title=dir_path.fileName() },
+        dir_path
+    };
 
-    // Try to search if the directory already has a snapshot
-    QPersistentModelIndex dir_index_to_refresh = AbstractMediaSequence::find(&Types::Directory::path, dir_path);
-
-    std::optional<size_t> dir_index_opt = dir_index_to_refresh.row();
-
-    // this is how we create an empty directory reference
-    if (!dir_index_to_refresh.isValid() || !dir_index_opt.has_value()) {
-        qCDebug(l_mediasequences) << "No snapshot in memory for this directory. Loading...";
-
-        dir_index_to_refresh =
-            append(Types::Directory {
-                { .title=QUrl(dir_path).fileName() },
-                dir_path
-            });
-
-        dir_index_opt = dir_index_to_refresh.row();
-    }
-
-    if (!dir_index_to_refresh.isValid() || !dir_index_opt.has_value()) {
-
-        qCFatal (l_mediasequences) << "Could not create a simple empty directory snapshot on LocalLibraryLI queue. "
-            << "This is a fatal error. Aborting.";
-    }
-
-    QFuture<QList<Types::Track>> extract_future = QtFuture::makeReadyValueFuture<QList<Types::Track>>({});
+    pointed_to<const Types::Directory &>(
+        AbstractMediaSequence::find(&Types::Directory::path, dir_path),
+        [&base](const Types::Directory &known) { base = known; }
+    );
 
     if (!dir_path.isLocalFile()) {
         qCWarning(l_locallibrary) << "Snapshots of non local directories are not supported. Leaving empty.";
-        return extract_future;
+        return QtFuture::makeReadyValueFuture(std::move(base));
     }
 
-    pointed_to<Types::Directory &>(
-        dir_index_to_refresh,
-        [&dir_path, &extract_future](Types::Directory &target_dir) -> void {
-            // Everything is compared as QUrl, the type of Track::source
-            QList<QUrl> on_disk;
+    // Everything is compared as QUrl, the type of Track::source.
+    // Non local sources would have to be downloaded to a tmpdir first: out of scope.
+    QList<QUrl> on_disk;
+    for (const QString &raw : diskio::list_dir(dir_path.toLocalFile(), true)) // recursive
+        on_disk.append(QUrl::fromLocalFile(raw));
+    const QSet<QUrl> on_disk_set(on_disk.cbegin(), on_disk.cend());
 
-            // To support non-local sources, dir_path would have to be able to read those
-            // external sources, or the player would have to download them and copy to a
-            // tmpdir on its own, which is currently out of scope.
+    QSet<QUrl> known;
+    known.reserve(base.tracks.size());
+    for (const Types::Track &t : std::as_const(base.tracks))
+        known.insert(t.source);
 
-            for (const QString &raw : diskio::list_dir(dir_path.toLocalFile(), true)) // recursive
-                on_disk.append(QUrl::fromLocalFile(raw));
-            const QSet<QUrl> on_disk_set(on_disk.cbegin(), on_disk.cend());
+    // known splits into still-on-disk (kept) and gone (doomed); new files are
+    // the rest of the disk, so no group overlaps another
+    QSet<QUrl> doomed = known;
+    doomed.subtract(on_disk_set);
 
-            QSet<QUrl> known;
-            known.reserve(target_dir.tracks.size());
-            for (const Types::Track &t : std::as_const(target_dir.tracks))
-                known.insert(t.source);
+    QList<QUrl> not_yet_loaded; // keeps the disk order
+    for (QUrl &source : on_disk)
+        if (!known.contains(source))
+            not_yet_loaded.append(std::move(source));
 
-            // known splits into still-on-disk (kept) and gone (doomed); new files are
-            // the rest of the disk, so no group overlaps another
-            QSet<QUrl> doomed = known;
-            doomed.subtract(on_disk_set);
+    base.remove_sources(doomed);
 
-            QList<QUrl> not_yet_loaded; // keeps the disk order
-            for (QUrl &source : on_disk)
-                if (!known.contains(source))
-                    not_yet_loaded.append(std::move(source));
+    // avoid unnecessarily triggering a thread if everything is up to date
+    if (not_yet_loaded.isEmpty())
+        return QtFuture::makeReadyValueFuture(std::move(base));
 
-            target_dir.remove_sources(doomed);
+    qCDebug(l_mediasequences) << "Reading directory: " << base.path;
 
-            // avoid unnecessarily triggering a thread if everything is up to date
-            if (not_yet_loaded.isEmpty()) {
-                return;
-            }
-
-            qCDebug(l_mediasequences) << "Reading directory: " << target_dir.path;
-
-            extract_future = song_factory::batch_extract (not_yet_loaded);
-        }
-    );
-
-    // Ask song_factory to extract the metadata of tracks, all at once
-    return extract_future.then(this, [this, dir_index_to_refresh](QList<Types::Track> tracks) {
-
-            //  re-resolve the target directory in case it has been modified in anyway while pointed_to remained unlocked
-            auto did_execute = pointed_to<Types::Directory &>(
-                dir_index_to_refresh,
-                [&tracks](Types::Directory &target_dir) -> bool {
-                    target_dir.upsert(std::move(tracks));
-                    target_dir.tracks = MediaTransforms::sort_by(&Types::Track::title, target_dir.tracks);
-                    return true;
-                }
-            );
-
-            if (did_execute) {
-                emit dataChanged(dir_index_to_refresh, dir_index_to_refresh);
-            } else {
-                qCDebug(l_mediasequences) << "Directory was unmapped while metadata extraction was in progress.";
-            }
+    return song_factory::batch_extract(not_yet_loaded)
+        .then(this, [base](QList<Types::Track> tracks) {
+            Types::Directory updated = base;
+            updated.upsert(std::move(tracks));
+            updated.tracks = MediaTransforms::sort_by(&Types::Track::title, updated.tracks);
+            return updated;
         })
-        .onFailed(this, [this] {
-            qCWarning(l_mediasequences) << "Batch song load failed for a directory; its tracks list was left unchanged.";
+        .onFailed(this, [base] {
+            qCWarning(l_mediasequences) << "Batch song load failed for a directory; keeping what was already known.";
+            return base;
         });
 }
 
-QFuture<void>
+QFuture<QList<Types::Directory>>
 LocalLibraryLI::take_snapshots (const QSet<QUrl> &paths)
 {
-
-    QList<QFuture<void>> snapshot_futures;
+    QList<QFuture<Types::Directory>> snapshot_futures;
     snapshot_futures.reserve(paths.size());
 
-    for (const QUrl &dir_path : paths) {
-        snapshot_futures.append(
-            take_snapshot(dir_path)
-        );
-    }
+    for (const QUrl &dir_path : paths)
+        snapshot_futures.append(take_snapshot(dir_path));
 
-    return QtFuture::whenAll(snapshot_futures.begin(), snapshot_futures.end());
+    return QtFuture::whenAll(snapshot_futures.begin(), snapshot_futures.end())
+        .then(this, [](QList<QFuture<Types::Directory>> done) {
+            QList<Types::Directory> snapshots;
+            snapshots.reserve(done.size());
+            for (const QFuture<Types::Directory> &snapshot : done)
+                snapshots.append(snapshot.result());
+            return snapshots;
+        });
 }
 
 QFuture<void>
@@ -205,7 +168,9 @@ LocalLibraryLI::refresh ()
     // non local is not yet supported
     dirlist.removeIf([](const QUrl &prolly_local) { return !prolly_local.isLocalFile(); });
 
-    return take_snapshots(dirlist).then(this, [this, dirlist]() {
+    return take_snapshots(dirlist).then(this, [this, dirlist](QList<Types::Directory> snapshots) {
+        batch_upsert(std::move(snapshots));
+
         // trim up the massive thread memory burden created by the extraction
         malloc_trim(0);
 
@@ -235,7 +200,7 @@ QList<QUrl>
 LocalLibraryLI::paths ()
 {
     // .path of all items that are Types::Directory
-    QList<Types::Directory> dir_items = items<Types::Directory>();
+    QList<Types::Directory> dir_items = items();
 
     QList<QUrl> dir_paths;
     dir_paths.reserve(dir_items.size());
@@ -248,7 +213,7 @@ LocalLibraryLI::paths ()
 }
 
 LocalLibraryLI::LocalLibraryLI(QObject *parent, std::shared_ptr<configuration::manager> confmanager)
-    : AbstractMediaSequence (parent, container_roles),
+    : DirectoryList (parent),
       cm(std::move(confmanager))
 {
 }

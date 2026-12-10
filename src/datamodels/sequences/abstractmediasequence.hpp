@@ -102,6 +102,11 @@ protected:
     template <media_type T, std::predicate<const std::remove_cvref_t<T> &> P>
     qsizetype remove_if (P predicate);
 
+    // Replaces the stored T whose key matches an incoming one, appends the rest.
+    // The last occurrence of a key in `incoming` wins, so a key is never stored twice.
+    template <media_type T, typename K>
+    void batch_upsert_by (K T::* key, QList<T> incoming);
+
     // Moves the item at src so that it ends up at dest's row; everything in between shifts by one.
     // Returns false if either index is invalid, foreign to this model, or out of range.
     bool move_item (const QPersistentModelIndex &src, const QPersistentModelIndex &dest);
