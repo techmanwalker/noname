@@ -39,7 +39,7 @@
 <context>
     <name>Playlists</name>
     <message numerus="yes">
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="58"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="67"/>
         <source>Delete playlist(s)</source>
         <comment>in the tab that displays your Playlists</comment>
         <translation>
@@ -48,8 +48,8 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="104"/>
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="119"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="113"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="128"/>
         <source>%n track(s)</source>
         <comment>number of tracks in this playlist</comment>
         <translation>

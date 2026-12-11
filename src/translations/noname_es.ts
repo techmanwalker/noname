@@ -2,6 +2,24 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="es_ES" sourcelanguage="en_US">
 <context>
+    <name>Albums</name>
+    <message>
+        <location filename="../qml/browser/vtabs/Albums.qml" line="53"/>
+        <source>Albums</source>
+        <translation>Álbumes</translation>
+    </message>
+    <message>
+        <location filename="../qml/browser/vtabs/Albums.qml" line="56"/>
+        <source>Unknown Album</source>
+        <translation>Álbum desconocido</translation>
+    </message>
+    <message>
+        <location filename="../qml/browser/vtabs/Albums.qml" line="107"/>
+        <source>Play all</source>
+        <translation>Reproducir todo</translation>
+    </message>
+</context>
+<context>
     <name>ArrangementList</name>
     <message>
         <source>Home</source>
@@ -49,32 +67,37 @@
 <context>
     <name>Browser</name>
     <message>
-        <location filename="../qml/browser/Browser.qml" line="67"/>
+        <location filename="../qml/browser/Browser.qml" line="68"/>
         <source>Theater mode</source>
         <translation>Modo teatro</translation>
     </message>
     <message>
-        <location filename="../qml/browser/Browser.qml" line="94"/>
+        <location filename="../qml/browser/Browser.qml" line="95"/>
         <source>Home</source>
         <translation>Inicio</translation>
     </message>
     <message>
-        <location filename="../qml/browser/Browser.qml" line="105"/>
+        <location filename="../qml/browser/Browser.qml" line="106"/>
         <source>Artists</source>
         <translation>Artistas</translation>
     </message>
     <message>
-        <location filename="../qml/browser/Browser.qml" line="116"/>
+        <location filename="../qml/browser/Browser.qml" line="117"/>
+        <source>Albums</source>
+        <translation>Álbumes</translation>
+    </message>
+    <message>
+        <location filename="../qml/browser/Browser.qml" line="128"/>
         <source>Playlists</source>
         <translation>Listas de reproducción</translation>
     </message>
     <message>
-        <location filename="../qml/browser/Browser.qml" line="127"/>
+        <location filename="../qml/browser/Browser.qml" line="139"/>
         <source>Folders</source>
         <translation>Carpetas</translation>
     </message>
     <message>
-        <location filename="../qml/browser/Browser.qml" line="138"/>
+        <location filename="../qml/browser/Browser.qml" line="150"/>
         <source>Tracks</source>
         <translation>Pistas</translation>
     </message>
@@ -140,7 +163,7 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/mainwindow/Main.qml" line="246"/>
+        <location filename="../qml/mainwindow/Main.qml" line="247"/>
         <source>Clear</source>
         <translation>Borrar</translation>
     </message>
@@ -288,12 +311,12 @@
 <context>
     <name>Playlists</name>
     <message>
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="45"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="47"/>
         <source>Playlists</source>
         <translation>Listas de reproducción</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="58"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="67"/>
         <source>Delete playlist(s)</source>
         <comment>in the tab that displays your Playlists</comment>
         <translation>
@@ -306,8 +329,8 @@
         <translation type="vanished">Eliminar lista de reproducción</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="104"/>
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="119"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="113"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="128"/>
         <source>%n track(s)</source>
         <comment>number of tracks in this playlist</comment>
         <translation>

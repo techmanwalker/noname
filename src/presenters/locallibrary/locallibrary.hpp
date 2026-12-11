@@ -31,6 +31,7 @@ public:
     QStringList flattened_sources () const override;
 
     QList<Types::Artist> artists  () const override;
+    QList<Types::Album>  albums   () const override;
 
 signals:
     void refreshFinished ();

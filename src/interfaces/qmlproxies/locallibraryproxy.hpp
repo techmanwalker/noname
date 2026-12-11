@@ -33,6 +33,10 @@ public:
         return call (&LocalLibrary::artists);
     }
 
+    Q_INVOKABLE QList<Types::Album> albums() const {
+        return call (&LocalLibrary::albums);
+    }
+
 signals:
     void refreshFinished();
 };

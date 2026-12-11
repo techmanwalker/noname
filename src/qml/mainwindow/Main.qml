@@ -141,6 +141,7 @@ T.ApplicationWindow {
         browser.activeVtab === browser.vtabs.playlists
     ||  browser.activeVtab === browser.vtabs.folders
     ||  browser.activeVtab === browser.vtabs.artists
+    ||  browser.activeVtab === browser.vtabs.albums
     )
 
     Shortcut {
@@ -221,7 +222,7 @@ T.ApplicationWindow {
                 window: root
                 background: bg
 
-                backVisible: browser.aPlaylistIsOpen || browser.aDirectoryIsOpen || browser.anArtistIsOpen
+                backVisible: browser.aPlaylistIsOpen || browser.aDirectoryIsOpen || browser.anArtistIsOpen || browser.anAlbumIsOpen
                 loading: browser.loading
                 leadingWidth: browser.vtabsColWidth - searchBox.leftPadding
 

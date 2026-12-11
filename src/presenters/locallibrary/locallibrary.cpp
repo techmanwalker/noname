@@ -254,3 +254,41 @@ LocalLibraryLI::artists () const
 
     return artists_and_tracks;
 }
+
+
+QList<Types::Album>
+LocalLibraryLI::albums () const
+{
+    QList<Types::Track> all_tracks = flattened();
+
+    std::unordered_map<QString, std::vector<int>> albums_and_indices = find_all_distinct(&Types::Track::album, flattened());
+
+    QList<Types::Album> albums_and_tracks;
+
+    for (auto &a : albums_and_indices) {
+        QList<Types::Track> tracklist;
+
+        // for each index listed as theirs
+        for (size_t i : a.second) {
+            tracklist.append(std::move(all_tracks[i]));
+        }
+
+        tracklist = MediaTransforms::sort_by<QString, Types::Track>(
+            &Types::Track::title,
+            std::move(tracklist)
+        );
+
+        albums_and_tracks.append({
+            std::move(a.first),
+            std::move(tracklist)
+        });
+    }
+
+    albums_and_tracks =
+        MediaTransforms::sort_by<QString, Types::Album>(
+            &Types::Album::title,
+            std::move(albums_and_tracks)
+        );
+
+    return albums_and_tracks;
+}
