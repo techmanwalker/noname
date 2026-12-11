@@ -1,22 +1,29 @@
 import QtQuick
-import QtQuick.Layouts
-import QtQuick.Templates as T
 
 import Player.Browser
-import Player.Listings
 import Player.LocalLibrary
 import Player.MediaTypes
 import Player.MediaTransforms
-import Player.Presenter
-import Player.PlayQueue
 import Player.Primitives
 
-ColumnLayout {
+TabPage {
     id: root
+
+    name: "tracks"
+    title: qsTr("Tracks")
+    iconName: "library-music-symbolic"
 
     required property SearchBar searchBarItem
 
     property list<track> displayedTracks
+
+    model: displayedTracks
+    gridMode: true
+    heading: searchBarItem.clearable ? qsTr("Search results") : title
+
+    // libraryChanges.enabled opens once the initial refresh is done
+    pullToRefresh: libraryChanges.enabled && !refreshing
+    onRefreshRequested: refreshLibrary()
     property real searchHighScore: -1
 
     // Id of the latest request, 0 once it has been answered
@@ -83,15 +90,6 @@ ColumnLayout {
         }
     }
 
-
-    SectionHeading {
-        id: shortcutsHeading
-
-        text: !root.searchBarItem.clearable ? qsTr("Tracks") : qsTr("Search results")
-
-        Layout.bottomMargin: grid.trackCoverHeight / 16
-    }
-
     Connections {
         target: root.searchBarItem
 
@@ -107,38 +105,5 @@ ColumnLayout {
         opacity: root.searching ? 0 : 1
         topPadding: 5
         bottomPadding: 10
-    }
-
-    // true while tracks are being dragged out of the grid (see MediaGrid)
-    readonly property alias isDragging: grid.isDragging
-    readonly property alias isCarrying: grid.isCarrying
-
-    // what the drag of tracks is tagged with, for a DropArea to listen for
-    readonly property alias dragKey: grid.dragKey
-
-    MediaGrid {
-        id: grid
-
-        model: root.displayedTracks
-
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-
-        reuseItems: true
-
-        // libraryChanges.enabled opens once the initial refresh is done
-        pullToRefreshEnabled: libraryChanges.enabled && !root.refreshing
-        onRefreshRequested: root.refreshLibrary()
-
-        onTrackClicked: function(clicked_track: track) {
-            PlayerPresenter.switchTo(clicked_track.source)
-        }
-
-        additionalMenuActions: [
-            T.Action {
-                text: qsTr("Play all")
-                onTriggered: () => PlayQueue.respawnQueue(root.displayedTracks)
-            }
-        ]
     }
 }

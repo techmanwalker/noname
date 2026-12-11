@@ -134,16 +134,6 @@ T.ApplicationWindow {
         onActivated: PlayerPresenter.toggleMute()
     }
 
-    // when no relevant item (the grid, the search box, etc) is focused, so global key
-    // negate any focus that conflicts with a global key
-    readonly property bool inVtabWBackButton: (
-        // vtabs with back button support
-        browser.activeVtab === browser.vtabs.playlists
-    ||  browser.activeVtab === browser.vtabs.folders
-    ||  browser.activeVtab === browser.vtabs.artists
-    ||  browser.activeVtab === browser.vtabs.albums
-    )
-
     Shortcut {
         sequences: Keyboard.bindings.backButton
         // Esc cancels a drag of tracks instead (MediaGrid). Both Esc shortcuts above step aside
@@ -156,8 +146,8 @@ T.ApplicationWindow {
     function goBack() {
         if (activeView.currentIndex === 1)
             stack_player.backButtonClicked_r();
-        else if (root.inVtabWBackButton)
-            browser.backButtonClicked_r();
+        else
+            browser.goBack();
     }
 
     Component.onCompleted: {
@@ -222,7 +212,7 @@ T.ApplicationWindow {
                 window: root
                 background: bg
 
-                backVisible: browser.aPlaylistIsOpen || browser.aDirectoryIsOpen || browser.anArtistIsOpen || browser.anAlbumIsOpen
+                backVisible: browser.secondPageOpen
                 loading: browser.loading
                 leadingWidth: browser.vtabsColWidth - searchBox.leftPadding
 

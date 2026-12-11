@@ -23,36 +23,19 @@ GridView {
     cellWidth: dummycard.width + trackLateralPadding
     cellHeight: dummycard.height + trackVerticalPadding
 
-    signal trackClicked(var clicked_track)
+    // a plain click on a row; what it means (play, open) is up to the page
+    signal trackRowClicked(int row)
 
     // opt-in: pulling past the start and letting go asks the page to refresh (PullToRefresh)
     property bool pullToRefreshEnabled: false
     signal refreshRequested()
 
-    // selection
-    property alias selectedIndices: selection.indices
-    property alias additionalMenuActions: selection.extraActions
-
-    MediaSelection {
-        id: selection
-        model: root.model
-    }
-
-    // drag
-    // The ghost spawner should handle excessively big selections by showing
-    // "+N more…"
-    property real maxDraggedTracks: Infinity
+    // Owned by the page that hosts the grid (TabPage)
+    required property MediaSelection selection
+    required property SelectionDrag drag
 
     // Tags this grid's drags, so a DropArea can tell them from other drags (file drops)
-    readonly property string dragKey: "noname/tracks"
-
-    // true from the long press that arms a drag until the pointer is released or the
-    // drag is cancelled
-    readonly property alias isDragging: selectionDrag.armed
-
-    // true while tracks are really being dragged: from the first movement until AFTER the
-    // drop was delivered (armed is already false by then, active is not)
-    readonly property alias isCarrying: selectionDrag.active
+    property string dragKey
 
     clip: true
 
@@ -81,7 +64,7 @@ GridView {
     delegate: Item {
         id: delegateRoot
 
-        required property var modelData
+        required property var model
         required property int index
 
         width: GridView.view.cellWidth
@@ -89,29 +72,9 @@ GridView {
 
         // track card
         MediaDelegate {
-            property alias trackItem: delegateRoot.modelData
+            item: MediaPresentation.itemOf(root.model, delegateRoot.index, delegateRoot.model)
 
             card: true
-
-            // still can't assess whether "track" "playlist" or "album"
-            title: trackItem.title.length > 0 ? trackItem.title : qsTr("Untitled")
-            metadata: {
-                const hasArtist = trackItem.artist?.length > 0;
-                const hasTracks = trackItem.tracks !== undefined;
-
-                if (hasTracks) {
-                    const tracksText = qsTr("%n tracks", "count of tracks by an artist", trackItem.tracks.length);
-                    return hasArtist ? trackItem.artist + " · " + tracksText : tracksText;
-                }
-
-                const artistText = hasArtist ? trackItem.artist : qsTr("Unknown Artist");
-                const albumText = trackItem.album?.length > 0 ? " · " + trackItem.album : "";
-
-                return artistText + albumText;
-            }
-
-            cover: trackItem.cover
-            duration: trackItem.duration_mmss
 
             coverWidth: root.trackCoverWidth
             coverHeight: root.trackCoverHeight
@@ -121,36 +84,28 @@ GridView {
             anchors.rightMargin: LayoutMirroring.enabled ? 0 : root.trackLateralPadding
             anchors.bottomMargin: root.trackVerticalPadding
 
-            // to visually mark it selected
-            selected: selection.isSelected(delegateRoot.index)
+            selected: root.selection.isSelected(delegateRoot.index)
 
             // lifted: the origin of what is being dragged
-            opacity: selectionDrag.carries(delegateRoot.index) ? 0.4 : 1
+            opacity: root.drag.carries(delegateRoot.index) ? 0.4 : 1
 
-            SelectionDrag.Arm   { controller: selectionDrag; row: delegateRoot.index }
-            SelectionDrag.Track { controller: selectionDrag; row: delegateRoot.index }
+            SelectionDrag.Arm   { controller: root.drag; row: delegateRoot.index }
+            SelectionDrag.Track { controller: root.drag; row: delegateRoot.index }
 
             onClicked: {
-                selection.clear() // a plain click drops the multi-selection
-                root.trackClicked(trackItem)
+                root.selection.clear() // a plain click drops the multi-selection
+                root.trackRowClicked(delegateRoot.index)
             }
-            onCtrlClicked: selection.toggle(delegateRoot.index)
-            onRightClicked: selection.openMenuFor(delegateRoot.index)
+            onCtrlClicked: root.selection.toggle(delegateRoot.index)
+            onRightClicked: root.selection.openMenuFor(delegateRoot.index)
         }
     }
 
-    SelectionDrag {
-        id: selectionDrag
-        view: root
-        selection: selection
-        maxSelectedItems: root.maxDraggedTracks
-        cancelSequences: [StandardKey.Cancel]
-    }
-
     GhostSpawner {
-        selectionDrag: selectionDrag
+        selectionDrag: root.drag
         cards: true
         dragKey: root.dragKey
+        metadataOf: MediaPresentation.metadata
         lightMode: root.lightMode
 
         coverWidth: root.trackCoverWidth

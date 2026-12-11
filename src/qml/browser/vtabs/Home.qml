@@ -3,19 +3,15 @@ import QtQuick.Layouts
 
 import Player.Listings
 import Player.LocalLibrary
-import Player.Primitives
 import Player.Presenter
 
-ColumnLayout {
-    id: root
+TabPage {
+    name: "home"
+    title: qsTr("Home")
+    iconName: "user-home-symbolic"
 
-    SectionHeading {
-        id: shortcutsHeading
-
-        text: qsTr("Shortcuts")
-
-        Layout.bottomMargin: shortcutsList.shortcutCoverHeight / 16
-    }
+    heading: qsTr("Shortcuts")
+    headingGap: shortcutsList.shortcutCoverHeight / 16
 
     Shortcuts {
         id: shortcutsList

@@ -110,6 +110,7 @@ set_source_files_properties(
     "src/qml/primitives/Animations.qml"
     "src/qml/primitives/Keyboard.qml"
     "src/qml/primitives/Theme.qml"
+    "src/qml/listings/delegates/MediaPresentation.qml"
     "src/qml/theater/delegates/Light.qml"
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE
 )

@@ -15,13 +15,14 @@ Item {
     property bool leftLightMode:  lightMode // metadata
     property bool rightLightMode: lightMode // duration
 
-    property string title: qsTr("Untitled Track")
+    // Any Types:: media value. It fills the four properties below, so a parent that holds
+    // the value stops describing it by hand. A parent can still set any of them itself.
+    property var item
 
-    property string metadata // printable metadata, its parent decides what the second line should contain
-
-    property string duration // printable duration, ideally from <Track.duration_mmss>
-
-    property url cover: ""
+    property string title:    item ? MediaPresentation.title(item) : qsTr("Untitled Track")
+    property string metadata: item ? MediaPresentation.metadata(item) : "" // the second line
+    property string duration: item ? item.duration_mmss : ""
+    property url    cover:    item ? item.cover : ""
 
     property int coverWidth:  root.card ? Theme.sizes.cardCoverWidth     : Theme.sizes.rowTrackCoverWidth
     property int coverHeight: root.card ? Theme.sizes.cardCoverHeight    : Theme.sizes.rowTrackCoverHeight

@@ -3,8 +3,6 @@ import QtQuick
 import QtQuick.Templates as T
 
 import Player.Listings
-import Player.MediaTypes
-import Player.PlayQueue
 
 ActionMenu {
     id: root

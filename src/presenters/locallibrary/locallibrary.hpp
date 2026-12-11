@@ -33,6 +33,8 @@ public:
     QList<Types::Artist> artists  () const override;
     QList<Types::Album>  albums   () const override;
 
+    Types::Directory itemAt (int row) override;
+
 signals:
     void refreshFinished ();
 

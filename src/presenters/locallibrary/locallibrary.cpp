@@ -292,3 +292,16 @@ LocalLibraryLI::albums () const
 
     return albums_and_tracks;
 }
+
+Types::Directory
+LocalLibraryLI::itemAt(int row)
+{
+    // to mark as const, pointed_to should overload to mark itself as const when T is
+    std::unique_ptr<Types::Directory> dptr;
+    pointed_to<const Types::Directory &>(
+        index(row, 0),
+        [&dptr](const Types::Directory &dir) { dptr = std::make_unique<Types::Directory>(dir); }
+    );
+
+    return dptr ? *dptr : Types::Directory{};
+}

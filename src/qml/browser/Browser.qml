@@ -14,7 +14,6 @@ RowLayout {
 
     property alias activeVtab: activeView.currentIndex
 
-    signal backButtonClicked_r () // notify, don't drive directly
     signal requestTheaterMode ()
 
     readonly property alias vtabsColWidth: vtabsCol.width
@@ -22,10 +21,13 @@ RowLayout {
     // name -> stack index, generated from the TabPages in activeView: vtabs.<name>
     readonly property alias vtabs: vtabList.indices
 
-    readonly property bool aPlaylistIsOpen:  activeVtab === vtabs.playlists && playlistsitem.aPlaylistIsOpen
-    readonly property bool aDirectoryIsOpen: activeVtab === vtabs.folders   && foldersitem.aDirectoryIsOpen
-    readonly property bool anArtistIsOpen:   activeVtab === vtabs.artists   && artistsitem.anArtistIsOpen
-    readonly property bool anAlbumIsOpen:    activeVtab === vtabs.albums    && albumsitem.anAlbumIsOpen
+    // the TabPage on screen. Every tab is a TabPage, so none needs to be named below
+    readonly property var activePage: activeView.children[activeView.currentIndex] ?? null
+
+    // the second page of the active vtab is open
+    readonly property bool secondPageOpen: activePage?.secondPageOpen ?? false
+
+    function goBack () { activePage?.back() }
 
     readonly property alias searching: tracksitem.searching
 
@@ -33,10 +35,10 @@ RowLayout {
     readonly property bool loading: tracksitem.searching || tracksitem.refreshing
 
     // tracks are being dragged out of the Tracks grid; Esc cancels that (see Main)
-    readonly property bool isDraggingTracks: tracksitem.isDragging || playlistsitem.isDragging
+    readonly property bool isDraggingTracks: activePage?.isDragging ?? false
 
     // tracks are being carried out of the Tracks grid, until their drop was delivered
-    readonly property bool isCarryingTracks: tracksitem.isCarrying || playlistsitem.isCarrying
+    readonly property bool isCarryingTracks: activePage?.isCarrying ?? false
 
     // Vertical tabs switch and window decorations for bigscreen
     ColumnLayout {
@@ -90,95 +92,16 @@ RowLayout {
 
             Component.onCompleted: currentIndex = root.vtabs.tracks
 
-            TabPage {
-                name: "home"
-                title: qsTr("Home")
-                iconName: "user-home-symbolic"
+            // each one is a TabPage: declaring it here is all it takes to get its vtab
+            Home {}
+            Artists {}
+            Albums {}
+            Playlists {}
+            Folders {}
 
-                Home {
-                    id: homeitem
-                    anchors.fill: parent
-                }
-            }
-
-            TabPage {
-                name: "artists"
-                title: qsTr("Artists")
-                iconName: "view-media-artist"
-
-                Artists {
-                    id: artistsitem
-                    anchors.fill: parent
-                }
-            }
-
-            TabPage {
-                name: "albums"
-                title: qsTr("Albums")
-                iconName: "media-album-cover"
-
-                Albums {
-                    id: albumsitem
-                    anchors.fill: parent
-                }
-            }
-
-            TabPage {
-                name: "playlists"
-                title: qsTr("Playlists")
-                iconName: "view-media-playlist"
-
-                Playlists {
-                    id: playlistsitem
-                    anchors.fill: parent
-                }
-            }
-
-            TabPage {
-                name: "folders"
-                title: qsTr("Folders")
-                iconName: "folder-symbolic"
-
-                Folders {
-                    id: foldersitem
-                    anchors.fill: parent
-                }
-            }
-
-            TabPage {
-                name: "tracks"
-                title: qsTr("Tracks")
-                iconName: "library-music-symbolic"
-
-                Tracks {
-                    id: tracksitem
-                    anchors.fill: parent
-                    searchBarItem: root.searchBar
-                }
-            }
-
-            Connections {
-                target: root
-                function onBackButtonClicked_r () {
-                    switch (root.activeVtab) {
-                        case root.vtabs.playlists:
-                            playlistsitem.backButtonClicked_r();
-                            break;
-                        case root.vtabs.folders: {
-                            foldersitem.backButtonClicked_r();
-                            break
-                        }
-                        case root.vtabs.artists: {
-                            artistsitem.backButtonClicked_r();
-                            break
-                        }
-                        case root.vtabs.albums: {
-                            albumsitem.backButtonClicked_r();
-                            break
-                        }
-                    }
-
-                }
+            Tracks {
+                id: tracksitem
+                searchBarItem: root.searchBar
             }
         }
 
@@ -198,7 +121,7 @@ RowLayout {
 
             stateModel: PlayerPresenter
 
-            dropKeys: [tracksitem.dragKey, playlistsitem.dragKey]
+            dropKeys: root.activePage ? [root.activePage.dragKey] : []
 
             // Up while tracks are carried (so there is a target even with nothing loaded, and
             // it stays until the drop was delivered) and until a drop into an empty queue

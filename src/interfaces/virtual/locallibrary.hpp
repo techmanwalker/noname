@@ -23,6 +23,8 @@ public:
 
     virtual QList<Types::Artist> artists  () const = 0;
     virtual QList<Types::Album>  albums   () const = 0;
+
+    virtual Types::Directory itemAt (int row) = 0;
 };
 
 inline constexpr const char* LocalLibrary_iid = interface_iid<"LocalLibrary">.buf;

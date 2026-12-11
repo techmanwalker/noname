@@ -20,12 +20,18 @@ Row {
 
     property PlayerPresenter stateModel: PlayerPresenter
 
+    component Tab: Item {
+        required property string name
+        required property string title
+        property string iconName
+    }
+
     // name -> stack index, one entry per TabPage in queueAndMetadata_s: tabs.<name>
     readonly property var tabs: {
         const map = {};
         const pages = queueAndMetadata_s.children;
         for (let i = 0; i < pages.length; ++i) {
-            const page = pages[i] as TabPage;
+            const page = pages[i] as Tab;
             if (page)
                 map[page.name] = i;
         }
@@ -189,7 +195,7 @@ Row {
                         const pages = [];
                         const stack = queueAndMetadata_s.children;
                         for (let i = 0; i < stack.length; ++i) {
-                            const page = stack[i] as TabPage;
+                            const page = stack[i] as Tab;
                             if (page && i !== root.tabs.placeholder)
                                 pages.push(page);
                         }
@@ -199,7 +205,7 @@ Row {
                     ResizableButton {
                         id: tabButton
 
-                        required property TabPage modelData
+                        required property Tab modelData
                         readonly property int stackIndex: root.tabs[modelData.name]
 
                         icon.name: modelData.iconName
@@ -327,9 +333,9 @@ Row {
                     font.weight: Font.Medium
                 }
 
-                TabPage {
+                Tab {
                     name: "placeholder"
-                    title: ""   // required by TabPage; this page never gets a button
+                    title: ""
 
                     PlaceholderLabel {
                         id: queueAndMetadata_p
@@ -350,7 +356,7 @@ Row {
                     }
                 }
 
-                TabPage {
+                Tab {
                     name: "queue"
                     title: qsTr("Queue")
                     iconName: "view-media-playlist-symbolic"
@@ -422,7 +428,7 @@ Row {
                     }
                 }
 
-                TabPage {
+                Tab {
                     name: "details"
                     title: qsTr("Details")
                     iconName: "tag-properties"

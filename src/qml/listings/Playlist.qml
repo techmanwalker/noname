@@ -5,7 +5,6 @@ import QtQuick.Controls
 
 import Player.Listings
 import Player.MediaTypes
-import Player.PlayQueue
 import Player.Primitives
 
 AutoscrollListView {
@@ -31,7 +30,7 @@ AutoscrollListView {
 
     // a drag never makes the ListView "move", so userInteracting is blind to it,
     // and so is a two-finger gesture until the fingers lift
-    autoscrollEnabled: !mediaDrag.armed && !trackpadScroll.active
+    autoscrollEnabled: !root.drag.armed && !trackpadScroll.active
 
     KineticWheel { id: trackpadScroll; flickable: root }
 
@@ -48,7 +47,7 @@ AutoscrollListView {
     // to float outside the list content without overlapping it
     rightMargin: scrollbar.logicalWidth
 
-    signal trackClicked(track clicked_track)
+    signal trackClicked(var clicked_track) // a container row too, when a page lists containers
     signal trackRowClicked (int row)
 
     // This list only reports the gesture; committing the move is the consumer's job.
@@ -60,36 +59,42 @@ AutoscrollListView {
     // Tags this list's drags for a DropArea. Empty: nothing takes them.
     property string dragKey
 
-    readonly property alias isDragging: mediaDrag.armed
-    readonly property alias isCarrying: mediaDrag.active
+    // The page that hosts the list (TabPage) passes its own gestures; the queue, which has
+    // no such page, leaves these unset and gets the list's own.
+    property MediaSelection selection: ownSelection
+    property SelectionDrag drag: ownDrag
 
-    // selection
-    property alias selectedIndices: mediaSelection.indices
-    property alias additionalMenuActions: mediaSelection.extraActions
-    property alias trackAt: mediaSelection.trackAt
-
+    // Children, not property values: the menu inside needs a visual parent to open in
     MediaSelection {
-        id: mediaSelection
+        id: ownSelection
         model: root.model
     }
 
     SelectionDrag {
-        id: mediaDrag
+        id: ownDrag
         view: root
-        selection: mediaSelection
+        selection: ownSelection
         maxSelectedItems: root.maxDraggedTracks
         cancelSequences: root.dragKey !== "" ? [StandardKey.Cancel] : []
     }
+
+    readonly property bool isDragging: drag.armed
+    readonly property bool isCarrying: drag.active
+
+    // the list's own selection, under the names its owner already uses
+    property alias selectedIndices: ownSelection.indices
+    property alias additionalMenuActions: ownSelection.extraActions
+    property alias trackAt: ownSelection.trackAt
 
     // A lone dragged row is a move; any other number of rows is not
     SingleRowMove {
         id: rowMove
         view: root
-        selectionDrag: mediaDrag
+        selectionDrag: root.drag
         lightMode: root.lightMode
 
         onMoveRequested: (from, to) => {
-            mediaSelection.clear() // selected rows are raw ints, stale after a move
+            root.selection.clear() // selected rows are raw ints, stale after a move
             root.moveRequested(from, to)
         }
     }
@@ -97,9 +102,10 @@ AutoscrollListView {
     // Several dragged rows travel as a ghost playlist. A lone row is SingleRowMove's, and
     // the Loader below already draws it.
     GhostSpawner {
-        selectionDrag: mediaDrag
+        selectionDrag: root.drag
         cards: false
         dragKey: root.dragKey
+        metadataOf: MediaPresentation.metadata
 
         // a reorder inside this list is taken by the list itself, no DropArea answers it
         acceptsDrop: rowMove.willMove
@@ -164,14 +170,10 @@ AutoscrollListView {
     delegate: MediaDelegate {
         id: track
 
-        required property track modelData
+        required property var model
         required property int index
 
-        title:      modelData.title
-        cover:      modelData.cover
-        metadata:   (modelData.artist.length > 0 ? modelData.artist : qsTr ("Unknown Artist"))
-            + (modelData.album.length > 0 ? " · " + modelData.album : "")
-        duration:   modelData.duration_mmss
+        item: MediaPresentation.itemOf(root.model, index, model)
 
         width:  root.rowSize.width
         height: root.rowSize.height
@@ -182,22 +184,20 @@ AutoscrollListView {
 
         showSeparator: true
 
-        selected: mediaSelection.isSelected(index)
+        selected: root.selection.isSelected(index)
 
-        onSelectedChanged: console.log("index " + index + " is now " + (selected ? "selected" : "not selected"))
+        opacity: root.drag.carries(index) ? 0.4 : 1
 
-        opacity: mediaDrag.carries(index) ? 0.4 : 1
-
-        SelectionDrag.Arm   { controller: mediaDrag; row: track.index }
-        SelectionDrag.Track { controller: mediaDrag; row: track.index }
+        SelectionDrag.Arm   { controller: root.drag; row: track.index }
+        SelectionDrag.Track { controller: root.drag; row: track.index }
 
         onClicked: {
-            mediaSelection.clear() // a plain click drops the multi-selection
-            root.trackClicked(modelData)
+            root.selection.clear() // a plain click drops the multi-selection
+            root.trackClicked(model)
             root.trackRowClicked(index)
         }
-        onCtrlClicked: mediaSelection.toggle(index)
-        onRightClicked: mediaSelection.openMenuFor(index)
+        onCtrlClicked: root.selection.toggle(index)
+        onRightClicked: root.selection.openMenuFor(index)
     }
 
     ScrollBar.vertical: AccessibleScrollBar {

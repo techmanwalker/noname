@@ -37,6 +37,11 @@ public:
         return call (&LocalLibrary::albums);
     }
 
+    // the Folders list is this model: its rows are Types::Directory under the "model" role
+    Q_INVOKABLE Types::Directory itemAt(int row) const {
+        return call (&LocalLibrary::itemAt, row);
+    }
+
 signals:
     void refreshFinished();
 };
