@@ -18,4 +18,6 @@ QFuture<bool> write_lines (const QString &path, QStringList lines);
 
 bool move_to_trash(const QString &path);
 
+bool rename_file (const QString &src_path, const QString &dest_path);
+
 }

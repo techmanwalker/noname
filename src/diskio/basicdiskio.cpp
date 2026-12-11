@@ -93,13 +93,23 @@ move_to_trash(const QString &path)
     if (!file.exists() || !QFile::supportsMoveToTrash()) {
         return false;
     }
-    
+
     if (!file.moveToTrash()) {
         qCWarning (l_diskio) << "Failed to move file to trash:" << file.errorString();
         return false;
     }
 
     return true;
+}
+
+bool
+rename_file (const QString &src_path, const QString &dest_path)
+{
+    if (!QFile::exists(src_path)) {
+        return false;
+    }
+
+    return QFile::rename (src_path, dest_path);
 }
 
 }

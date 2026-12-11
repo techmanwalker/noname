@@ -42,7 +42,16 @@ ColumnLayout {
     SectionHeading {
         id: shortcutsHeading
 
+        editable: pl_stack.currentIndex === 1
+
         text: pl_stack.currentIndex == 0 ? qsTr("Playlists") : root.selectedPlaylist.title;
+
+        onCommit: (oldname, newname) => {
+            if (oldname !== newname) {
+                PlaylistsList.renamePlaylist(oldname, newname)
+                root.selectedPlaylist.title = newname
+            }
+        }
     }
 
     MediaSelection {

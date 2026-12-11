@@ -36,6 +36,8 @@ public:
     QFuture<bool> save_playlist_to_disk (const QString &name, QList<QUrl> sources) override;
     QFuture<bool> delete_playlists (const QStringList &names) override;
 
+    QFuture<bool> rename_playlist (const QString &src, const QString &dest) override;
+
 public slots:
     // shorthand
     QFuture<void> refresh () override;

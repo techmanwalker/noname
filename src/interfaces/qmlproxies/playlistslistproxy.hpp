@@ -30,6 +30,11 @@ public:
         return call_or(QtFuture::makeReadyValueFuture(false), &PlaylistsList::delete_playlists, names);
     }
 
+    Q_INVOKABLE QFuture<bool> renamePlaylist (const QString &src, const QString &dest)
+    {
+        return call_or(QtFuture::makeReadyValueFuture(false), &PlaylistsList::rename_playlist, src, dest);
+    }
+
 signals:
     void countChanged();
 };

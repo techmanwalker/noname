@@ -138,3 +138,17 @@ PlaylistsListLI::delete_playlists (const QStringList &names)
         return all_succeeded;
     });
 }
+
+QFuture<bool>
+PlaylistsListLI::rename_playlist (const QString &src, const QString &dest)
+{
+    return QtConcurrent::run([src, dest] {
+        return diskio::rename_file(
+            file_path_by_name(src),
+            file_path_by_name(dest)
+        );
+    }).then(this, [this] (bool success) {
+        refresh();
+        return success;
+    });
+}

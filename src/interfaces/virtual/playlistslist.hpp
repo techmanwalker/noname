@@ -17,6 +17,7 @@ public:
 
     virtual QFuture<bool> save_playlist_to_disk (const QString &name, QList<QUrl> sources) = 0;
     virtual QFuture<bool> delete_playlists      (const QStringList &names)                 = 0;
+    virtual QFuture<bool> rename_playlist       (const QString &src, const QString &dest)  = 0;
 
     virtual bool pointed_to (const QPersistentModelIndex &idx, std::function<bool(const Types::Playlist &)> callback) = 0;
 };
