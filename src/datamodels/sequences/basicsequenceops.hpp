@@ -35,6 +35,8 @@ public:
     template <media_sequence container>
     QList<QPersistentModelIndex> batch_append (container items) { return self().AbstractMediaSequence::batch_append(std::move(items)); }
     QList<T>                     items        () const          { return self().AbstractMediaSequence::template items<T>(); }
+    bool                         pointed_to   (const QPersistentModelIndex &idx, std::invocable<T> auto callback)
+                                                                { return self().AbstractMediaSequence::template pointed_to<T>(idx, callback);}
 };
 
 // Pulls the typed facade into a leaf's scope. Both bases declare append/batch_append/items,
@@ -44,4 +46,5 @@ public:
 #define USING_SEQUENCE_OPS(Derived, T)                 \
     using BasicSequenceOps<Derived, T>::append;        \
     using BasicSequenceOps<Derived, T>::batch_append;  \
-    using BasicSequenceOps<Derived, T>::items
+    using BasicSequenceOps<Derived, T>::items;         \
+    using BasicSequenceOps<Derived, T>::pointed_to;

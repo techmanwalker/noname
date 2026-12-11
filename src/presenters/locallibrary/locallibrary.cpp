@@ -67,7 +67,7 @@ LocalLibraryLI::take_snapshot (const QUrl &dir_path)
         dir_path
     };
 
-    pointed_to<const Types::Directory &>(
+    pointed_to(
         AbstractMediaSequence::find(&Types::Directory::path, dir_path),
         [&base](const Types::Directory &known) { base = known; }
     );
@@ -298,7 +298,7 @@ LocalLibraryLI::itemAt(int row)
 {
     // to mark as const, pointed_to should overload to mark itself as const when T is
     std::unique_ptr<Types::Directory> dptr;
-    pointed_to<const Types::Directory &>(
+    pointed_to(
         index(row, 0),
         [&dptr](const Types::Directory &dir) { dptr = std::make_unique<Types::Directory>(dir); }
     );

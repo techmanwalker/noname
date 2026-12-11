@@ -18,6 +18,7 @@ public:
 
     // not USING_SEQUENCE_OPS: that would also pull in the append names deleted below
     using BasicSequenceOps<DirectoryList, Types::Directory>::items;
+    using BasicSequenceOps<DirectoryList, Types::Directory>::pointed_to;
 
     // would bypass the path uniqueness
     QPersistentModelIndex append (Types::Directory) = delete;

@@ -23,6 +23,12 @@ PlaylistsListLI::directory()
     return QDir(standardpaths::dir(standardpaths::standard_dirs::playlists));
 }
 
+bool
+PlaylistsListLI::pointed_to (const QPersistentModelIndex &idx, std::function<bool(const Types::Playlist &)> callback)
+{
+    return BasicSequenceOps<PlaylistsListLI, Types::Playlist>::pointed_to(idx, std::move(callback));
+}
+
 QList<Types::Playlist>
 PlaylistsListLI::items () const
 {
@@ -39,13 +45,6 @@ QString
 PlaylistsListLI::name_by_file_path(const QString &path)
 {
     return QFileInfo(path).fileName();
-}
-
-
-bool
-PlaylistsListLI::pointed_to(const QPersistentModelIndex &idx, std::function<bool (const Types::Playlist &)> callback)
-{
-    return AbstractMediaSequence::pointed_to<Types::Playlist>(idx, callback);
 }
 
 QFuture<void>

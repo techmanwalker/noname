@@ -98,7 +98,7 @@ pointed_to (State &s, const QPersistentModelIndex &projected,
 {
     // mapToSource is the identity while unshuffled and the permutation while shuffled,
     // so this one call is the source's pointed_to in both modes
-    return Access::source(s).pointed_to<const Types::Track &>(
+    return Access::source(s).pointed_to(
         QPersistentModelIndex(Access::view(s).mapToSource(projected)), callback);
 }
 

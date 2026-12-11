@@ -28,10 +28,10 @@ public:
     using AbstractMediaSequence::clear;
     QList<Types::Playlist> items () const override;
 
+    bool pointed_to (const QPersistentModelIndex &idx, std::function<bool(const Types::Playlist &)> callback) override;
+
     static QString file_path_by_name (const QString &name);
     static QString name_by_file_path (const QString &path);
-
-    bool pointed_to (const QPersistentModelIndex &idx, std::function<bool(const Types::Playlist &)> callback) override;
 
     QFuture<bool> save_playlist_to_disk (const QString &name, QList<QUrl> sources) override;
     QFuture<bool> delete_playlists (const QStringList &names) override;

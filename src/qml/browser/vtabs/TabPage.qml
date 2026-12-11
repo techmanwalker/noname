@@ -101,12 +101,13 @@ ColumnLayout {
 
         Item { Layout.fillWidth: true }
 
+        /*
         ResizableButton {
             visible: root.listsModel
             iconName: root.gridMode ? "view-list-details" : "view-grid"
             text: root.gridMode ? qsTr("List") : qsTr("Grid")
             onClicked: root.gridMode = !root.gridMode
-        }
+            }*/
     }
 
     // what a tab puts between its heading and its pages (Home's shortcuts, a search hint)
