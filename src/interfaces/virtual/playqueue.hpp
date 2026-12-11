@@ -20,17 +20,13 @@ public:
     virtual int item_count () const = 0;
 
     virtual QPersistentModelIndex playhead       () const = 0;
+    virtual QPersistentModelIndex index_at       (int row) const = 0; // invalid when out of range
     virtual QPersistentModelIndex predecessor_of (const QPersistentModelIndex &mine) const = 0;
     virtual QPersistentModelIndex successor_of   (const QPersistentModelIndex &mine, bool strict = false) const = 0;
 
-    virtual QFuture<void> switch_to (const QUrl &source) = 0;
-    virtual QFuture<void> switch_to (const QPersistentModelIndex &song, bool play_afterwards = false) = 0;
-    virtual QFuture<void> switch_to (size_t index, bool play_afterwards = false) = 0;
-
-    virtual QFuture<void> next () = 0;
-    virtual QFuture<void> prev (bool play_afterwards = false) = 0;
-    // play the previous track, but seek backward from the end
-    virtual QFuture<void> prev_at_end (quint64 stepback_ms, bool play_afterwards = false) = 0;
+    // Bookkeeping only. Whoever moves the playhead answers for what the audio does about it.
+    // An invalid index unbinds it.
+    virtual void set_playhead (const QPersistentModelIndex &to) = 0;
 
     virtual void clear () = 0;
 
@@ -38,6 +34,9 @@ public:
 
     virtual QPersistentModelIndex find_by_source (const QUrl &needle) = 0;
     virtual std::optional<Types::Track> query_metadata_for_source (const QUrl &needle) const = 0;
+
+    // the queue becomes this one track; resolves to its index
+    virtual QFuture<QPersistentModelIndex> replace_with (const QUrl &source) = 0;
 
     virtual QFuture<void> batch_append (const QList<QUrl> &sources) = 0;
 

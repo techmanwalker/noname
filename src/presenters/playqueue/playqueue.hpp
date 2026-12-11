@@ -18,7 +18,6 @@ namespace covers::live {
 }
 
 class PlayQueueLIPrivate;
-class audio_engine;
 
 // Media that will play up next.
 class PlayQueueLI : public QIdentityProxyModel, public PlayQueue
@@ -30,7 +29,6 @@ public:
     explicit PlayQueueLI(
         QObject *parent,
         std::shared_ptr<configuration::manager> confmanager,
-        std::shared_ptr<audio_engine>           audioengine,
         std::shared_ptr<PlaylistsList>          playlistslist
     );
 
@@ -40,6 +38,9 @@ public:
 
     // getters
     QPersistentModelIndex playhead() const override;
+    QPersistentModelIndex index_at (int row) const override;
+
+    void set_playhead (const QPersistentModelIndex &to) override;
 
     // what comes after or before `mine` in the order the user *sees*
     QPersistentModelIndex predecessor_of (const QPersistentModelIndex &mine) const override;
@@ -54,15 +55,7 @@ public:
     int item_count () const override;
 
     // controls
-    [[nodiscard]] QFuture<void> switch_to (const Types::Track &song, bool play_afterwards = false);
-    [[nodiscard]] QFuture<void> switch_to (const QPersistentModelIndex &song, bool play_afterwards = false) override;
-    [[nodiscard]] QFuture<void> switch_to (size_t idx, bool play_afterwards = false) override;
-    [[nodiscard]] QFuture<void> switch_to (const QUrl &source) override;
-    QFuture<void> qml_switch_to (const QModelIndex &index);
-
-    QFuture<void> next () override;
-    QFuture<void> prev (bool play_afterwards = false) override;
-    QFuture<void> prev_at_end (quint64 stepback_ms, bool play_afterwards = false) override;
+    QFuture<QPersistentModelIndex> replace_with (const QUrl &source) override;
 
     void clear () override;
 
@@ -89,34 +82,26 @@ public:
 
     QFuture<void> batch_remove (const QList<QPersistentModelIndex> &indices) override;
 
-signals:
-    // to qml
-    void track_changed ();
-    void count_changed ();
-    void shuffle_changed ();
-    void repeat_changed();
+    signals:
+        // The playhead was bound, unbound, or the same track moved to another row
+        // (shuffle, move, respawn): re-read it.
+        void playhead_changed ();
 
-public slots:
-    QFuture<void> preload_next_track_whenever_possible ();
-    QFuture<void> handle_tape_ran_out ();
-    void handle_ab_boundary_crossed ();
-    void handle_engine_track_changed ();
+        // The track under the playhead was removed. `heir` is who the queue wants next
+        // (invalid if nothing is left). The playhead is left unbound.
+        void playhead_removed (const QPersistentModelIndex &heir);
 
-private slots:
-    void handle_zero_item_count ();
+        void count_changed ();
+        void shuffle_changed ();
+        void repeat_changed ();
 
-private:
-    // PlayQueueLI space -> source space (the identity hop, then the sequence namespace's)
-    QModelIndex to_sequence (const QModelIndex &mine) const;
+    private:
+        // PlayQueueLI space -> source space (the identity hop, then the sequence namespace's)
+        QModelIndex to_sequence (const QModelIndex &mine) const;
 
-    QPersistentModelIndex m_playhead;
+        QPersistentModelIndex m_playhead;
 
-    std::atomic<repeat_mode> m_repetition { Repeat::Mode::off };
+        std::atomic<repeat_mode> m_repetition { Repeat::Mode::off };
 
-    void set_playhead_  (const QPersistentModelIndex &to); // leaves the engine intact
-    [[nodiscard]] QFuture<void> move_playhead_ (const QPersistentModelIndex &to, bool play_afterwards); // invokes ae->load
-    void invalidate_playhead_ ();
-    void assert_playhead_in_sync_ () const; // debug sentinel
-
-    std::unique_ptr<PlayQueueLIPrivate> m_d;
-};
+        std::unique_ptr<PlayQueueLIPrivate> m_d;
+    };

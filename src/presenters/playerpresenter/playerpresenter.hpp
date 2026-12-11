@@ -6,6 +6,7 @@
 #include <QImage>
 #include <QLoggingCategory>
 #include <QObject>
+#include <QPersistentModelIndex>
 #include <QString>
 #include <QTimer>
 #include <QUrl>
@@ -17,6 +18,7 @@
 #include "virtual/windowgeometry.hpp"
 
 #include <atomic>
+#include <cstddef>
 #include <memory>
 
 Q_DECLARE_LOGGING_CATEGORY(l_playerpresenter)
@@ -86,7 +88,7 @@ public:
     double backdrop_lightness_for_rect (QRect rect) const override;
 
     QFuture<void> seek_to (quint64 position_ms) const override;
-    QFuture<void> relative_seek (qint64 ms) const override;
+    QFuture<void> relative_seek (qint64 ms) override;
 
     QFuture<void> set_volume (quint8 volume) const override;
     QFuture<void> raise_lower_volume (qint8 step) const override;
@@ -96,14 +98,16 @@ public:
     QFuture<void> load(Types::Track &song) const override;
 
     // transport
-    QFuture<void> play()  const override;
+    QFuture<void> play()  override;
     QFuture<void> pause() const override;
     QFuture<void> stop()  const override;
 
-    QFuture<void> next()  const override;
-    QFuture<void> prev()  const override;
+    QFuture<void> next() override;
+    QFuture<void> prev() override;
+    QFuture<void> switch_to_row (size_t row, bool play_afterwards = false) override;
+    QFuture<void> switch_to_source (const QUrl &source) override;
 
-    QFuture<void> toggle_play_pause () const override;
+    QFuture<void> toggle_play_pause () override;
 
     // save volume level to disk on demand
     QFuture<bool> save_volume () const override;
@@ -122,6 +126,17 @@ public slots:
     void handle_track_changed();
 
     void handle_volume_changed();
+
+    // from the queue
+    void handle_playhead_changed ();
+    void handle_playhead_removed (const QPersistentModelIndex &heir);
+    void handle_queue_count_changed ();
+    QFuture<void> preload_next_track_whenever_possible ();
+
+    // from the engine
+    void handle_ab_boundary_crossed ();
+    QFuture<void> handle_tape_ran_out ();
+    QFuture<void> handle_relative_seek_before_zero (quint64 stepback_ms, bool play_afterwards);
 
 private slots:
     QFuture<void> recompute_lightness_levels(const Types::Track &backdrop_source);
@@ -152,4 +167,8 @@ private:
     quint8 m_last_nonzero_volume { 65 };
 
     double lightness_of_ring (covers::lightness::lightness_types ring) const;
+
+    // A becomes the track under `to`, then the queue binds to it
+    QFuture<void> move_playhead_ (const QPersistentModelIndex &to, bool play_afterwards);
+    void assert_playhead_in_sync_ () const; // debug sentinel
 };

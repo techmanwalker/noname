@@ -7,6 +7,7 @@ import Player.Listings
 import Player.LocalLibrary
 import Player.MediaTypes
 import Player.MediaTransforms
+import Player.Presenter
 import Player.PlayQueue
 import Player.Primitives
 
@@ -130,7 +131,7 @@ ColumnLayout {
         onRefreshRequested: root.refreshLibrary()
 
         onTrackClicked: function(clicked_track: track) {
-            PlayQueue.switchTo(clicked_track.source)
+            PlayerPresenter.switchTo(clicked_track.source)
         }
 
         additionalMenuActions: [

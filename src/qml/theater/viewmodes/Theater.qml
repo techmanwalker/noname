@@ -395,7 +395,7 @@ Row {
 
                         onMoveRequested: (from, to) => PlayQueue.move(from, to)
 
-                        onTrackRowClicked: (row) => PlayQueue.playhead = PlayQueue.index(row, 0)
+                        onTrackRowClicked: (row) => PlayerPresenter.switchToRow(row)
 
                         additionalMenuActions: [
 

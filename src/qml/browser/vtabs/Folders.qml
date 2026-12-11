@@ -6,9 +6,10 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 
 import Player.Primitives
-import Player.PlayQueue
 import Player.Listings
+import Player.Presenter
 import Player.LocalLibrary
+import Player.PlayQueue
 import Player.MediaTypes
 
 ColumnLayout {
@@ -120,7 +121,7 @@ ColumnLayout {
             reuseItems: true
 
             onTrackClicked: function(clicked_track: track) {
-                PlayQueue.switchTo(clicked_track.source)
+                PlayerPresenter.switchTo(clicked_track.source)
             }
 
             additionalMenuActions: [

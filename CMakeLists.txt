@@ -570,9 +570,6 @@ target_link_libraries(playqueue
     PRIVATE
         proxysupport
 
-        # coordinates the progression and flow of the batch
-        # that's currently playing, controls what will play
-        audioengine_in
         configuration_in
 
         mediasequences
@@ -614,8 +611,8 @@ target_link_libraries(playerpresenter
     PRIVATE
         proxysupport
 
-        # only has control over what is currently playing
-        # hands switches and playlist/queue progression to playqueue
+        # drives the engine from the queue's flow:
+        # the queue only says what is next
         audioengine_in
         playqueue_in
 

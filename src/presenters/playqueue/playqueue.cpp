@@ -1,12 +1,9 @@
 #include "playqueue.hpp"
 
-#include "abstractmediasequence.hpp"
-
 #include "playqueuesequence.hpp"
 
 #include "songfactory.hpp"
 
-#include "virtual/audioengine.hpp"
 #include "virtual/playlistslist.hpp"
 
 #include <QLoggingCategory>
@@ -22,16 +19,13 @@ class PlayQueueLIPrivate
 public:
     sequence::State                         state;
     std::shared_ptr<configuration::manager> cm;
-    std::shared_ptr<audio_engine>           ae;
     std::shared_ptr<PlaylistsList>          pl;
 
     PlayQueueLIPrivate(
         std::shared_ptr<configuration::manager> confmanager,
-        std::shared_ptr<audio_engine>           audioengine,
         std::shared_ptr<PlaylistsList>          playlistslist
     ) :
         cm(std::move(confmanager)),
-        ae(std::move(audioengine)),
         pl(std::move(playlistslist))
     {}
 };
@@ -87,29 +81,16 @@ qstring_to_shuffle (const QString &shuffle) {
 PlayQueueLI::PlayQueueLI (
     QObject *parent,
     std::shared_ptr<configuration::manager> confmanager,
-    std::shared_ptr<audio_engine>           audioengine,
     std::shared_ptr<PlaylistsList>          playlistslist
 )
     : QIdentityProxyModel(parent),
-      m_d(std::make_unique<PlayQueueLIPrivate> (confmanager, audioengine, playlistslist))
+      m_d(std::make_unique<PlayQueueLIPrivate> (confmanager, playlistslist))
 {
     // There are two lists behind this queue (the source and its shuffled view) and only the
     // sequence namespace may touch them. We present whatever it projects.
     setSourceModel(sequence::projection(m_d->state));
 
     sequence::on_count_changed(m_d->state, this, [this] { emit count_changed(); });
-
-    connect (this, &PlayQueueLI::count_changed,
-            this, &PlayQueueLI::handle_zero_item_count);
-
-    connect (this, &PlayQueueLI::count_changed,
-            this, &PlayQueueLI::preload_next_track_whenever_possible);
-
-    connect (this, &PlayQueueLI::track_changed,
-            this, &PlayQueueLI::preload_next_track_whenever_possible);
-
-    connect (this, &PlayQueueLI::repeat_changed,
-            this, &PlayQueueLI::preload_next_track_whenever_possible);
 
     // load shuffle and repeat from conf file
     const auto shuffle_lines = m_d->cm->fetch_setting(configuration::setting::shuffle)    .value_or({});
@@ -198,9 +179,7 @@ PlayQueueLI::spawn_queue(const QStringList &sources)
     return song_factory::batch_extract(uri_sources).then(this, [this] (QList<Types::Track> to_spawn) {
         sequence::spawn(m_d->state, std::move(to_spawn));
 
-        // the reshuffle emits nothing the queue listens to: QML must re-read the playhead
-        // and the upcoming track changed
-        emit track_changed();
+        emit playhead_changed(); // the reshuffle emits nothing the queue listens to
     });
 }
 
@@ -213,10 +192,8 @@ PlayQueueLI::move_item(const QPersistentModelIndex &src, const QPersistentModelI
                              QPersistentModelIndex(mapToSource(src)),
                              QPersistentModelIndex(mapToSource(dest)))) return false;
 
-    // same track, maybe a different row: QML only re-reads PlayQueue.playhead on track_changed,
-    // and the upcoming track may have changed
-    emit track_changed();
-    preload_next_track_whenever_possible();
+    // same track, maybe a different row; the upcoming track may have changed
+    emit playhead_changed();
     return true;
 }
 
@@ -234,7 +211,7 @@ PlayQueueLI::respawn_queue(QList<Types::Track> tracks)
     clear();
 
     sequence::spawn(m_d->state, std::move(tracks));
-    emit track_changed();
+    emit playhead_changed();
 }
 
 QFuture<void>
@@ -266,232 +243,44 @@ PlayQueueLI::batch_remove(const QList<QPersistentModelIndex> &indices)
 
     sequence::batch_remove(m_d->state, mapped_indices);
 
-    if (!playhead_doomed) return QtFuture::makeReadyVoidFuture();
+    if (playhead_doomed) {
+        emit playhead_changed(); // the persistent playhead died with its row
 
-    // no survivor behind the playhead (or none at all): fall back to the first row
-    return switch_to(index(heir_row < rowCount() ? heir_row : 0, 0), false);
+        // no survivor behind the playhead (or none at all): fall back to the first row
+        emit playhead_removed(index_at(heir_row < rowCount() ? heir_row : 0));
+    }
+
+    return QtFuture::makeReadyVoidFuture();
 }
 
 // Last position the queue bound; may lag the engine until handle_ab_boundary_crossed() runs.
 QPersistentModelIndex
 PlayQueueLI::playhead () const { return m_playhead; }
 
-// Call only right after the queue itself bound the playhead. No-op in release.
-void
-PlayQueueLI::assert_playhead_in_sync_ () const
+QPersistentModelIndex
+PlayQueueLI::index_at (int row) const
 {
-#ifndef QT_NO_DEBUG
-    if (!m_playhead.isValid()) return;
-
-    QUrl at_head;
-    pointed_to(m_playhead, [&at_head](const Types::Track &song) { at_head = song.source; return true; });
-
-    const QUrl actually_playing = m_d->ae->current_track_source();
-
-    Q_ASSERT_X(at_head == actually_playing, "PlayQueueLI::assert_playhead_in_sync_",
-        QStringLiteral("Playhead track is not the engine's track. Expected %1, got %2 (row %3).")
-            .arg(actually_playing.toString(), at_head.toString(), QString::number(m_playhead.row())).toUtf8().constData());
-#endif
+    return QPersistentModelIndex(index(row, 0));
 }
 
 void
-PlayQueueLI::set_playhead_(const QPersistentModelIndex &to)
+PlayQueueLI::set_playhead (const QPersistentModelIndex &to)
 {
-    // bookkeeping only, never touches the engine's tape
+    Q_ASSERT_X(!to.isValid() || to.model() == this, "PlayQueueLI::set_playhead",
+               "Index from a foreign model.");
+    if (to.isValid() && to.model() != this) return;
+
     m_playhead = to;
-    preload_next_track_whenever_possible();
+    emit playhead_changed();
 }
 
-// must never fail while load returns QFuture<void>
-QFuture<void>
-PlayQueueLI::move_playhead_(const QPersistentModelIndex &to, bool play_afterwards)
+QFuture<QPersistentModelIndex>
+PlayQueueLI::replace_with (const QUrl &source)
 {
-    if (!to.isValid()) return QtFuture::makeReadyVoidFuture();
-
-    Types::Track at_playhead {};
-
-    bool executed = pointed_to(to, [&at_playhead](const Types::Track &prolly_requested) {
-        at_playhead = prolly_requested;
-        return true;
-    });
-
-    Q_ASSERT_X(
-        executed && at_playhead.is_valid(),
-        "PlayQueueLI::move_playhead_",
-        "Attempted to move playhead, but the index pointed to an invalid position."
-    );
-
-    // unbound playhead + engine already holds this very track (CLI preempt): adopt it, don't decode again
-    const bool engine_has_it = !m_playhead.isValid() &&
-                               at_playhead.source == m_d->ae->current_track_source();
-
-    QFuture<void> loaded = engine_has_it ? QtFuture::makeReadyVoidFuture()
-                                         : m_d->ae->load(at_playhead);
-    set_playhead_(to);
-
-    assert_playhead_in_sync_(); // asserts if the playhead landed on the wrong spot
-
-    emit track_changed();
-
-    if (!play_afterwards) return loaded;
-
-    // a newer load cancels `loaded`, so a superseded request never starts playback
-    return loaded.then(this, [this] { m_d->ae->play(); });
-}
-
-void
-PlayQueueLI::invalidate_playhead_()
-{
-    m_playhead = QPersistentModelIndex ();
-
-    emit track_changed();
-}
-
-QFuture<void>
-PlayQueueLI::switch_to(const Types::Track &song, bool play_afterwards)
-{
-    sequence::clear(m_d->state);
-    sequence::batch_append(m_d->state, QList<Types::Track>{song});
-
-    return move_playhead_(index(0, 0), play_afterwards);
-}
-
-QFuture<void>
-PlayQueueLI::switch_to(const QPersistentModelIndex &song, bool play_afterwards)
-{
-    if (!song.isValid() || song.model() != this) return QtFuture::makeReadyValueFuture(false);
-
-    if (song == playhead()) {
-        return play_afterwards ? m_d->ae->play() : QtFuture::makeReadyVoidFuture();
-    }
-
-    // false: song was not valid
-    Types::Track destination {};
-    bool success = pointed_to(song, [this, song, &destination, play_afterwards](const Types::Track &prolly_song) {
-        destination = prolly_song;
-        return true;
-    });
-
-    if (!success || !destination.is_valid()) {
-        return QtFuture::makeReadyVoidFuture();
-    }
-
-    return move_playhead_(song, play_afterwards);
-}
-
-QFuture<void>
-PlayQueueLI::switch_to(size_t idx, bool play_afterwards)
-{
-    // rowCount() is a non-negative int, so once idx is below it the cast to int is lossless
-    if (idx >= static_cast<size_t>(rowCount())) return QtFuture::makeReadyVoidFuture();
-
-    return switch_to(index(static_cast<int>(idx), 0), play_afterwards);
-}
-
-QFuture<void>
-PlayQueueLI::switch_to (const QUrl &source)
-{
-    return song_factory::extract(source).then(
-        this,
-        [this](Types::Track song) {
-            (void) switch_to(std::move(song), true);
-        }
-    );
-}
-
-QFuture<void>
-PlayQueueLI::qml_switch_to(const QModelIndex &song)
-{
-    return switch_to(QPersistentModelIndex(song), true);
-}
-
-QFuture<void>
-PlayQueueLI::next ()
-{
-    if (!playhead().isValid()) {
-        return switch_to(0, true);
-    }
-
-    QPersistentModelIndex upcoming = successor_of(playhead(), true);
-    if (!upcoming.isValid()) {
-        return m_d->ae->stop();
-    }
-
-    return switch_to(upcoming, m_d->ae->get_playback_state() == audio_engine::playback_state::playing);
-}
-
-QFuture<void>
-PlayQueueLI::prev (bool play_afterwards)
-{
-    return switch_to(predecessor_of(playhead()), play_afterwards);
-}
-
-QFuture<void>
-PlayQueueLI::prev_at_end(quint64 stepback_ms, bool play_afterwards)
-{
-    if (!predecessor_of(playhead()).isValid()) {
-        return m_d->ae->seek_to(0);
-    }
-    // step back
-    QUrl prolly_not_the_same_track = m_d->ae->current_track_source();
-
-    return prev().then(this, [this, prolly_not_the_same_track, play_afterwards, stepback_ms]() -> void {
-        auto playhead_item_ref = query_metadata_for_source(m_d->ae->current_track_source());
-
-        if (!playhead_item_ref.has_value()) {
-            qCDebug(l_mediasequences) << "Current playing track not found on the queue.";
-            return;
-        }
-
-        QFuture<void> seek_future;
-
-        if (prolly_not_the_same_track == playhead_item_ref->source) {
-            // still same track, seek back to beginning
-            seek_future = m_d->ae->seek_to(0);
-        }
-
-        Q_ASSERT_X(m_d->ae->current_track_source() == playhead_item_ref.value().source,
-            "PlayQueueLI::prev_at_end",
-            "The supposed playhead track reference is not the current track according to audio_engine."
-        );
-
-        quint64 track_duration = playhead_item_ref.value().duration;
-
-        if (stepback_ms < track_duration) {
-            seek_future = m_d->ae->seek_to(track_duration - stepback_ms);
-        } else [[unlikely]] {
-            seek_future = m_d->ae->seek_to(0);
-        }
-
-        seek_future.then(this, [this, play_afterwards]() {
-            if (play_afterwards) {
-                m_d->ae->play();
-            }
-        });
-    });
-}
-
-QFuture<void>
-PlayQueueLI::preload_next_track_whenever_possible ()
-{
-    const QPersistentModelIndex upcoming = successor_of(playhead());
-
-    if (!upcoming.isValid()) {
-        return m_d->ae->undo_prepare_next_track();
-    }
-
-    Types::Track target {};
-    const bool found = pointed_to(upcoming, [&target](const Types::Track &song_item) {
-        target = song_item;
-        return true;
-    });
-
-    // nothing to do: not found, or already prepared
-    if (!found || m_d->ae->next_track_prepared_source() == target.source)
-        return QtFuture::makeReadyVoidFuture();
-
-    return m_d->ae->prepare_next_track(target).then(this, [] {
-        qCDebug(l_mediasequences) << "Next song was successfully preloaded to play next.";
+    return song_factory::extract(source).then(this, [this] (Types::Track song) {
+        sequence::clear(m_d->state);
+        sequence::batch_append(m_d->state, QList<Types::Track>{std::move(song)});
+        return index_at(0);
     });
 }
 
@@ -581,8 +370,7 @@ PlayQueueLI::set_shuffle (bool enabled)
     sequence::set_shuffled(m_d->state, enabled, lead);
 
     emit shuffle_changed();
-    emit track_changed(); // same track, different row: QML must re-read PlayQueue.playhead
-    preload_next_track_whenever_possible(); // the upcoming track changed
+    emit playhead_changed(); // same track, different row; the upcoming track changed
 }
 
 PlayQueueLI::repeat_mode PlayQueueLI::repetition() const { return m_repetition; }
@@ -599,50 +387,4 @@ QFuture<bool>
 PlayQueueLI::save_as_playlist_to_disk (const QString &name)
 {
     return m_d->pl->save_playlist_to_disk(name, sources());
-}
-
-// Handlers
-
-void
-PlayQueueLI::handle_ab_boundary_crossed ()
-{
-    // readback on natural progression of the tape which crossed to track B
-
-    // the engine already crossed to B, just follow it
-    // do not use the asserted playhead(), the assert below exists for that
-    set_playhead_(successor_of(m_playhead));
-
-#ifndef QT_NO_DEBUG
-    Q_ASSERT_X(m_playhead.isValid(), "PlayQueueLI::handle_ab_boundary_crossed",
-            "The engine crossed to B, but the queue has no successor to follow it.");
-    assert_playhead_in_sync_(); // asserts if the playhead landed on the wrong spotg spot
-#endif
-
-    emit track_changed();
-}
-
-QFuture<void>
-PlayQueueLI::handle_tape_ran_out()
-{
-    qCDebug (l_mediasequences) << "The chain of preloaded tracks has finished.";
-
-    const QPersistentModelIndex upcoming = successor_of(playhead());
-
-    // nothing follows: stop() unloads A and drops B by itself
-    if (!upcoming.isValid()) return m_d->ae->stop();
-
-    return switch_to(upcoming, true);   // the RT thread paused the ring when the tape ran out
-}
-
-void
-PlayQueueLI::handle_zero_item_count ()
-{
-    if (item_count() == 0) (void) m_d->ae->stop();
-}
-
-void
-PlayQueueLI::handle_engine_track_changed()
-{
-    // the playhead mirrors A: nothing loaded, nothing to point at
-    if (m_d->ae->current_track_source().isEmpty()) invalidate_playhead_();
 }

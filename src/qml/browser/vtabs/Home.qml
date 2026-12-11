@@ -3,8 +3,8 @@ import QtQuick.Layouts
 
 import Player.Listings
 import Player.LocalLibrary
-import Player.PlayQueue
 import Player.Primitives
+import Player.Presenter
 
 ColumnLayout {
     id: root
@@ -24,7 +24,7 @@ ColumnLayout {
         Layout.fillWidth: true
 
         onTrackClicked: (track) => {
-            PlayQueue.switchTo(track.source)
+            PlayerPresenter.switchTo(track.source)
         }
     }
 

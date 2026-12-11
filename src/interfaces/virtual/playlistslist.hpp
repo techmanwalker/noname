@@ -2,7 +2,7 @@
 
 #include <QFuture>
 
-#include "interfaceid.hpp"
+#include "../../datamodels/constexprstrings/interfaceid.hpp"
 #include "mediatypes.hpp"
 
 class PlaylistsList
@@ -14,7 +14,7 @@ public:
     virtual QList<Types::Playlist> items () const = 0;
 
     virtual QFuture<void> refresh () = 0;
-    
+
     virtual QFuture<bool> save_playlist_to_disk (const QString &name, QList<QUrl> sources) = 0;
     virtual QFuture<bool> delete_playlists      (const QStringList &names)                 = 0;
 

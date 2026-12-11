@@ -17,7 +17,7 @@ class PlayQueueProxy
     QML_NAMED_ELEMENT(PlayQueue)
     QML_SINGLETON
 
-    Q_PROPERTY(QModelIndex playhead READ playhead   WRITE qml_switch_to NOTIFY trackChanged)
+    Q_PROPERTY(QModelIndex playhead READ playhead   NOTIFY playheadChanged)
     Q_PROPERTY(qsizetype   count    READ item_count NOTIFY countChanged)
 
     Q_PROPERTY(bool        shuffle READ shuffled   WRITE set_shuffle     NOTIFY shuffleChanged)
@@ -26,7 +26,7 @@ class PlayQueueProxy
 public:
 
     explicit PlayQueueProxy(QObject *parent = nullptr) : QIdentityProxyModel (parent) {
-        forward(SIGNAL(track_changed()),   SIGNAL(trackChanged()));
+        forward(SIGNAL(playhead_changed()), SIGNAL(playheadChanged()));
         forward(SIGNAL(count_changed()),   SIGNAL(countChanged()));
         forward(SIGNAL(shuffle_changed()), SIGNAL(shuffleChanged()));
         forward(SIGNAL(repeat_changed()),  SIGNAL(repeatChanged()));
@@ -46,14 +46,6 @@ public:
     Q_INVOKABLE void cycleRepeatMode() {
         const int count = QMetaEnum::fromType<Repeat::Mode>().keyCount();
         set_repeat_mode(static_cast<Repeat::Mode>((static_cast<int>(repetition()) + 1) % count));
-    }
-
-    void qml_switch_to(const QModelIndex &index) {
-        if (!iface()) return;
-
-        // index arrives in THIS proxy's space — map down before crossing the
-        // interface, the reverse trip of playhead() above.
-        iface()->switch_to(QPersistentModelIndex(mapToSource(index)), true);
     }
 
     Q_INVOKABLE QModelIndex findBySource(const QString &needle) {
@@ -111,18 +103,11 @@ public:
     }
 
 signals:
-    void trackChanged();
+    void playheadChanged();
     void countChanged();
     void shuffleChanged();
     void repeatChanged();
 
 public slots:
-    void switchTo(const QUrl &source) {
-        if (!iface()) return;
-        iface()->switch_to(source);
-    }
-
-    void next()  { call(&PlayQueue::next); }
-    void prev()  { call(&PlayQueue::prev, false); }
     void clear() { call(&PlayQueue::clear); }
 };

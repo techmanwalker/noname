@@ -44,20 +44,24 @@ public:
     virtual double backdrop_lightness_for_rect (QRect rect) const = 0;
 
     // transport
-    virtual QFuture<void> play()  const = 0;
+    virtual QFuture<void> play()  = 0;
     virtual QFuture<void> pause() const = 0;
     virtual QFuture<void> stop()  const = 0;
-    virtual QFuture<void> toggle_play_pause () const = 0;
+    virtual QFuture<void> toggle_play_pause () = 0;
 
     // position
     virtual QFuture<void> seek_to(quint64 position_ms) const = 0;
     // respect to current pos
     // + seeks forward, - seeks back
-    virtual QFuture<void> relative_seek (qint64 ms) const = 0;
+    virtual QFuture<void> relative_seek (qint64 ms) = 0;
 
     // sequencing
-    virtual QFuture<void> next()  const = 0;
-    virtual QFuture<void> prev()  const = 0;
+    virtual QFuture<void> next() = 0;
+    virtual QFuture<void> prev() = 0;
+    // rows are the queue's own; the proxies map before crossing
+    virtual QFuture<void> switch_to_row (size_t row, bool play_afterwards = false) = 0;
+    // the queue becomes this one track, and it plays
+    virtual QFuture<void> switch_to_source (const QUrl &source) = 0;
     virtual QFuture<void> load(Types::Track &song) const = 0;
 
     // volume

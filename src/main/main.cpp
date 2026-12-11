@@ -148,7 +148,7 @@ main (int argc, char ** argv)
     auto wi = std::make_shared<WindowGeometryLI>  (nullptr, cm);
     auto sl = std::make_shared<ShortcutsListLI>   (nullptr, cm);
     auto pl = std::make_shared<PlaylistsListLI>   (nullptr, cm);
-    auto pq = std::make_shared<PlayQueueLI>       (nullptr, cm, ae, pl);
+    auto pq = std::make_shared<PlayQueueLI>       (nullptr, cm, pl);
     auto pp = std::make_shared<PlayerPresenterLI> (nullptr, cm, ae, pq, wi, cs);
     auto lm = std::make_shared<LyricsManifestLI>  (nullptr, ae); // ae to request current track source
 
@@ -156,11 +156,25 @@ main (int argc, char ** argv)
 
     pp->set_lightness_awareness_enabled(!disable_lightness_awareness);
 
+    // queue -> presenter: the queue reports, the presenter decides what the engine does.
+    // Bound before spawn_queue so its first signals already have a listener.
+    QObject::connect(pq.get(), &PlayQueueLI::playhead_changed,
+            pp.get(), &PlayerPresenterLI::handle_playhead_changed);
+
+    QObject::connect(pq.get(), &PlayQueueLI::playhead_removed,
+            pp.get(), &PlayerPresenterLI::handle_playhead_removed);
+
+    QObject::connect(pq.get(), &PlayQueueLI::count_changed,
+            pp.get(), &PlayerPresenterLI::handle_queue_count_changed);
+
+    QObject::connect(pq.get(), &PlayQueueLI::repeat_changed,
+            pp.get(), &PlayerPresenterLI::preload_next_track_whenever_possible);
+
     pq->spawn_queue(arg_paths)
         .then(&app, [ae_firstload] { return ae_firstload; }).unwrap() // waits without blocking
-        .then(&app, [pq] {
+        .then(&app, [pq, pp] {
             return pq->item_count() > 0
-                ? pq->switch_to(pq->index(0, 0))
+                ? pp->switch_to_row(0)
                 : QtFuture::makeReadyVoidFuture();
         }).unwrap()
         .then(&app, [pq, pp] {
@@ -188,16 +202,13 @@ main (int argc, char ** argv)
             pp.get(), &PlayerPresenterLI::volume_changed);
 
     QObject::connect(ae.get(), &audio_engine_LI::relative_seek_before_zero_performed,
-            pq.get(), &PlayQueueLI::prev_at_end);
-
-    QObject::connect(ae.get(), &audio_engine_LI::track_changed,
-            pq.get(), &PlayQueueLI::handle_engine_track_changed);
+            pp.get(), &PlayerPresenterLI::handle_relative_seek_before_zero);
 
     QObject::connect(ae.get(), &audio_engine_LI::ab_boundary_crossed,
-            pq.get(), &PlayQueueLI::handle_ab_boundary_crossed);
+            pp.get(), &PlayerPresenterLI::handle_ab_boundary_crossed);
 
     QObject::connect(ae.get(), &audio_engine_LI::tape_ran_out,
-            pq.get(), &PlayQueueLI::handle_tape_ran_out);
+            pp.get(), &PlayerPresenterLI::handle_tape_ran_out);
 
     // read user's music directories, and load the music library as a whole
     ll->refresh();

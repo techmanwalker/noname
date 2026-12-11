@@ -16,9 +16,22 @@
 #include <QtConcurrent/QtConcurrent>
 
 #include <memory>
+#include <optional>
 #include <utility>
 
 Q_LOGGING_CATEGORY(l_playerpresenter, "playerpresenter")
+
+namespace {
+
+std::optional<Types::Track>
+track_at (const PlayQueue &pq, const QPersistentModelIndex &idx)
+{
+    std::optional<Types::Track> found;
+    pq.pointed_to(idx, [&found](const Types::Track &t) { found = t; return true; });
+    return found;
+}
+
+}
 
 // Private constructor
 PlayerPresenterLI::PlayerPresenterLI(
@@ -164,7 +177,7 @@ PlayerPresenterLI::seek_to(quint64 position_ms) const
 }
 
 QFuture<void>
-PlayerPresenterLI::relative_seek(qint64 ms) const
+PlayerPresenterLI::relative_seek(qint64 ms)
 {
     // upper clamp only, the engine clamps for step resulting in negative position
     quint64 current_position = position_ms();
@@ -225,10 +238,11 @@ PlayerPresenterLI::save_volume () const
 
 // Proxies for QML to be able to perform play, pause and more actions
 QFuture<void>
-PlayerPresenterLI::play() const {
+PlayerPresenterLI::play()
+{
+    // if the playhead does not point to anything, play what's next (which is the beginning)
     if (!pq->playhead().isValid() && pq->item_count() > 0) {
-        // if the playhead does not point to anything, play what's next (which is the beginning)
-        pq->switch_to(0);
+        return switch_to_row(0, true);
     }
 
     return ae->play();
@@ -247,26 +261,48 @@ PlayerPresenterLI::stop() const
 }
 
 QFuture<void>
-PlayerPresenterLI::next() const
+PlayerPresenterLI::next()
 {
-    return pq->next();
+    // nothing selected: what's next is the beginning
+    if (!pq->playhead().isValid()) return switch_to_row(0, true);
+
+    const QPersistentModelIndex upcoming = pq->successor_of(pq->playhead(), true);
+    if (!upcoming.isValid()) return ae->stop();
+
+    return move_playhead_(upcoming, playback_state() == PlaybackState::playing);
 }
 
 QFuture<void>
-PlayerPresenterLI::prev() const
+PlayerPresenterLI::prev()
 {
-    if (
-        ae->current_position_ms() > 5000 ||
-        !pq->predecessor_of(pq->playhead()).isValid()
-    ) {
+    const QPersistentModelIndex before = pq->predecessor_of(pq->playhead());
+
+    if (ae->current_position_ms() > 5000 || !before.isValid()) {
         return ae->seek_to(0);
     }
 
-    return pq->prev();
+    return move_playhead_(before, false);
 }
 
 QFuture<void>
-PlayerPresenterLI::toggle_play_pause() const
+PlayerPresenterLI::switch_to_row (size_t row, bool play_afterwards)
+{
+    // item_count() is a non-negative int, so once row is below it the cast is lossless
+    if (row >= static_cast<size_t>(pq->item_count())) return QtFuture::makeReadyVoidFuture();
+
+    return move_playhead_(pq->index_at(static_cast<int>(row)), play_afterwards);
+}
+
+QFuture<void>
+PlayerPresenterLI::switch_to_source (const QUrl &source)
+{
+    return pq->replace_with(source).then(this, [this] (QPersistentModelIndex only) {
+        return move_playhead_(only, true);
+    }).unwrap();
+}
+
+QFuture<void>
+PlayerPresenterLI::toggle_play_pause()
 {
     if (playback_state() == PlaybackState::playing) {
         return pause();
@@ -288,6 +324,9 @@ PlayerPresenterLI::handle_track_changed()
 {
     const QUrl current_track_source = ae->current_track_source();
 
+    // the playhead mirrors A: nothing loaded, nothing to point at
+    if (current_track_source.isEmpty()) pq->set_playhead({});
+
     // the queue may not know this track yet (startup): keep the source, metadata empty
     m_current_track = pq->query_metadata_for_source(current_track_source).value_or({});
     m_current_track.source = current_track_source;
@@ -304,4 +343,149 @@ PlayerPresenterLI::handle_volume_changed()
     quint8 vol = volume();
 
     if (vol > 0) m_last_nonzero_volume = vol;
+}
+
+// --- Queue flow -> engine
+
+// must never fail while load returns QFuture<void>
+QFuture<void>
+PlayerPresenterLI::move_playhead_ (const QPersistentModelIndex &to, bool play_afterwards)
+{
+    if (!to.isValid()) return QtFuture::makeReadyVoidFuture();
+
+    if (to == pq->playhead()) {
+        return play_afterwards ? ae->play() : QtFuture::makeReadyVoidFuture();
+    }
+
+    const std::optional<Types::Track> destination = track_at(*pq, to);
+    if (!destination || !destination->is_valid()) return QtFuture::makeReadyVoidFuture();
+
+    // unbound playhead + engine already holds this very track (CLI preempt): adopt it, don't decode again
+    const bool engine_has_it = !pq->playhead().isValid() &&
+                               destination->source == ae->current_track_source();
+
+    QFuture<void> loaded = engine_has_it ? QtFuture::makeReadyVoidFuture()
+                                         : ae->load(*destination);
+
+    // A is designated by now: bind the queue; handle_playhead_changed asserts they agree
+    pq->set_playhead(to);
+
+    if (!play_afterwards) return loaded;
+
+    // a newer load cancels `loaded`, so a superseded request never starts playback
+    return loaded.then(this, [this] { ae->play(); });
+}
+
+void
+PlayerPresenterLI::assert_playhead_in_sync_ () const
+{
+#ifndef QT_NO_DEBUG
+    const QPersistentModelIndex head = pq->playhead();
+    if (!head.isValid()) return;
+
+    const QUrl at_head = track_at(*pq, head).value_or(Types::Track{}).source;
+    const QUrl actually_playing = ae->current_track_source();
+
+    Q_ASSERT_X(at_head == actually_playing, "PlayerPresenterLI::assert_playhead_in_sync_",
+        QStringLiteral("Playhead track is not the engine's track. Engine plays %1, playhead points at %2 (row %3).")
+            .arg(actually_playing.toString(), at_head.toString(), QString::number(head.row())).toUtf8().constData());
+#endif
+}
+
+void
+PlayerPresenterLI::handle_playhead_changed ()
+{
+    // Either move_playhead_ loaded first and bound second, or the engine led and the queue
+    // followed (A/B boundary). Both must agree by now.
+    assert_playhead_in_sync_();
+
+    preload_next_track_whenever_possible(); // the upcoming track may have changed
+}
+
+void
+PlayerPresenterLI::handle_playhead_removed (const QPersistentModelIndex &heir)
+{
+    // The queue lost the track the engine holds in A and nominated its heir.
+    // Only A changes: the transport state stays as it is.
+    (void) move_playhead_(heir, false);
+}
+
+void
+PlayerPresenterLI::handle_queue_count_changed ()
+{
+    if (pq->item_count() == 0) (void) ae->stop(); // nothing left to play
+
+    preload_next_track_whenever_possible();
+}
+
+QFuture<void>
+PlayerPresenterLI::preload_next_track_whenever_possible ()
+{
+    const QPersistentModelIndex upcoming = pq->successor_of(pq->playhead());
+
+    if (!upcoming.isValid()) {
+        return ae->undo_prepare_next_track();
+    }
+
+    const std::optional<Types::Track> target = track_at(*pq, upcoming);
+
+    // nothing to do: not found, or already prepared
+    if (!target || ae->next_track_prepared_source() == target->source)
+        return QtFuture::makeReadyVoidFuture();
+
+    return ae->prepare_next_track(*target).then(this, [] {
+        qCDebug(l_playerpresenter) << "Next song was successfully preloaded to play next.";
+    });
+}
+
+// --- Engine events -> queue flow
+
+void
+PlayerPresenterLI::handle_ab_boundary_crossed ()
+{
+    // natural progression: the engine already crossed to B, the playhead just follows it
+    const QPersistentModelIndex followed = pq->successor_of(pq->playhead());
+
+    Q_ASSERT_X(followed.isValid(), "PlayerPresenterLI::handle_ab_boundary_crossed",
+        "The engine crossed to B, but the queue has no successor to follow it.");
+
+    pq->set_playhead(followed);
+}
+
+QFuture<void>
+PlayerPresenterLI::handle_tape_ran_out ()
+{
+    qCDebug(l_playerpresenter) << "The chain of preloaded tracks has finished.";
+
+    const QPersistentModelIndex upcoming = pq->successor_of(pq->playhead());
+
+    // nothing follows: stop() unloads A and drops B by itself
+    if (!upcoming.isValid()) return ae->stop();
+
+    return move_playhead_(upcoming, true); // the RT thread paused the ring when the tape ran out
+}
+
+QFuture<void>
+PlayerPresenterLI::handle_relative_seek_before_zero (quint64 stepback_ms, bool play_afterwards)
+{
+    const QPersistentModelIndex before = pq->predecessor_of(pq->playhead());
+
+    // nothing behind the playhead: the seek went before the start of the first track
+    if (!before.isValid()) return ae->seek_to(0);
+
+    return move_playhead_(before, false).then(this, [this, stepback_ms, play_afterwards] {
+        const std::optional<Types::Track> landed = track_at(*pq, pq->playhead());
+
+        if (!landed) {
+            qCDebug(l_playerpresenter) << "Current playing track not found on the queue.";
+            return QtFuture::makeReadyVoidFuture();
+        }
+
+        // step back from the end of the previous track
+        const quint64 target = stepback_ms < landed->duration ? landed->duration - stepback_ms : 0;
+        QFuture<void> seeked = ae->seek_to(target);
+
+        if (!play_afterwards) return seeked;
+        return seeked.then(this, [this] { ae->play(); });
+    }).unwrap();
 }

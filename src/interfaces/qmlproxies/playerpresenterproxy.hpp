@@ -122,4 +122,12 @@ public slots:
     void shortSeekForward() const { call(&PlayerPresenter::relative_seek, +5000); }
 
     void saveVolume() const { call(&PlayerPresenter::save_volume); }
+
+    // `row` is a PlayQueue proxy row; the proxy layers are identity, so it is the queue's row
+    void switchToRow(int row) {
+        if (row < 0) return;
+        call(&PlayerPresenter::switch_to_row, static_cast<size_t>(row), true);
+    }
+
+    void switchTo(const QUrl &source) { call(&PlayerPresenter::switch_to_source, source); }
 };

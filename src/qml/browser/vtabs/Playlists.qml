@@ -5,8 +5,9 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 
 import Player.Primitives
-import Player.PlayQueue
+import Player.Presenter
 import Player.Listings
+import Player.PlayQueue
 import Player.LocalLibrary
 import Player.MediaTypes
 
@@ -166,7 +167,7 @@ ColumnLayout {
                 // every tab manages click behavior on their own, Browser doesn't
 
                 PlayQueue.respawnQueue(model)
-                PlayQueue.playhead = PlayQueue.findBySource(clicked_track.source)
+                PlayerPresenter.switchToRow(PlayQueue.findBySource(clicked_track.source).row)
             }
         }
     }
