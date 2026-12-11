@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <numeric>
 #include <stdexcept>
@@ -95,12 +96,15 @@ private:
 
     int wrap(int v) const { v %= n_; return v < 0 ? v + n_ : v; }
 
+    // multiplied as size_t: the int product would be widened only after it could overflow
+    static std::size_t rowOffset(int row, int stride) { return static_cast<std::size_t>(row) * stride; }
+
     void splat(std::vector<std::int64_t>& field, int idx, int sign) const {
         const int w = 2 * radius_ + 1;
         const int x0 = idx % n_, y0 = idx / n_;
         for (int dy = -radius_; dy <= radius_; ++dy) {
-            std::int64_t* row = &field[wrap(y0 + dy) * n_];
-            const std::int64_t* k = &kernel_[(dy + radius_) * w];
+            std::int64_t* row = &field[rowOffset(wrap(y0 + dy), n_)];
+            const std::int64_t* k = &kernel_[rowOffset(dy + radius_, w)];
             for (int dx = -radius_; dx <= radius_; ++dx)
                 row[wrap(x0 + dx)] += sign * k[dx + radius_];
         }
@@ -121,8 +125,8 @@ private:
     }
 
     void refreshRow(int y) {
-        const std::int64_t* e = &energy_[y * n_];
-        const std::uint8_t* o = &one_[y * n_];
+        const std::int64_t* e = &energy_[rowOffset(y, n_)];
+        const std::uint8_t* o = &one_[rowOffset(y, n_)];
         std::int64_t clusterMax = 0, voidMin = 0;
         std::uint32_t clusterTies = 0, voidTies = 0;
         for (int x = 0; x < n_; ++x) {

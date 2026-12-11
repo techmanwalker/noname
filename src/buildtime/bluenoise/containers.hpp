@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -82,7 +83,7 @@ inline Bytes zlibStored(const Bytes& raw) {
 inline Bytes encodePng(int size, ExportFormat f, const Bytes& rgba, const std::string& text) {
     using namespace detail;
     const bool palette = f == ExportFormat::RGBA8;
-    const int bytesPerPixel = f == ExportFormat::RGBA16 ? 8 : 4;
+    const std::ptrdiff_t bytesPerPixel = f == ExportFormat::RGBA16 ? 8 : 4;
 
     Bytes raw;
     for (int y = 0; y < size; ++y) {
