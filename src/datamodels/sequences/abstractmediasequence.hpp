@@ -77,6 +77,11 @@ public:
     template <typename MediaType, typename FieldType>
     QPersistentModelIndex find (FieldType MediaType::* member, const FieldType &needle) const;
 
+    // List all distinct values of member
+    template <media_sequence seq_t, hashable_field field_t>
+    static std::unordered_map<field_t, std::vector<int>>
+    find_all_distinct(field_t seq_t::value_type::* member, const seq_t &seq);
+
 signals:
     void count_changed();
 

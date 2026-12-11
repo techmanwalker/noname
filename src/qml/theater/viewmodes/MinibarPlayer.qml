@@ -18,7 +18,7 @@ Item {
     implicitWidth: content.implicitWidth
     implicitHeight: content.implicitHeight
 
-    readonly property string noTitleText: qsTr("Untitled track")
+    readonly property string noTitleText: qsTr("Untitled Track")
     readonly property string noArtistText: qsTr("Unknown Artist")
 
     readonly property alias containsDrag: dropArea.containsDrag

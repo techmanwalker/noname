@@ -1,3 +1,5 @@
+pragma ValueTypeBehavior: Addressable
+
 import QtQuick
 import QtQuick.Layouts
 
@@ -13,7 +15,7 @@ Item {
     property bool leftLightMode:  lightMode // metadata
     property bool rightLightMode: lightMode // duration
 
-    property string title: qsTr("Untitled track")
+    property string title: qsTr("Untitled Track")
 
     property string metadata // printable metadata, its parent decides what the second line should contain
 

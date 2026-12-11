@@ -4,7 +4,7 @@
 <context>
     <name>Folders</name>
     <message numerus="yes">
-        <location filename="../qml/browser/vtabs/Folders.qml" line="77"/>
+        <location filename="../qml/browser/vtabs/Folders.qml" line="89"/>
         <source>%n track(s)</source>
         <comment>number of tracks in this directory</comment>
         <translation>
@@ -14,9 +14,21 @@
     </message>
 </context>
 <context>
+    <name>MediaGrid</name>
+    <message numerus="yes">
+        <location filename="../qml/listings/MediaGrid.qml" line="103"/>
+        <source>%n tracks</source>
+        <comment>count of tracks by an artist</comment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>MinibarPlayer</name>
     <message numerus="yes">
-        <location filename="../qml/theater/viewmodes/MinibarPlayer.qml" line="134"/>
+        <location filename="../qml/theater/viewmodes/MinibarPlayer.qml" line="69"/>
         <source>%n track(s) in queue.</source>
         <translation>
             <numerusform>%n track in queue.</numerusform>
@@ -27,7 +39,7 @@
 <context>
     <name>Playlists</name>
     <message numerus="yes">
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="56"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="58"/>
         <source>Delete playlist(s)</source>
         <comment>in the tab that displays your Playlists</comment>
         <translation>
@@ -36,8 +48,8 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="98"/>
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="113"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="104"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="119"/>
         <source>%n track(s)</source>
         <comment>number of tracks in this playlist</comment>
         <translation>
@@ -49,7 +61,7 @@
 <context>
     <name>Theater</name>
     <message numerus="yes">
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="438"/>
+        <location filename="../qml/theater/viewmodes/Theater.qml" line="440"/>
         <source>You have %n queued tracks. (For n=1: Add more tracks from the selector or click Play to play only this track) (For n&gt;1: Press Play to start your queue.).</source>
         <comment>Count of tracks in the play queue</comment>
         <translation>

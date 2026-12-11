@@ -14,6 +14,12 @@ struct TrackForeign {
     QML_VALUE_TYPE(track)
 };
 
+struct ArtistForeign {
+    Q_GADGET
+    QML_FOREIGN(Types::Artist)
+    QML_VALUE_TYPE(artist)
+};
+
 struct AlbumForeign {
     Q_GADGET
     QML_FOREIGN(Types::Album)

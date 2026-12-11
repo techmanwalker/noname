@@ -21,6 +21,8 @@ public:
 
     virtual QStringList flattened_sources () const = 0;
 
+    virtual QList<Types::Artist> artists  () const = 0;
+
 };
 
 inline constexpr const char* LocalLibrary_iid = interface_iid<"LocalLibrary">.buf;

@@ -217,3 +217,40 @@ LocalLibraryLI::LocalLibraryLI(QObject *parent, std::shared_ptr<configuration::m
       cm(std::move(confmanager))
 {
 }
+
+QList<Types::Artist>
+LocalLibraryLI::artists () const
+{
+    QList<Types::Track> all_tracks = flattened();
+
+    std::unordered_map<QString, std::vector<int>> artists_and_indices = find_all_distinct(&Types::Track::artist, flattened());
+
+    QList<Types::Artist> artists_and_tracks;
+
+    for (auto &a : artists_and_indices) {
+        QList<Types::Track> tracklist;
+
+        // for each index listed as theirs
+        for (size_t i : a.second) {
+            tracklist.append(std::move(all_tracks[i]));
+        }
+
+        tracklist = MediaTransforms::sort_by<QString, Types::Track>(
+            &Types::Track::title,
+            std::move(tracklist)
+        );
+
+        artists_and_tracks.append({
+            std::move(a.first),
+            std::move(tracklist)
+        });
+    }
+
+    artists_and_tracks =
+        MediaTransforms::sort_by<QString, Types::Artist>(
+            &Types::Artist::title,
+            std::move(artists_and_tracks)
+        );
+
+    return artists_and_tracks;
+}

@@ -305,3 +305,23 @@ AbstractMediaSequence::sort_by (F T::* field, bool descending)
         }
     }, descending);
 }
+
+template <media_sequence seq_t, hashable_field field_t>
+std::unordered_map<field_t, std::vector<int>>
+AbstractMediaSequence::find_all_distinct(field_t seq_t::value_type::* member, const seq_t &seq)
+{
+    // an index must only appear once
+    std::unordered_map<field_t, std::vector<int>> indices_by_value;
+
+    if constexpr (requires { seq.size(); }) {
+        indices_by_value.reserve(seq.size());
+    }
+
+    for (std::size_t i = 0; const auto &item : seq) {
+        const field_t &value = item.*member;
+        indices_by_value[value].push_back(static_cast<int>(i));
+        ++i;
+    }
+
+    return indices_by_value;
+}

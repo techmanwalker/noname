@@ -25,7 +25,6 @@ ColumnLayout {
     property directory selectedDirectory
 
     signal backButtonClicked_r () // from top to down in the hierarchy, marked
-    signal trackClicked (track clicked_track)
 
     onBackButtonClicked_r: {
         fl_stack.currentIndex = 0

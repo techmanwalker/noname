@@ -708,6 +708,9 @@ target_link_libraries(listings
     PUBLIC
         playereffects
         uiprimitives
+
+    PRIVATE
+        mediatypes
 )
 
 

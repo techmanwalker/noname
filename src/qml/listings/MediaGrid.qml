@@ -23,7 +23,7 @@ GridView {
     cellWidth: dummycard.width + trackLateralPadding
     cellHeight: dummycard.height + trackVerticalPadding
 
-    signal trackClicked(track clicked_track)
+    signal trackClicked(var clicked_track)
 
     // opt-in: pulling past the start and letting go asks the page to refresh (PullToRefresh)
     property bool pullToRefreshEnabled: false
@@ -81,7 +81,7 @@ GridView {
     delegate: Item {
         id: delegateRoot
 
-        required property track modelData
+        required property var modelData
         required property int index
 
         width: GridView.view.cellWidth
@@ -93,9 +93,23 @@ GridView {
 
             card: true
 
-            title: trackItem.title
-            metadata: (trackItem.artist.length > 0 ? trackItem.artist : qsTr ("Unknown Artist"))
-                + (trackItem.album.length > 0 ? " · " + trackItem.album : "")
+            // still can't assess whether "track" "playlist" or "album"
+            title: trackItem.title.length > 0 ? trackItem.title : qsTr("Untitled")
+            metadata: {
+                const hasArtist = trackItem.artist?.length > 0;
+                const hasTracks = trackItem.tracks !== undefined;
+
+                if (hasTracks) {
+                    const tracksText = qsTr("%n tracks", "count of tracks by an artist", trackItem.tracks.length);
+                    return hasArtist ? trackItem.artist + " · " + tracksText : tracksText;
+                }
+
+                const artistText = hasArtist ? trackItem.artist : qsTr("Unknown Artist");
+                const albumText = trackItem.album?.length > 0 ? " · " + trackItem.album : "";
+
+                return artistText + albumText;
+            }
+
             cover: trackItem.cover
             duration: trackItem.duration_mmss
 

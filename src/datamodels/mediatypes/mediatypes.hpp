@@ -85,6 +85,10 @@ public:
 /// All the forms of identifiable structures of audio that this player supports.
 namespace Types {
 
+    struct Artist    : public base_media_container_ {
+        Q_GADGET
+    };
+
     struct Album     : public base_media_container_{
         Q_GADGET
         Q_PROPERTY(QString artist MEMBER artist)
@@ -111,7 +115,7 @@ namespace Types {
         bool has_unique_sources () const;
     };
 
-    using Any = std::variant<Types::Track, Types::Album, Types::Playlist, Types::Directory>;
+    using Any = std::variant<Types::Track, Types::Artist, Types::Album, Types::Playlist, Types::Directory>;
 }
 
 template <typename T>

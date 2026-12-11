@@ -24,6 +24,7 @@ RowLayout {
 
     readonly property bool aPlaylistIsOpen:  activeVtab === vtabs.playlists && playlistsitem.aPlaylistIsOpen
     readonly property bool aDirectoryIsOpen: activeVtab === vtabs.folders   && foldersitem.aDirectoryIsOpen
+    readonly property bool anArtistIsOpen:   activeVtab === vtabs.artists   && artistsitem.anArtistIsOpen
 
     readonly property alias searching: tracksitem.searching
 
@@ -100,6 +101,17 @@ RowLayout {
             }
 
             TabPage {
+                name: "artists"
+                title: qsTr("Artists")
+                iconName: "view-media-artist"
+
+                Artists {
+                    id: artistsitem
+                    anchors.fill: parent
+                }
+            }
+
+            TabPage {
                 name: "playlists"
                 title: qsTr("Playlists")
                 iconName: "view-media-playlist"
@@ -142,6 +154,10 @@ RowLayout {
                             break;
                         case root.vtabs.folders: {
                             foldersitem.backButtonClicked_r();
+                            break
+                        }
+                        case root.vtabs.artists: {
+                            artistsitem.backButtonClicked_r();
                             break
                         }
                     }

@@ -140,6 +140,7 @@ T.ApplicationWindow {
         // vtabs with back button support
         browser.activeVtab === browser.vtabs.playlists
     ||  browser.activeVtab === browser.vtabs.folders
+    ||  browser.activeVtab === browser.vtabs.artists
     )
 
     Shortcut {
@@ -220,7 +221,7 @@ T.ApplicationWindow {
                 window: root
                 background: bg
 
-                backVisible: browser.aPlaylistIsOpen || browser.aDirectoryIsOpen
+                backVisible: browser.aPlaylistIsOpen || browser.aDirectoryIsOpen || browser.anArtistIsOpen
                 loading: browser.loading
                 leadingWidth: browser.vtabsColWidth - searchBox.leftPadding
 

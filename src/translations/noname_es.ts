@@ -29,29 +29,52 @@
     </message>
 </context>
 <context>
+    <name>Artists</name>
+    <message>
+        <location filename="../qml/browser/vtabs/Artists.qml" line="53"/>
+        <source>Artists</source>
+        <translation>Artistas</translation>
+    </message>
+    <message>
+        <location filename="../qml/browser/vtabs/Artists.qml" line="56"/>
+        <source>Unknown Artist</source>
+        <translation>Artista desconocido</translation>
+    </message>
+    <message>
+        <location filename="../qml/browser/vtabs/Artists.qml" line="107"/>
+        <source>Play all</source>
+        <translation>Reproducir todo</translation>
+    </message>
+</context>
+<context>
     <name>Browser</name>
     <message>
-        <location filename="../qml/browser/Browser.qml" line="65"/>
+        <location filename="../qml/browser/Browser.qml" line="67"/>
         <source>Theater mode</source>
         <translation>Modo teatro</translation>
     </message>
     <message>
-        <location filename="../qml/browser/Browser.qml" line="92"/>
+        <location filename="../qml/browser/Browser.qml" line="94"/>
         <source>Home</source>
         <translation>Inicio</translation>
     </message>
     <message>
-        <location filename="../qml/browser/Browser.qml" line="103"/>
+        <location filename="../qml/browser/Browser.qml" line="105"/>
+        <source>Artists</source>
+        <translation>Artistas</translation>
+    </message>
+    <message>
+        <location filename="../qml/browser/Browser.qml" line="116"/>
         <source>Playlists</source>
         <translation>Listas de reproducción</translation>
     </message>
     <message>
-        <location filename="../qml/browser/Browser.qml" line="114"/>
+        <location filename="../qml/browser/Browser.qml" line="127"/>
         <source>Folders</source>
         <translation>Carpetas</translation>
     </message>
     <message>
-        <location filename="../qml/browser/Browser.qml" line="125"/>
+        <location filename="../qml/browser/Browser.qml" line="138"/>
         <source>Tracks</source>
         <translation>Pistas</translation>
     </message>
@@ -63,12 +86,12 @@
 <context>
     <name>Folders</name>
     <message>
-        <location filename="../qml/browser/vtabs/Folders.qml" line="36"/>
+        <location filename="../qml/browser/vtabs/Folders.qml" line="38"/>
         <source>Folders</source>
         <translation>Carpetas</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/browser/vtabs/Folders.qml" line="77"/>
+        <location filename="../qml/browser/vtabs/Folders.qml" line="89"/>
         <source>%n track(s)</source>
         <comment>number of tracks in this directory</comment>
         <translation>
@@ -77,7 +100,7 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Folders.qml" line="116"/>
+        <location filename="../qml/browser/vtabs/Folders.qml" line="128"/>
         <source>Play all</source>
         <translation>Reproducir todo</translation>
     </message>
@@ -117,7 +140,7 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/mainwindow/Main.qml" line="245"/>
+        <location filename="../qml/mainwindow/Main.qml" line="246"/>
         <source>Clear</source>
         <translation>Borrar</translation>
     </message>
@@ -142,8 +165,8 @@
 <context>
     <name>MediaDelegate</name>
     <message>
-        <location filename="../qml/listings/delegates/MediaDelegate.qml" line="16"/>
-        <source>Untitled track</source>
+        <location filename="../qml/listings/delegates/MediaDelegate.qml" line="18"/>
+        <source>Untitled Track</source>
         <translation>Pista sin título</translation>
     </message>
 </context>
@@ -151,6 +174,20 @@
     <name>MediaGrid</name>
     <message>
         <location filename="../qml/listings/MediaGrid.qml" line="97"/>
+        <source>Untitled</source>
+        <translation>Sin título</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/listings/MediaGrid.qml" line="103"/>
+        <source>%n tracks</source>
+        <comment>count of tracks by an artist</comment>
+        <translation>
+            <numerusform>%n pista</numerusform>
+            <numerusform>%n pistas</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../qml/listings/MediaGrid.qml" line="107"/>
         <source>Unknown Artist</source>
         <translation>Artista desconocido</translation>
     </message>
@@ -162,22 +199,22 @@
         <translation type="vanished">Pantalla completa</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/MinibarPlayer.qml" line="20"/>
-        <source>Untitled track</source>
+        <location filename="../qml/theater/viewmodes/MinibarPlayer.qml" line="21"/>
+        <source>Untitled Track</source>
         <translation>Pista sin título</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/MinibarPlayer.qml" line="21"/>
+        <location filename="../qml/theater/viewmodes/MinibarPlayer.qml" line="22"/>
         <source>Unknown Artist</source>
         <translation>Artista desconocido</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/MinibarPlayer.qml" line="132"/>
+        <location filename="../qml/theater/viewmodes/MinibarPlayer.qml" line="67"/>
         <source>No tracks in queue.</source>
         <translation>No hay pistas en cola.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/theater/viewmodes/MinibarPlayer.qml" line="134"/>
+        <location filename="../qml/theater/viewmodes/MinibarPlayer.qml" line="69"/>
         <source>%n track(s) in queue.</source>
         <translation>
             <numerusform>%n pista en cola.</numerusform>
@@ -185,7 +222,7 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/MinibarPlayer.qml" line="151"/>
+        <location filename="../qml/theater/viewmodes/MinibarPlayer.qml" line="75"/>
         <source>Drop here to add to the queue…</source>
         <translation>Suelta aquí para añadir a la cola…</translation>
     </message>
@@ -197,7 +234,7 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/MinibarPlayer.qml" line="156"/>
+        <location filename="../qml/theater/viewmodes/MinibarPlayer.qml" line="81"/>
         <source>Next: %1</source>
         <translation>A continuación: %1</translation>
     </message>
@@ -243,7 +280,7 @@
         <translation type="vanished">Artista desconocido</translation>
     </message>
     <message>
-        <location filename="../qml/listings/Playlist.qml" line="170"/>
+        <location filename="../qml/listings/Playlist.qml" line="172"/>
         <source>Unknown Artist</source>
         <translation>Artista desconocido</translation>
     </message>
@@ -251,12 +288,12 @@
 <context>
     <name>Playlists</name>
     <message>
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="43"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="45"/>
         <source>Playlists</source>
         <translation>Listas de reproducción</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="56"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="58"/>
         <source>Delete playlist(s)</source>
         <comment>in the tab that displays your Playlists</comment>
         <translation>
@@ -269,8 +306,8 @@
         <translation type="vanished">Eliminar lista de reproducción</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="98"/>
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="113"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="104"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="119"/>
         <source>%n track(s)</source>
         <comment>number of tracks in this playlist</comment>
         <translation>
@@ -335,7 +372,7 @@
 <context>
     <name>ShuffleButton</name>
     <message>
-        <location filename="../qml/theater/delegates/buttons/ShuffleButton.qml" line="39"/>
+        <location filename="../qml/theater/delegates/buttons/ShuffleButton.qml" line="15"/>
         <source>Shuffle tracks</source>
         <translation>Mezclar pistas</translation>
     </message>
@@ -344,7 +381,7 @@
         <translation type="vanished">Mezclar álbumes</translation>
     </message>
     <message>
-        <location filename="../qml/theater/delegates/buttons/ShuffleButton.qml" line="41"/>
+        <location filename="../qml/theater/delegates/buttons/ShuffleButton.qml" line="15"/>
         <source>No shuffle</source>
         <translation>Sin mezclar</translation>
     </message>
@@ -352,7 +389,7 @@
 <context>
     <name>Song</name>
     <message>
-        <source>Untitled track</source>
+        <source>Untitled Track</source>
         <translation type="vanished">Pista sin título</translation>
     </message>
 </context>
@@ -394,22 +431,22 @@
         <translation>Lista</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="401"/>
+        <location filename="../qml/theater/viewmodes/Theater.qml" line="403"/>
         <source>Save as playlist (UUID name)</source>
         <translation>Guardar lista de reproducción (nombre por UUID)</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="408"/>
+        <location filename="../qml/theater/viewmodes/Theater.qml" line="410"/>
         <source>Remove from queue</source>
         <translation>Quitar de la cola</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="425"/>
+        <location filename="../qml/theater/viewmodes/Theater.qml" line="427"/>
         <source>Details</source>
         <translation>Detalles</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="438"/>
+        <location filename="../qml/theater/viewmodes/Theater.qml" line="440"/>
         <source>You have %n queued tracks. (For n=1: Add more tracks from the selector or click Play to play only this track) (For n&gt;1: Press Play to start your queue.).</source>
         <comment>Count of tracks in the play queue</comment>
         <translation>
@@ -434,7 +471,7 @@
         <translation type="vanished">No se está reproduciendo ninguna pista. Presiona el botón Reproducir para iniciar tu lista de reproducción.</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="416"/>
+        <location filename="../qml/theater/viewmodes/Theater.qml" line="418"/>
         <source>Clear queue</source>
         <translation>Vaciar cola</translation>
     </message>
@@ -514,22 +551,22 @@
         <translation type="vanished">Tu biblioteca</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Tracks.qml" line="89"/>
+        <location filename="../qml/browser/vtabs/Tracks.qml" line="90"/>
         <source>Search results</source>
         <translation>Resultados de búsqueda</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Tracks.qml" line="89"/>
+        <location filename="../qml/browser/vtabs/Tracks.qml" line="90"/>
         <source>Tracks</source>
         <translation>Pistas</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Tracks.qml" line="104"/>
+        <location filename="../qml/browser/vtabs/Tracks.qml" line="105"/>
         <source>The track you are looking for is likely not in your Library.</source>
         <translation>La pista que buscas probablemente no está en tu biblioteca.</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Tracks.qml" line="138"/>
+        <location filename="../qml/browser/vtabs/Tracks.qml" line="139"/>
         <source>Play all</source>
         <translation>Reproducir todo</translation>
     </message>

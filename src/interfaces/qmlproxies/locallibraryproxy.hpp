@@ -29,6 +29,10 @@ public:
         return call(&LocalLibrary::flattened_sources);
     }
 
+    Q_INVOKABLE QList<Types::Artist> artists() const {
+        return call (&LocalLibrary::artists);
+    }
+
 signals:
     void refreshFinished();
 };

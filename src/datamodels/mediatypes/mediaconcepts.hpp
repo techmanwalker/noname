@@ -16,6 +16,13 @@ concept sortable_field =
     ||  std::is_convertible_v<F, quint64>
     ||  std::is_convertible_v<F, qint64>;
 
+template <typename F>
+concept hashable_field =
+    std::equality_comparable<F>
+    && requires (const F &f) {
+        { qHash(f, size_t{}) } -> std::convertible_to<size_t>;
+    };
+
 template <typename... Ts>
 struct all_distinct : std::true_type {};
 
