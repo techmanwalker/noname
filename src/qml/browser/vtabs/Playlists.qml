@@ -18,6 +18,26 @@ TabPage {
     renamable: true
     onRenameRequested: (oldName, newName) => PlaylistsList.renamePlaylist(oldName, newName)
 
+    pullToRefresh: !refreshing
+    onRefreshRequested: refreshPlaylists()
+
+    // a refresh asked for by pulling the list is in flight
+    property bool refreshing: false
+
+    function refreshPlaylists() {
+        if (refreshing)
+            return;
+        refreshing = true;
+        PlaylistsList.refresh(); // QML can't await the QFuture; completion is refreshFinished
+    }
+
+    Connections {
+        target: PlaylistsList
+        enabled: root.refreshing
+
+        function onRefreshFinished() { root.refreshing = false }
+    }
+
     // a click on a track plays its playlist from there, not just the track
     playTrack: (track, siblings) => {
         PlayQueue.respawnQueue(siblings)

@@ -50,19 +50,35 @@ PlaylistsListLI::name_by_file_path(const QString &path)
 QFuture<void>
 PlaylistsListLI::refresh ()
 {
-    clear();
     const quint64 generation = ++m_refresh_generation;
 
+    // Keyed by the path a title maps to, on both sides: the title drops the file's
+    // extension, so the file's own path would never match the model's
+    QSet<QUrl> known;
+    for (const Types::Playlist &playlist : items())
+        known.insert(QUrl::fromLocalFile(file_path_by_name(playlist.title)));
+
     // Every text file containing one path by line counts as a playlist
-    QStringList playlist_files = diskio::list_dir(
-        directory().path(),
-        true
-    );
+    QSet<QUrl> fresh;
+    QHash<QUrl, QString> file_of; // key -> the file to read
+    for (const QString &file : diskio::list_dir(directory().path(), true)) {
+        const QUrl key = QUrl::fromLocalFile(file_path_by_name(QFileInfo(file).baseName()));
+        fresh.insert(key);
+        file_of.insert(key, file);
+    }
+
+    const diskio::url_delta delta = diskio::url_diff(known, fresh);
+
+    // not on disk anymore: dropped with the results, not at the call
+    QSet<QString> doomed;
+    for (const QUrl &url : delta.removed)
+        doomed.insert(name_by_file_path(url.toLocalFile()));
 
     QList<QFuture<void>> pending;
-    pending.reserve(playlist_files.size());
+    pending.reserve(delta.added.size());
 
-    for (const QString &playlist_text : playlist_files) {
+    for (const QUrl &playlist_key : delta.added) {
+        const QString playlist_text = file_of.value(playlist_key);
         const QStringList song_paths = diskio::read_lines(playlist_text).value_or({});
 
         pending.append(song_factory::batch_extract(song_paths).then(
@@ -83,13 +99,19 @@ PlaylistsListLI::refresh ()
     }
 
     // Finishes once every continuation above has run (or been cancelled).
-    return QtFuture::whenAll(pending.begin(), pending.end()).then(this, [this, generation](QList<QFuture<void>> futures) -> void {
+    return QtFuture::whenAll(pending.begin(), pending.end()).then(this, [this, generation, doomed = std::move(doomed)](QList<QFuture<void>> futures) -> void {
         Q_UNUSED(futures)
 
         if (generation != m_refresh_generation) return;
 
+        remove_if<Types::Playlist>([&doomed](const Types::Playlist &playlist) {
+            return doomed.contains(playlist.title);
+        });
+
         // sort at generation time
         sort_by<Types::Playlist, QString> (&Types::Playlist::title, false);
+
+        emit refresh_finished();
     });
 }
 

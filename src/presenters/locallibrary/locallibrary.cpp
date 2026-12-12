@@ -154,15 +154,15 @@ LocalLibraryLI::refresh ()
         }
     );
 
-    // not listed anymore in the config file
-    remove_if<Types::Directory>([&dirlist](const Types::Directory &dir) {
-        return !dirlist.contains(dir.path);
-    });
-
     // non local is not yet supported
     dirlist.removeIf([](const QUrl &prolly_local) { return !prolly_local.isLocalFile(); });
 
     return take_snapshots(dirlist).then(this, [this, dirlist](QList<Types::Directory> snapshots) {
+        // not listed anymore in the config file
+        remove_if<Types::Directory>([&dirlist](const Types::Directory &dir) {
+            return !dirlist.contains(dir.path);
+        });
+
         batch_upsert(&Types::Directory::path, std::move(snapshots));
 
         // trim up the massive thread memory burden created by the extraction

@@ -199,12 +199,11 @@ void
 AbstractMediaSequence::sort_rows (const SortProjection &project, bool descending)
 {
     std::vector<qsizetype> new_row_of; // old row -> new row
-
-    emit layoutAboutToBeChanged();
+    QList<Types::Any> reordered;
 
     {
-        QWriteLocker locker (&m_d->m_lock);
-        QList<Types::Any> &items = m_d->m_items;
+        QReadLocker locker (&m_d->m_lock); // writers live on the model's thread: nothing interleaves
+        const QList<Types::Any> &items = m_d->m_items;
 
         std::vector<std::pair<qsizetype, SortKey>> keyed;
         for (qsizetype row = 0; row < items.size(); ++row) {
@@ -227,12 +226,23 @@ AbstractMediaSequence::sort_rows (const SortProjection &project, bool descending
         new_row_of.resize(items.size());
         std::iota(new_row_of.begin(), new_row_of.end(), qsizetype{0});
 
-        QList<Types::Any> reordered = items;
+        reordered = items;
         for (size_t i = 0; i < keyed.size(); ++i) {
             reordered[target_rows[i]] = items.at(keyed[i].first);
             new_row_of[keyed[i].first] = target_rows[i];
         }
-        items = std::move(reordered);
+    }
+
+    // already in order: no row moved, so there is nothing to announce
+    const bool moved = std::ranges::any_of(std::views::iota(size_t{0}, new_row_of.size()),
+        [&](size_t row) { return new_row_of[row] != static_cast<qsizetype>(row); });
+    if (!moved) return;
+
+    emit layoutAboutToBeChanged();
+
+    {
+        QWriteLocker locker (&m_d->m_lock);
+        m_d->m_items = std::move(reordered);
     }
 
     // createIndex, not index(): index() takes the read lock via rowCount()

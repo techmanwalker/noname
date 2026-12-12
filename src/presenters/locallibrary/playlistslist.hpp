@@ -46,6 +46,9 @@ public slots:
     // shorthand
     QFuture<void> refresh () override;
 
+signals:
+    void refresh_finished();
+
 private:
     std::shared_ptr<configuration::manager> cm;
     quint64 m_refresh_generation = 0; // bumped per refresh; stale continuations discard their results

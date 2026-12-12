@@ -241,6 +241,9 @@ ColumnLayout {
                 drag: dragger
                 dragKey: root.dragKey
 
+                pullToRefreshEnabled: listing.refreshable && root.pullToRefresh
+                onRefreshRequested: root.refreshRequested()
+
                 onTrackRowClicked: (row) => listing.activate(row)
             }
         }

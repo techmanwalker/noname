@@ -21,7 +21,8 @@ class PlaylistsListProxy : public QIdentityProxyModel,
 
 public:
     explicit PlaylistsListProxy(QObject *parent = nullptr) : QIdentityProxyModel(parent) {
-        forward(SIGNAL(count_changed()), SIGNAL(countChanged()));
+        forward(SIGNAL(count_changed()),    SIGNAL(countChanged()));
+        forward(SIGNAL(refresh_finished()), SIGNAL(refreshFinished()));
     }
 
     Q_INVOKABLE Types::Playlist itemAt(int idx) const { return item_at(idx); }
@@ -35,6 +36,12 @@ public:
         return call_or(QtFuture::makeReadyValueFuture(false), &PlaylistsList::rename_playlist, src, dest);
     }
 
+    Q_INVOKABLE QFuture<void> refresh ()
+    {
+        return call_or(QtFuture::makeReadyVoidFuture(), &PlaylistsList::refresh);
+    }
+
 signals:
     void countChanged();
+    void refreshFinished();
 };
