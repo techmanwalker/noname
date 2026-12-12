@@ -35,16 +35,24 @@ public:
     template <media_sequence container>
     QList<QPersistentModelIndex> batch_append (container items) { return self().AbstractMediaSequence::batch_append(std::move(items)); }
     QList<T>                     items        () const          { return self().AbstractMediaSequence::template items<T>(); }
-    bool                         pointed_to   (const QPersistentModelIndex &idx, std::invocable<T> auto callback)
-                                                                { return self().AbstractMediaSequence::template pointed_to<T>(idx, callback);}
+
+    bool pointed_to (const QPersistentModelIndex &idx, std::invocable<T> auto callback)
+        { return self().AbstractMediaSequence::template pointed_to<T>(idx, callback);}
+
+    template <typename K> void batch_upsert (K T::* key, QList<T> incoming)
+        { return self().AbstractMediaSequence::template batch_upsert_by<T, K>(key, incoming); }
+
+    template <typename K> void batch_upsert (K T::* key, T incoming)
+        { return batch_upsert(key, QList<T>(1, incoming)); }
 };
 
 // Pulls the typed facade into a leaf's scope. Both bases declare append/batch_append/items,
 // so without these the call is ambiguous. Use inside the leaf's PUBLIC section; the caller
 // supplies the trailing ';'. Derived is the LEAF class being declared; both arguments must
 // match its BasicSequenceOps<...> base exactly.
-#define USING_SEQUENCE_OPS(Derived, T)                 \
-    using BasicSequenceOps<Derived, T>::append;        \
-    using BasicSequenceOps<Derived, T>::batch_append;  \
-    using BasicSequenceOps<Derived, T>::items;         \
-    using BasicSequenceOps<Derived, T>::pointed_to;
+#define USING_SEQUENCE_OPS(Derived, T)                   \
+    using BasicSequenceOps<Derived, T>::append;          \
+    using BasicSequenceOps<Derived, T>::batch_append;    \
+    using BasicSequenceOps<Derived, T>::items;           \
+    using BasicSequenceOps<Derived, T>::pointed_to;      \
+    using BasicSequenceOps<Derived, T>::batch_upsert;

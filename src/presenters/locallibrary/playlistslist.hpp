@@ -24,6 +24,10 @@ class PlaylistsListLI :
 public:
     explicit PlaylistsListLI(QObject *parent, std::shared_ptr<configuration::manager> confmanager);
 
+    QPersistentModelIndex append (Types::Playlist) = delete;
+    template <media_sequence container>
+    QList<QPersistentModelIndex> batch_append (container) = delete;
+
     USING_SEQUENCE_OPS(PlaylistsListLI, Types::Playlist);
     using AbstractMediaSequence::clear;
     QList<Types::Playlist> items () const override;

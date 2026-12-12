@@ -77,7 +77,7 @@ PlaylistsListLI::refresh ()
                 };
 
                 // load into memory
-                append(std::move(playlist));
+                batch_upsert<QString>(&Types::Playlist::title, std::move(playlist));
             }
         ));
     }

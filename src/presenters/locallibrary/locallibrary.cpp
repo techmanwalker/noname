@@ -169,7 +169,7 @@ LocalLibraryLI::refresh ()
     dirlist.removeIf([](const QUrl &prolly_local) { return !prolly_local.isLocalFile(); });
 
     return take_snapshots(dirlist).then(this, [this, dirlist](QList<Types::Directory> snapshots) {
-        batch_upsert(std::move(snapshots));
+        batch_upsert(&Types::Directory::path, std::move(snapshots));
 
         // trim up the massive thread memory burden created by the extraction
         malloc_trim(0);
