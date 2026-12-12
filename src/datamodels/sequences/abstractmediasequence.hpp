@@ -18,7 +18,7 @@ Q_DECLARE_LOGGING_CATEGORY(l_mediasequences)
 
 class AbstractMediaSequencePrivate;
 
-template <typename Derived, typename T> class BasicSequenceOps; // typed facade, see basicsequenceops.hpp
+template <typename Derived, media_type T> class BasicSequenceOps; // typed facade, see basicsequenceops.hpp
 
 /**
     @brief List of any form of playable media, enumerated in the Types:: namespace.
@@ -122,7 +122,7 @@ protected:
 
 private:
     // the typed facade is the only outsider allowed to reach the protected writers
-    template <typename, typename> friend class BasicSequenceOps;
+    template <typename, media_type> friend class BasicSequenceOps;
 
     std::unique_ptr<AbstractMediaSequencePrivate> m_d;
 

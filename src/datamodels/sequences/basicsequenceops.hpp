@@ -9,11 +9,9 @@
     a leaf derives from AbstractMediaSequence FIRST (so moc/qmltyperegistrar can resolve its QML
     prototype) and from this SECOND, then pulls these names in with using-declarations.
 */
-template <typename Derived, typename T>
+template <typename Derived, media_type T>
 class BasicSequenceOps
 {
-    static_assert(media_type<T>);
-
     // Derived is incomplete while the base list is parsed, so this can only be checked here
     Derived &self ()
     {
