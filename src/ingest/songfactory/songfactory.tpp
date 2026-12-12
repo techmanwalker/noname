@@ -9,20 +9,18 @@ namespace {
 template <list_of_sources sl>
 QList<QUrl> string_file_paths_to_qurllist (const sl &sources)
 {
-    using value_type = typename sl::value_type;
+    QList<QUrl> urls;
+    if constexpr (std::ranges::sized_range<sl>)
+        urls.reserve(static_cast<qsizetype>(std::ranges::size(sources)));
 
-    if constexpr (std::is_same_v<value_type, QString>) {
-        QList<QUrl> local_file_paths;
-        local_file_paths.reserve(sources.size());
-
-        for (const QString &source : sources) {
-            local_file_paths.emplace_back(QUrl::fromLocalFile(source));
-        }
-
-        return local_file_paths;
-    } else {
-        return sources;
+    for (const auto &source : sources) {
+        if constexpr (std::is_same_v<std::ranges::range_value_t<sl>, QString>)
+            urls.emplace_back(QUrl::fromLocalFile(source));
+        else
+            urls.emplace_back(source);
     }
+
+    return urls;
 }
 
 }

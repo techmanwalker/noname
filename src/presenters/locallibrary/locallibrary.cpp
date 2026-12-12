@@ -67,56 +67,50 @@ LocalLibraryLI::take_snapshot (const QUrl &dir_path)
         dir_path
     };
 
-    pointed_to(
-        AbstractMediaSequence::find(&Types::Directory::path, dir_path),
-        [&base](const Types::Directory &known) { base = known; }
-    );
-
     if (!dir_path.isLocalFile()) {
         qCWarning(l_locallibrary) << "Snapshots of non local directories are not supported. Leaving empty.";
         return QtFuture::makeReadyValueFuture(std::move(base));
     }
 
-    // Everything is compared as QUrl, the type of Track::source.
-    // Non local sources would have to be downloaded to a tmpdir first: out of scope.
-    QList<QUrl> on_disk;
-    for (const QString &raw : diskio::list_dir(dir_path.toLocalFile(), true)) // recursive
-        on_disk.append(QUrl::fromLocalFile(raw));
-    const QSet<QUrl> on_disk_set(on_disk.cbegin(), on_disk.cend());
+    pointed_to(
+        AbstractMediaSequence::find(&Types::Directory::path, dir_path),
+        [&base](const Types::Directory &known) { base = known; }
+    );
 
-    QSet<QUrl> known;
-    known.reserve(base.tracks.size());
-    for (const Types::Track &t : std::as_const(base.tracks))
-        known.insert(t.source);
+    QSet<QUrl> known_track_paths;
+    for (const Types::Track &path : base.tracks) {
+        known_track_paths.insert(path.source);
+    }
 
-    // known splits into still-on-disk (kept) and gone (doomed); new files are
-    // the rest of the disk, so no group overlaps another
-    QSet<QUrl> doomed = known;
-    doomed.subtract(on_disk_set);
+    QSet<QUrl> fresh_directory_list;
+    for (QString &listed_file_in_directory : diskio::list_dir(dir_path.toLocalFile(), true)) {
+        fresh_directory_list.insert(QUrl::fromLocalFile(std::move(listed_file_in_directory)));
+    }
 
-    QList<QUrl> not_yet_loaded; // keeps the disk order
-    for (QUrl &source : on_disk)
-        if (!known.contains(source))
-            not_yet_loaded.append(std::move(source));
+    diskio::url_delta delta = diskio::url_diff(known_track_paths, fresh_directory_list);
 
-    base.remove_sources(doomed);
+    qCDebug (l_locallibrary) <<
+        "path" << dir_path <<
+        "added" << delta.added.size() <<
+        "removed" << delta.removed.size() <<
+        "changed" << delta.changed.size();
 
-    // avoid unnecessarily triggering a thread if everything is up to date
-    if (not_yet_loaded.isEmpty())
-        return QtFuture::makeReadyValueFuture(std::move(base));
+    // rescan directory
 
     qCDebug(l_mediasequences) << "Reading directory: " << base.path;
 
-    return song_factory::batch_extract(not_yet_loaded)
-        .then(this, [base](QList<Types::Track> tracks) {
+    // no changes
+    if (delta.is_zero()) {
+        return QtFuture::makeReadyValueFuture(base);
+    }
+
+    return song_factory::batch_extract(std::move(delta.added))
+        .then(this, [base, doomed = std::move(delta.removed)](QList<Types::Track> tracks) {
             Types::Directory updated = base;
             updated.upsert(std::move(tracks));
             updated.tracks = MediaTransforms::sort_by(&Types::Track::title, updated.tracks);
+            updated.remove_sources(doomed);
             return updated;
-        })
-        .onFailed(this, [base] {
-            qCWarning(l_mediasequences) << "Batch song load failed for a directory; keeping what was already known.";
-            return base;
         });
 }
 

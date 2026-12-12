@@ -6,6 +6,12 @@
 namespace diskio
 {
 
+bool
+url_delta::is_zero ()
+{
+    return added.size() == 0 && removed.size() == 0 && changed.size() == 0;
+}
+
 QStringList
 list_dir (const QString &dir, bool recursive)
 {
@@ -25,6 +31,23 @@ list_dir (const QString &dir, bool recursive)
 
     return file_list;
 }
+
+url_delta
+url_diff(const QSet<QUrl> &old_urls, const QSet<QUrl> &new_urls)
+{
+    url_delta diff;
+
+    for (const QUrl &url : new_urls)
+        if (!old_urls.contains(url))
+            diff.added.insert(url);
+
+    for (const QUrl &url : old_urls)
+        if (!new_urls.contains(url))
+            diff.removed.insert(url);
+
+    return diff;
+}
+
 
 std::optional<QStringList>
 read_lines (const QString &path)

@@ -20,8 +20,7 @@ class LocalLibraryLI : public DirectoryList, public LocalLibrary
 public:
     explicit LocalLibraryLI(QObject *parent, std::shared_ptr<configuration::manager> confmanager);
 
-    // Resolve what the snapshot of the given directory path(s) should become. The model is
-    // not touched: apply the result with batch_upsert.
+    // Resolve what the snapshot of the given directory path(s) should become.
     [[nodiscard]] QFuture<Types::Directory> take_snapshot (const QUrl &dir_path);
     [[nodiscard]] QFuture<QList<Types::Directory>> take_snapshots (const QSet<QUrl> &paths);
     QFuture<void> refresh () override;
