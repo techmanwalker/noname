@@ -49,6 +49,8 @@ Item {
 
         anchors.fill: parent
 
+        onCurrentIndexChanged: if (currentIndex === 1) lyrics.scrollToHighlightRequested_r()
+
         Item {
             TapHandler {
                 onTapped: (eventPoint, button) => {

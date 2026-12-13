@@ -26,20 +26,28 @@ ColumnLayout {
     // also enable first and last rows to be centered too
     property bool centerEdgeLines: true
 
+    // Space taken below the stack by the controls; mirrored above it so the
+    // stack is centered on Lyrics. Keyed on `immersive`, not controls.visible,
+    // which is also false whenever an ancestor hides us.
+    readonly property real controlsFootprint: immersive ? 0
+        : controls.implicitHeight + controls.Layout.topMargin + controls.Layout.bottomMargin + spacing
+
     signal switchToPlayerViewRequested ()
-
     signal clickedOnEmptySpace ()
+    signal scrollToHighlightRequested_r ()
 
-    onClickedOnEmptySpace: {
-        root.switchToPlayerViewRequested()
-    }
+    onClickedOnEmptySpace: root.switchToPlayerViewRequested()
+    onScrollToHighlightRequested_r: lyricsRows_c.scrollToHighlighted(false)
 
     StackLayout {
         id: stack
 
         currentIndex: lyricsRows_c.count > 0 ? 1 : 0
-
         clip: true
+
+        onCurrentIndexChanged: if (currentIndex === 1) Qt.callLater(lyricsRows_c.scrollToHighlighted, false)
+
+        Layout.topMargin: root.controlsFootprint
 
         BigThinLabel {
             id: lyricsRows_p
@@ -72,6 +80,10 @@ ColumnLayout {
             focusIndex: root.highlightedRowIndex
             autoscrollEnabled: root.autoscrollEnabled
 
+            // The layout resizes us in its polish pass, after any Qt.callLater
+            // has already run, so recentering has to follow the actual resize.
+            onHeightChanged: if (visible) scrollToHighlighted(false)
+
             readonly property bool lightMode: Light.lightModeForBounds(
                 Qt.rect(lyricsRows_cBounds.x + (lyricsRows_cBounds.width - interactiveWidth) / 2,
                         lyricsRows_cBounds.y, interactiveWidth, lyricsRows_cBounds.height),
@@ -102,14 +114,14 @@ ColumnLayout {
 
             // Re-queries the row to follow, then scrolls to it regardless of
             // cooldown or interaction (seeks and taps are not autoscroll events).
-            function scrollToHighlighted() : void {
+            function scrollToHighlighted(animated = true) : void {
                 const index = LyricsManifest.indexOfLyricToHighlight().row
 
                 if (index >= count)
                     return
 
                 root.highlightedRowIndex = index
-                scrollToFocus()
+                scrollToFocus(animated)
             }
 
             readonly property int interactiveWidth: root.width * 0.6
@@ -214,5 +226,17 @@ ColumnLayout {
     SceneRect {
         id: controlsBounds
         target: controls
+    }
+
+    // The list is built while hidden and nothing moves it until the next
+    // highlight change, so the first open shows the top. Once is enough.
+    property bool shownOnce: false
+
+    onVisibleChanged: {
+        if (!visible || shownOnce)
+            return
+
+        shownOnce = true
+        lyricsRows_c.scrollToHighlighted(false)
     }
 }

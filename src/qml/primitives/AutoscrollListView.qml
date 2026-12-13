@@ -54,11 +54,13 @@ ListView {
 
     // Scrolls to the focus row regardless of cooldown and interaction. For
     // programmatic jumps (seek, click) that are not autoscroll events.
-    function scrollToFocus() : void {
-        scrollToFocusAt(focusPosition)
+    // animated = false jumps instead: for when the view appears or is resized,
+    // where the previous contentY is stale and must never be seen
+    function scrollToFocus(animated = true) : void {
+        scrollToFocusAt(focusPosition, animated)
     }
 
-    function scrollToFocusAt(position : int) : void {
+    function scrollToFocusAt(position : int, animated = true) : void {
         if (focusIndex >= count)
             return
 
@@ -91,6 +93,12 @@ ListView {
                 toY -= focusMarginRatio * item.height
             else if (item && position === ListView.End)
                 toY += focusMarginRatio * item.height
+        }
+
+        if (!animated) {
+            scrollAnimation.stop()
+            contentY = toY
+            return
         }
 
         contentY = fromY
