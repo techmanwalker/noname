@@ -26,10 +26,6 @@ GridView {
     // a plain click on a row; what it means (play, open) is up to the page
     signal trackRowClicked(int row)
 
-    // opt-in: pulling past the start and letting go asks the page to refresh (PullToRefresh)
-    property bool pullToRefreshEnabled: false
-    signal refreshRequested()
-
     // Owned by the page that hosts the grid (TabPage)
     required property MediaSelection selection
     required property SelectionDrag drag
@@ -43,14 +39,7 @@ GridView {
         id: kineticWheel
         flickable: root
     }
-
-    PullToRefresh {
-        flickable: root
-        wheel: kineticWheel
-        enabled: root.pullToRefreshEnabled
-        lightMode: root.lightMode
-        onRefreshRequested: root.refreshRequested()
-    }
+    readonly property alias wheel: kineticWheel
 
     // Reduce frame drops while scrolling
     displayMarginBeginning: 1000

@@ -214,6 +214,14 @@ ColumnLayout {
             sourceComponent: root.gridMode ? gridView : listView
         }
 
+        // Lays itself over the view (see its `parent`); the views know nothing of refreshing
+        PullToRefresh {
+            flickable: view.item
+            wheel: view.item ? view.item.wheel : null
+            enabled: listing.refreshable && root.pullToRefresh
+            onRefreshRequested: root.refreshRequested()
+        }
+
         Component {
             id: gridView
 
@@ -224,9 +232,6 @@ ColumnLayout {
                 dragKey: root.dragKey
 
                 reuseItems: true
-
-                pullToRefreshEnabled: listing.refreshable && root.pullToRefresh
-                onRefreshRequested: root.refreshRequested()
 
                 onTrackRowClicked: (row) => listing.activate(row)
             }
@@ -240,9 +245,6 @@ ColumnLayout {
                 selection: sel
                 drag: dragger
                 dragKey: root.dragKey
-
-                pullToRefreshEnabled: listing.refreshable && root.pullToRefresh
-                onRefreshRequested: root.refreshRequested()
 
                 onTrackRowClicked: (row) => listing.activate(row)
             }

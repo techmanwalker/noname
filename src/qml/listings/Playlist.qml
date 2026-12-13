@@ -33,18 +33,7 @@ AutoscrollListView {
     autoscrollEnabled: !root.drag.armed && !trackpadScroll.active
 
     KineticWheel { id: trackpadScroll; flickable: root }
-
-    // opt-in: pulling past the start and letting go asks the page to refresh (PullToRefresh)
-    property bool pullToRefreshEnabled: false
-    signal refreshRequested()
-
-    PullToRefresh {
-        flickable: root
-        wheel: trackpadScroll
-        enabled: root.pullToRefreshEnabled
-        lightMode: root.lightMode
-        onRefreshRequested: root.refreshRequested()
-    }
+    readonly property alias wheel: trackpadScroll
 
     property int scrollBarWidth: Theme.sizes.scrollBarWidth
 

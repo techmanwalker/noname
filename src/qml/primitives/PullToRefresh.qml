@@ -7,7 +7,8 @@ import Player.Primitives
 // from that edge in step with the pull; far enough arms a refresh, which fires only if the
 // fingers lift while still armed, so pushing back disarms it.
 //
-// Declared inside the view it serves: PullToRefresh { flickable: root }
+// Declared by whoever manages the refresh, not by the view: PullToRefresh { flickable: view.item }
+// `flickable` is null while that view does not exist yet.
 Item {
     id: root
 
@@ -33,6 +34,8 @@ Item {
     // px the content is pulled past the edge, 0 while it is within its bounds
     readonly property real pull: {
         const f = flickable
+        if (!f)
+            return 0
         const pos = vertical ? f.contentY : f.contentX
         const min = vertical ? f.originY - f.topMargin : f.originX - f.leftMargin
         const max = Math.max(min, vertical ? f.originY + f.contentHeight + f.bottomMargin - f.height
@@ -40,7 +43,8 @@ Item {
         return Math.max(0, atEnd ? pos - max : min - pos)
     }
 
-    readonly property bool gripped: flickable.dragging || (wheel !== null && wheel.fingersDown)
+    readonly property bool gripped: flickable !== null
+                                    && (flickable.dragging || (wheel !== null && wheel.fingersDown))
 
     // Whether the pull in progress may show the indicator. Follows `enabled` while the
     // fingers are down and freezes at release, so the spring-back of a pull that started
