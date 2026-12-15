@@ -2,7 +2,7 @@
 
 #include <QFuture>
 
-#include "../../datamodels/constexprstrings/interfaceid.hpp"
+#include "interfaceid.hpp"
 #include "mediatypes.hpp"
 
 class PlaylistsList

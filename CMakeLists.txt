@@ -366,7 +366,7 @@ add_library(constexprstrings INTERFACE)
 
 target_include_directories(constexprstrings
     INTERFACE
-        src/datamodels/constexprstrings
+        src/buildtime/constexprstrings
 )
 
 
@@ -569,6 +569,7 @@ target_link_libraries(playqueue
         playqueue_in
 
     PRIVATE
+        constexprstrings
         proxysupport
 
         configuration_in
