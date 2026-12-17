@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
@@ -11,6 +13,8 @@ RowLayout {
     required property PlayerPresenter stateModel
 
     property bool hideTimestamps: false
+
+    property bool showMilliseconds: false
 
     property color accentColor: Theme.dark.slider.accentColor
     property color backgroundColor: Theme.dark.slider.backgroundColor
@@ -89,9 +93,13 @@ RowLayout {
         easing.type: Easing.Linear
     }
 
+    component TapToShowMilliseconds: TapHandler {
+        onTapped: root.showMilliseconds = !root.showMilliseconds
+    }
+
     Label {
         id: currentTime
-        text: PlayerPresenter.printableTime (slider.value) // passive
+        text: PlayerPresenter.printableTime (slider.value, root.showMilliseconds) // passive
 
         font.weight: Font.Medium
 
@@ -101,6 +109,8 @@ RowLayout {
         visible: !root.hideTimestamps
 
         color: root.accentColor
+
+        TapToShowMilliseconds {}
     }
 
     AccessibleSlider {
@@ -173,7 +183,7 @@ RowLayout {
 
     Label {
         id: maximumTime
-        text: PlayerPresenter.printableTime (root.stateModel.duration_ms)
+        text: PlayerPresenter.printableTime (root.stateModel.duration_ms, root.showMilliseconds)
 
         font.weight: Font.Medium
 
@@ -185,5 +195,7 @@ RowLayout {
         visible: !root.hideTimestamps
 
         color: root.accentColor
+
+        TapToShowMilliseconds {}
     }
 }

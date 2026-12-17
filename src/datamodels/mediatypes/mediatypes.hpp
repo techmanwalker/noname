@@ -137,4 +137,4 @@ bool
 isBase64Url (const QByteArray &s);
 
 QString
-printable_time (quint64 ms);
+printable_time(quint64 ms, bool millisecond_precision = false);

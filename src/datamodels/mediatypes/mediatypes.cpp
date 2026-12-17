@@ -9,18 +9,28 @@
 Q_LOGGING_CATEGORY(l_mediatypes, "mediatypes")
 
 QString
-printable_time (quint64 ms)
+printable_time(quint64 ms, bool millisecond_precision)
 {
-    quint64 total_seconds =  ms / 1000;
+    const quint64 total_seconds = ms / 1000;
 
-    quint64 hh = total_seconds / 3600;
-    quint64 mm = total_seconds / 60 - hh * 60;
-    quint8  ss = total_seconds % 60;
+    const quint64 hh = total_seconds / 3600;
+    const quint64 mm = (total_seconds / 60) % 60;
+    const quint8  ss = static_cast<quint8>(total_seconds % 60);
 
-    return
-        (hh > 0 ? QString::number(hh) + ":" : "") +
-        (mm < 10 && hh > 0 ? "0" : "") + QString::number(mm) + ":" +
-        (ss < 10 ? "0" : "") + QString::number(ss);
+    QString result =
+        (hh > 0 ? QString::number(hh) + QLatin1Char(':') : QString()) +
+        (mm < 10 && hh > 0 ? QStringLiteral("0") : QString()) + QString::number(mm) + QLatin1Char(':') +
+        (ss < 10 ? QStringLiteral("0") : QString()) + QString::number(ss);
+
+    if (millisecond_precision) {
+        const quint16 rem_ms = static_cast<quint16>(ms % 1000);
+        result += QLatin1Char('.') +
+                  (rem_ms < 100 ? QStringLiteral("0") : QString()) +
+                  (rem_ms < 10  ? QStringLiteral("0") : QString()) +
+                  QString::number(rem_ms);
+    }
+
+    return result;
 }
 
 namespace {
