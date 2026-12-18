@@ -9,7 +9,6 @@
 #include <string>
 #include <vector>
 
-#include "virtual/audioengine.hpp"
 #include "virtual/lyricsmanifest.hpp"
 
 Q_DECLARE_LOGGING_CATEGORY(l_lyricsmanifest);
@@ -23,7 +22,7 @@ class LyricsManifestLI : public QAbstractListModel, public LyricsManifest
     Q_INTERFACES(LyricsManifest)
 
 public:
-    explicit LyricsManifestLI(QObject *parent, std::shared_ptr<audio_engine> position_tracker);
+    explicit LyricsManifestLI(QObject *parent);
     ~LyricsManifestLI() override; // explicitly required for std::unique_ptr with incomplete types
 
     // Required QAbstractListModel implementations
@@ -32,6 +31,7 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     QFuture<void> repopulate_with_lyrics_for_file(const QString &source) override;
+    QModelIndex index_of_lyric_at (quint64 ts_ms) const override;
 
     size_t line_count () const override;
 
@@ -41,19 +41,12 @@ public:
     std::optional<quint64> next_lyric_ts_at(quint64 ts_ms) const override;
     std::optional<QString> lyric_at(quint64 ts_ms) const override;
 
-    QModelIndex index_of_lyric_to_highlight() const override;
-
     void clear() override;
 
 signals:
     void lines_changed();
     void count_changed();
 
-public slots:
-    QFuture<void> load_current_track_lyrics ();
-
 private:
     std::unique_ptr<LyricsManifestPrivate> m_d;
-
-    std::shared_ptr<audio_engine> ae;
 };

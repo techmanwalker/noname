@@ -25,8 +25,8 @@ public:
     }
 
     // re-home the index: the interface returns one rooted in the source model
-    Q_INVOKABLE QModelIndex indexOfLyricToHighlight() const {
-        return mapFromSource(call(&LyricsManifest::index_of_lyric_to_highlight));
+    Q_INVOKABLE qsizetype indexOfLyricAt (quint64 ts_ms) const {
+        return mapFromSource(call(&LyricsManifest::index_of_lyric_at, ts_ms)).row();
     }
 
 signals:

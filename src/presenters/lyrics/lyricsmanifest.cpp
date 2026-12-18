@@ -99,10 +99,9 @@ public:
 };
 
 // private constructor utilizing unique_ptr standard setup
-LyricsManifestLI::LyricsManifestLI(QObject *parent, std::shared_ptr<audio_engine> position_tracker)
+LyricsManifestLI::LyricsManifestLI(QObject *parent)
     : QAbstractListModel(parent),
-      m_d(std::make_unique<LyricsManifestPrivate>()),
-      ae(std::move(position_tracker))
+      m_d(std::make_unique<LyricsManifestPrivate>())
 {
 }
 
@@ -207,12 +206,6 @@ LyricsManifestLI::repopulate_with_lyrics_for_file(const QString &source)
     });
 }
 
-QFuture<void>
-LyricsManifestLI::load_current_track_lyrics ()
-{
-    return repopulate_with_lyrics_for_file(ae->current_track_source().toLocalFile());
-}
-
 void
 LyricsManifestLI::clear()
 {
@@ -260,15 +253,10 @@ LyricsManifestLI::lyric_at(quint64 ts_ms) const
 }
 
 QModelIndex
-LyricsManifestLI::index_of_lyric_to_highlight() const
+LyricsManifestLI::index_of_lyric_at (quint64 ts_ms) const
 {
-    if (!ae)
-        return {};
-
-    const quint64 curr_ms = ae->current_position_ms();
-
     QReadLocker locker(&m_d->m_lock);
-    const auto row = lookup_lyrics_at(m_d->m_lyrics, curr_ms).active_row;
+    const auto row = lookup_lyrics_at(m_d->m_lyrics, ts_ms).active_row;
 
     return row ? index(*row) : QModelIndex();
 }

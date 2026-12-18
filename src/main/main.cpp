@@ -150,7 +150,7 @@ main (int argc, char ** argv)
     auto pl = std::make_shared<PlaylistsListLI>   (nullptr, cm);
     auto pq = std::make_shared<PlayQueueLI>       (nullptr, cm, pl);
     auto pp = std::make_shared<PlayerPresenterLI> (nullptr, cm, ae, pq, wi, cs);
-    auto lm = std::make_shared<LyricsManifestLI>  (nullptr, ae); // ae to request current track source
+    auto lm = std::make_shared<LyricsManifestLI>  (nullptr);
 
     auto mf = std::make_shared<MediaTransformsLI> ();
 
@@ -187,7 +187,9 @@ main (int argc, char ** argv)
 
     // bind concrete<->concrete signals
     QObject::connect(ae.get(), &audio_engine_LI::track_changed,
-            lm.get(), &LyricsManifestLI::load_current_track_lyrics);
+            lm.get(), [&lm, &ae]() {
+                lm->repopulate_with_lyrics_for_file(ae->current_track_source().toLocalFile());
+            });
 
     QObject::connect(ae.get(), &audio_engine_LI::track_changed,
             pp.get(), &PlayerPresenterLI::handle_track_changed);
@@ -220,7 +222,7 @@ main (int argc, char ** argv)
     });*/
 
     // invoke the track_changed handlers if needed
-    lm->load_current_track_lyrics();
+    lm->repopulate_with_lyrics_for_file(ae->current_track_source().toLocalFile());
 
     // initialize QML proxies
     LyricsManifestProxy   ::inject(lm);
