@@ -15,7 +15,7 @@ ColumnLayout {
     property PlayerPresenter stateModel: PlayerPresenter
 
     required property LyricsManifest model
-    property int highlightedRowIndex: LyricsManifest.indexOfLyricAt(root.stateModel.position_ms())
+    property int highlightedRowIndex: LyricsManifest.indexOfLyricAt(controls.position_ms)
 
     // whether to follow the lyrics by scrolling the list
     // warning: this is NOT vsynced, wished it was
@@ -114,15 +114,12 @@ ColumnLayout {
                 }
             }
 
-            // Re-queries the row to follow, then scrolls to it regardless of
-            // cooldown or interaction (seeks and taps are not autoscroll events).
+            // Scrolls to the highlighted row regardless of cooldown or
+            // interaction (seeks and taps are not autoscroll events).
             function scrollToHighlighted(animated = true) : void {
-                const index = LyricsManifest.indexOfLyricAt(root.stateModel.position_ms())
-
-                if (index >= count)
+                if (root.highlightedRowIndex >= count)
                     return
 
-                root.highlightedRowIndex = index
                 scrollToFocus(animated)
             }
 
@@ -210,7 +207,6 @@ ColumnLayout {
 
         // free poll source
         pollWhileNotVisible: true
-        onPosition_msChanged: root.highlightedRowIndex = LyricsManifest.indexOfLyricAt(root.stateModel.position_ms())
 
         Layout.maximumWidth: lyricsRows_c.wrapWidth * 0.7
         Layout.alignment: Qt.AlignBottom | Qt.AlignHCenter

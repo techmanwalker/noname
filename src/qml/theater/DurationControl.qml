@@ -26,9 +26,15 @@ RowLayout {
     readonly property bool isPlaying: stateModel.playbackState === Playback.State.playing
     property bool pollWhileNotVisible: false // enable sharing the poll with another item even when not visible
 
-    // Last successful poll of the playback position (ms). The initial value is a
-    // one-shot snapshot; the first assignment in poll() replaces that binding.
-    property real position_ms: stateModel.position_ms()
+    // lastpoll_ms <- poll() -> projection -> { slider, labels, position_ms }
+
+    // Raw: the engine's last accepted report (ms). Written only by poll(), never displayed.
+    // The initial value is a one-shot snapshot; the first assignment in poll() replaces that binding.
+    property real lastpoll_ms: stateModel.position_ms()
+
+    // Projected: what the slider and the labels show (ms), predicted between polls.
+    // Always equal to them, including while the user scrubs. Everything else reads this one.
+    property real position_ms: lastpoll_ms
 
     Connections {
         target: PlayerPresenter
@@ -56,7 +62,8 @@ RowLayout {
             seekGuard.stop()
         }
 
-        position_ms = polled
+        lastpoll_ms = polled
+        position_ms = polled // the projection re-anchors on every accepted poll
 
         if (isPlaying && polled < stateModel.duration_ms) {
             sweep.restart()
@@ -84,14 +91,14 @@ RowLayout {
         interval: 1000
     }
 
-    // Linear sweep from the last poll to where the next poll is expected to land.
-    // Runs on the animation driver (vsync), independent of the poll timer.
+    // The projection: a linear sweep of position_ms from the last poll to where the next
+    // poll is expected to land. Runs on the animation driver (vsync), independent of the poll timer.
     NumberAnimation {
         id: sweep
-        target: slider
-        property: "value"
-        from: root.position_ms
-        to: root.position_ms + root.pollIntervalMs
+        target: root
+        property: "position_ms"
+        from: root.lastpoll_ms
+        to: root.lastpoll_ms + root.pollIntervalMs
         duration: root.pollIntervalMs
         easing.type: Easing.Linear
     }
@@ -102,7 +109,7 @@ RowLayout {
 
     Label {
         id: currentTime
-        text: PlayerPresenter.printableTime (slider.value, root.showMilliseconds) // passive
+        text: PlayerPresenter.printableTime (root.position_ms, root.showMilliseconds) // passive
 
         font.weight: Font.Medium
 
@@ -138,7 +145,7 @@ RowLayout {
                 return;
             }
             root.stateModel.seekTo(value)
-            root.position_ms = value // every writer of slider.value now agrees with the seek
+            root.position_ms = value // the projection adopts the seek target until the engine catches up
             seekGuard.restart()
             anchorValue = value
         }
@@ -154,8 +161,10 @@ RowLayout {
         }
 
         onMoved: {
-            if (pressed)
+            if (pressed) {
+                root.position_ms = value // while scrubbing, the projection follows the handle
                 settleTimer.restart()
+            }
         }
 
         onPressedChanged: {
@@ -167,9 +176,8 @@ RowLayout {
 
                 if (value !== anchorValue) {
                     if (isWithinTolerance()) {
-                        // Too small to be a seek: snap the handle back to the playback
-                        // position. Assigning breaks the binding, so restore it.
-                        value = Qt.binding(function() { return root.position_ms })
+                        // Too small to be a seek: re-anchor the projection on the playback position.
+                        root.poll()
                     } else {
                         commitPosition()
                     }
