@@ -19,9 +19,11 @@ RowLayout {
     property color accentColor: Theme.dark.slider.accentColor
     property color backgroundColor: Theme.dark.slider.backgroundColor
 
-    readonly property int pollHz: 15
+    // precision is law
+    readonly property int pollHz: showMilliseconds ? 60 : 15
     readonly property int pollIntervalMs: Math.round(1000 / pollHz)
 
+    readonly property bool isPlaying: stateModel.playbackState === Playback.State.playing
     property bool pollWhileNotVisible: false // enable sharing the poll with another item even when not visible
 
     // Last successful poll of the playback position (ms). The initial value is a
@@ -34,6 +36,8 @@ RowLayout {
         function onSeekFinished         () { root.poll() }
         function onPlaybackStateChanged () { root.poll() }
     }
+
+    onShowMillisecondsChanged: Qt.callLater(root.poll) // after pollIntervalMs and the sweep bindings have settled
 
     function poll(): void {
         if (slider.pressed) // the user owns the handle while scrubbing
@@ -54,7 +58,7 @@ RowLayout {
 
         position_ms = polled
 
-        if (polled < stateModel.duration_ms) {
+        if (isPlaying && polled < stateModel.duration_ms) {
             sweep.restart()
         } else {
             sweep.stop()
@@ -68,8 +72,7 @@ RowLayout {
         interval: root.pollIntervalMs
         repeat: true
         triggeredOnStart: true // sync immediately when playback/visibility resumes
-        running: (root.visible || root.pollWhileNotVisible)
-            && root.stateModel.playbackState === Playback.State.playing
+        running: (root.visible || root.pollWhileNotVisible) && root.isPlaying
         onRunningChanged: if (!running) sweep.stop()
         onTriggered: root.poll()
     }

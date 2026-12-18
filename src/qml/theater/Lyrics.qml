@@ -18,6 +18,7 @@ ColumnLayout {
     property int highlightedRowIndex: LyricsManifest.indexOfLyricToHighlight().row
 
     // whether to follow the lyrics by scrolling the list
+    // warning: this is NOT vsynced, wished it was
     property bool autoscrollEnabled: true
 
     property real headerHeight: autoscrollEnabled ? Window.height / 2 : 0
@@ -79,6 +80,7 @@ ColumnLayout {
 
             focusIndex: root.highlightedRowIndex
             autoscrollEnabled: root.autoscrollEnabled
+            // autoscrollDurationMs: 0
 
             // The layout resizes us in its polish pass, after any Qt.callLater
             // has already run, so recentering has to follow the actual resize.
