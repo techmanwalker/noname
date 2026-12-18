@@ -446,6 +446,8 @@ PlayerPresenterLI::handle_ab_boundary_crossed ()
     // natural progression: the engine already crossed to B, the playhead just follows it
     const QPersistentModelIndex followed = pq->successor_of(pq->playhead());
 
+    // the thing is that this handler must not be executed if the queue always knew
+    // that no successor exists for it, so there was never an ab boundary to cross
     Q_ASSERT_X(followed.isValid(), "PlayerPresenterLI::handle_ab_boundary_crossed",
         "The engine crossed to B, but the queue has no successor to follow it.");
 

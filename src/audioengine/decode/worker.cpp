@@ -309,8 +309,9 @@ flush_resampler (SwrContext *swr, audio_ring_buffer::producer &ring, AVSampleFor
 std::optional<int>
 idle_interval (bool song_loaded, audio_ring_buffer::producer &ring)
 {
-    if (!song_loaded)    return pace_ms::no_song;
-    if (ring.is_full())  return pace_ms::backoff;   // don't decode ahead and waste RAM
+    if (!song_loaded)      return pace_ms::no_song;
+    if (ring.tape_ended()) return pace_ms::backoff;   // nothing follows A; a reposition resets the flag
+    if (ring.is_full())    return pace_ms::backoff;   // don't decode ahead and waste RAM
     return std::nullopt;
 }
 
@@ -339,7 +340,7 @@ void
 audio_decode_worker::load(const QUrl &source) {
     // The decoder is already on this exact source: rewind instead of reopening.
     if (m_song_loaded && fmt_ctx && source == m_open_source) {
-        undo_prepare_B();   // load designates a new A: the B prepared for the old one goes, like clean()
+        clear_B_slot();     // load designates a new A: the B prepared for the old one goes, like clean()
         if (rewind_in_place(0)) return;
         // seek failed: fall through to a full reopen
     }
@@ -591,11 +592,27 @@ audio_decode_worker::repoint_armed_B ()
     if (!m_ring.retract_armed_boundary(quiesce)) return;    // RT got there first: the hit reports what was opened
 
     std::lock_guard<std::mutex> B_lock(m_B_mutex);
+
+    // No B anymore: the tape ends where A's samples end, with A's file open as on any other tape end
+    if (!m_has_B) {
+        close_ffmpeg_contexts();
+        if (!open_file_internal(m_track_A_source)) abandon_decoding();
+    }
+
     m_decode_timer->setInterval(commit_B(m_track_A_source));
 }
 
 void
 audio_decode_worker::undo_prepare_B()
+{
+    clear_B_slot();
+
+    // Same as prepare_B: if A's file already ended, B was committed with what the slot held then
+    repoint_armed_B();
+}
+
+void
+audio_decode_worker::clear_B_slot()
 {
     std::lock_guard<std::mutex> lock(m_B_mutex);
     m_has_B = false;
@@ -631,7 +648,7 @@ audio_decode_worker::clean ()
     // ffmpeg clean
 
     close_ffmpeg_contexts();
-    undo_prepare_B();   // B was prepared to follow what we just closed. Not ring state: kept out of the quiesce window
+    clear_B_slot();     // B was prepared to follow what we just closed. Not ring state: kept out of the quiesce window
 
     {
         const auto quiesce = m_ring.quiesce();

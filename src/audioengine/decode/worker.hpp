@@ -116,6 +116,9 @@ private:
     // Closes FFmpeg contexts without clearing the ring buffer
     void close_ffmpeg_contexts();
 
+    // Empties the B slot only. The ring and the open file are not touched.
+    void clear_B_slot();
+
     // A's file is fully in the ring: hand over to B or end the tape. Returns the next timer interval.
     int on_end_of_A ();
 
