@@ -150,6 +150,9 @@ private:
 
     std::atomic_bool m_slider_pressed {false};
 
+    // position_ms() already warned about the engine running past the track's duration
+    mutable std::atomic_bool m_position_overran {false};
+
     // do not access these directly from outside, these are guarded
     Types::Track m_current_track;
 

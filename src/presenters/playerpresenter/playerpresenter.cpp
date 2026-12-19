@@ -72,9 +72,24 @@ PlayerPresenterLI::PlayerPresenterLI(
 // Last snapshot published by handle_track_changed(); may lag the engine by design.
 const Types::Track & PlayerPresenterLI::current_track() const { return m_current_track; }
 
-quint64 PlayerPresenterLI::position_ms()     const { return ae->current_position_ms();  }
 quint8  PlayerPresenterLI::volume()          const { return ae->current_volume();       }
-bool    PlayerPresenterLI::is_media_loaded() const { return ae->is_a_track_loaded();     }
+bool    PlayerPresenterLI::is_media_loaded() const { return ae->is_a_track_loaded();    }
+
+quint64
+PlayerPresenterLI::position_ms () const
+{
+    const quint64 position = ae->current_position_ms();
+    const bool    overran  = position > current_track().duration;
+
+    // log when the overrun starts, not on every query
+    const bool was_overrun = m_position_overran.exchange(overran);
+    if (overran && !was_overrun)
+        qCWarning(l_playerpresenter) << "The audio engine's position" << position
+                                     << "ms is past the duration the presenter reports for"
+                                     << current_track().source << "-" << current_track().duration << "ms";
+
+    return position;
+}
 
 double
 PlayerPresenterLI::lightness_of_ring (covers::lightness::lightness_types ring) const
@@ -96,7 +111,7 @@ void PlayerPresenterLI::set_lightness_awareness_enabled(bool enabled) { m_lightn
 
 namespace {
 
-// wrrapper
+// wrapper
 struct luma_computation_results {
     covers::lightness::cover_rings     rings {};
     covers::lightness::lightness_table table {};

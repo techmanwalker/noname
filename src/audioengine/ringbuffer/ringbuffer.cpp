@@ -279,6 +279,16 @@ audio_ring_buffer::retract_armed_boundary (const rt_quiesce &)
     return true;
 }
 
+bool
+audio_ring_buffer::retract_tape_end (const rt_quiesce &)
+{
+    // the RT thread is held out, so it cannot claim the end under this check
+    if (eof_played.load(std::memory_order_relaxed)) return false;
+
+    eof_decoded.store(false, std::memory_order_release);
+    return true;
+}
+
 void
 audio_ring_buffer::arm_boundary ()
 {

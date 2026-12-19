@@ -183,6 +183,10 @@ private:
     // reached the boundary (what follows is being heard): nothing was changed.
     bool retract_armed_boundary (const rt_quiesce &);
 
+    // Decoder thread, tape ended (A's samples all in, no B behind them): take the end back so a B can follow.
+    // false = the device already drained A and claimed the end: tape_ran_out is on its way, nothing changed.
+    bool retract_tape_end (const rt_quiesce &);
+
     // Decoder thread, NOT under quiesce (runs concurrently with the RT thread by design):
     // A's last frame is the one just pushed. Publishes the boundary to the UI side and the RT side.
     void arm_boundary ();
@@ -232,6 +236,7 @@ public:
         bool skip_within_armed_tail (const rt_quiesce &q, uint64_t target_ms)
             { return m_r.skip_within_armed_tail(q, target_ms); }
         bool retract_armed_boundary (const rt_quiesce &q) { return m_r.retract_armed_boundary(q); }
+        bool retract_tape_end (const rt_quiesce &q) { return m_r.retract_tape_end(q); }
 
         boundary_view boundary_snapshot () const { return m_r.boundary_snapshot(); }
         void arm_boundary () { m_r.arm_boundary(); }

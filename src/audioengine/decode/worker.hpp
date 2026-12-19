@@ -130,6 +130,10 @@ private:
     // since: take it back while A is still audible. Decoder thread.
     void repoint_armed_B ();
 
+    // A's file ended with no B behind it and the engine designates one while the device still plays
+    // A's tail: take the tape end back and commit B. Decoder thread, under m_seek_decode_mutex.
+    void resume_ended_tape ();
+
     // The open file ended while the boundary before it (A/B) was still drawn, so its own end cannot
     // be drawn yet: the ring holds ONE boundary. Decoder thread, under m_seek_decode_mutex. Cleared by
     // close_ffmpeg_contexts() and seek_and_reset() too (decoding moved on). Resolved by boundary_settled().

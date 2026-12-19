@@ -571,8 +571,8 @@ audio_decode_worker::prepare_B(const QUrl &source)
         m_has_B = true;
     }
 
-    // The slot is only read when A's file ends. If that already happened, B was committed with
-    // whatever the slot held then.
+    // The slot is only read when A's file ends. If that already happened, B was committed (or the
+    // tape ended) with whatever the slot held then: take that back while A is still audible.
     repoint_armed_B();
 }
 
@@ -581,7 +581,11 @@ audio_decode_worker::repoint_armed_B ()
 {
     std::lock_guard<std::mutex> lock(m_seek_decode_mutex);   // decode and seek are mutually exclusive
 
-    if (m_ring.boundary_snapshot().phase != audio_ring_buffer::boundary_phase::armed) return;
+    using phase = audio_ring_buffer::boundary_phase;
+    const phase now = m_ring.boundary_snapshot().phase;
+
+    if (now == phase::none) { resume_ended_tape(); return; }
+    if (now != phase::armed) return;
 
     {
         std::lock_guard<std::mutex> B_lock(m_B_mutex);
@@ -600,6 +604,22 @@ audio_decode_worker::repoint_armed_B ()
     }
 
     m_decode_timer->setInterval(commit_B(m_track_A_source));
+}
+
+void
+audio_decode_worker::resume_ended_tape ()
+{
+    if (!fmt_ctx || !m_ring.tape_ended()) return;   // still decoding A, or nothing open to follow
+
+    std::lock_guard<std::mutex> B_lock(m_B_mutex);
+    if (!m_has_B) return;   // the slot is empty again (undo_prepare_B lands here too)
+
+    {
+        const auto quiesce = m_ring.quiesce();
+        if (!m_ring.retract_tape_end(quiesce)) return;   // the device drained A already: tape_ran_out reports it
+    }
+
+    m_decode_timer->setInterval(commit_B(m_open_source));   // A's file is the open one, parked at its end
 }
 
 void
