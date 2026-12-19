@@ -62,10 +62,14 @@ RowLayout {
             seekGuard.stop()
         }
 
+        // The engine reports the same position it did last poll while it should be advancing:
+        // sweeping from a frozen anchor would only replay the last pollIntervalMs over and over
+        const stalled = isPlaying && polled === lastpoll_ms
+
         lastpoll_ms = polled
         position_ms = polled // the projection re-anchors on every accepted poll
 
-        if (isPlaying && polled < stateModel.duration_ms) {
+        if (isPlaying && !stalled && polled < stateModel.duration_ms) {
             sweep.restart()
         } else {
             sweep.stop()
