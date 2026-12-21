@@ -12,9 +12,10 @@
 #include "tokens.hpp"
 
 #include <QFile>
-#include <QtConcurrent/QtConcurrent>
+#include <QReadWriteLock>
+#include <QtConcurrent/QtConcurrentRun>
 
-#include <optional>
+#include <algorithm>
 
 Q_LOGGING_CATEGORY(l_lyricsmanifest, "lyrics");
 
@@ -22,90 +23,82 @@ using namespace syrinc;
 using namespace syrinc::audio;
 using namespace syrinc::timestamps;
 
-// decoupled
-struct syrinc_lyric_ {
-    syrinc::timestamps::timestamp ts;
-    QString text;
-};
-
-static QVariant
-// project syrinc_lyric_ ­-> public Lyric
-to_lyric_gadget(const syrinc_lyric_ &x)
-{
-    return QVariant::fromValue(Lyric{
-        static_cast<quint64>(x.ts.as_ms()),
-        x.text
-    });
-}
-
-static const role_definitions<syrinc_lyric_> lyrics_roles = {
-    // ask to_lyric_gadget what to return
-    { "model", to_lyric_gadget },
-    { "modelData", to_lyric_gadget }
-};
-
 namespace {
 
-struct LyricLookup {
-    std::optional<int> active_row; // index of the last line with ts <= ts_ms
-    std::optional<int> next_row;   // index of the first line with ts > ts_ms
+QVariant to_lyric_variant(const Lyric &lyric)
+{
+    return QVariant::fromValue(lyric);
+}
+
+const role_definitions<Lyric> lyrics_roles = {
+    { "model", to_lyric_variant },
+    { "modelData", to_lyric_variant },
 };
 
-LyricLookup
-lookup_lyrics_at(const std::vector<syrinc_lyric_> &lyrics, quint64 ts_ms)
+// Tag -> sorted lyrics. Blocking; meant for a worker thread.
+std::vector<Lyric> read_lyrics(const QString &source)
 {
-    auto it = std::upper_bound(
-        lyrics.begin(), lyrics.end(), timestamp(static_cast<int64_t>(ts_ms)),
-        [](const timestamp &pos, const syrinc_lyric_ &line) {
-            return pos.as_ms() < line.ts.as_ms();
-        });
+    if (!QFile::exists(source))
+        return {};
 
-    LyricLookup result;
-    if (it != lyrics.begin()) {
-        // people write their .lrc data for the last line to govern, return that instead
-        result.active_row = static_cast<int>(std::distance(lyrics.begin(), std::prev(it)));
-    }
-    if (it != lyrics.end())
-        result.next_row = static_cast<int>(std::distance(lyrics.begin(), it));
-    return result;
-}
+    const filelines lrc = process::process_lyrics(
+        get_audio_lyrics(source.toStdString()),
+        { .dropmetadata = true, .unwrap = true });
 
-}
+    std::vector<Lyric> lyrics;
+    lyrics.reserve(lrc.size());
 
-// Private implementation class sealing the internal components
-class LyricsManifestPrivate {
-public:
-    LyricsManifestPrivate() : m_roles(lyrics_roles) {}
-
-    std::vector<syrinc_lyric_> m_lyrics;
-    compiled_role_set<syrinc_lyric_> m_roles;
-    mutable QReadWriteLock m_lock;
-
-    QFuture<filelines> read_from_metadata_tag(const QString &source) {
-        if (!QFile::exists(source)) {
-            return QtFuture::makeReadyValueFuture(filelines());
+    for (const std::string &line : lrc) {
+        const std::vector<timestamp> stamps = lines::line_timestamps(line);
+        if (stamps.size() != 1) [[unlikely]] {
+            qCWarning(l_lyricsmanifest) << "The syrinc lyrics submodule did not unwrap the lyrics correctly. "
+                << "This should not happen, and lyrics progression may not work as expected.";
         }
 
-        return QtConcurrent::run([source]() {
-            std::string nativeString = source.toStdString();
-            return get_audio_lyrics(nativeString);
-        }).then([](filelines extracted_lines) {
-            return process::process_lyrics(std::move(extracted_lines), {
-                .dropmetadata=true,
-                .unwrap=true,
-            });
+        lyrics.push_back({
+            stamps.empty() ? 0 : static_cast<quint64>(stamps.front().as_ms()),
+            QString::fromStdString(tokens::trim_string(lines::strip_timestamps(line))),
         });
+    }
+
+    // Required by the binary search; stable keeps file order on equal timestamps.
+    std::ranges::stable_sort(lyrics, {}, &Lyric::timestamp);
+    return lyrics;
+}
+
+std::string to_lrc_line(const Lyric &lyric)
+{
+    const timestamp ts(static_cast<int64_t>(lyric.timestamp));
+    return "[" + ts.as_string() + "] " + lyric.text.toStdString();
+}
+
+} // namespace
+
+class LyricsManifestPrivate {
+public:
+    compiled_role_set<Lyric> m_roles{lyrics_roles};
+
+    // Sorted by timestamp: an implicit balanced search tree, position == model row.
+    std::vector<Lyric> m_lyrics;
+    mutable QReadWriteLock m_lock;
+
+    // Identifies the latest load/clear. Model thread only.
+    quint64 m_generation = 0;
+
+    // Row of the last lyric at or before ts_ms, -1 if none. Caller holds m_lock.
+    int row_at(quint64 ts_ms) const
+    {
+        const auto next = std::ranges::upper_bound(m_lyrics, ts_ms, {}, &Lyric::timestamp);
+        return static_cast<int>(next - m_lyrics.begin()) - 1;
     }
 };
 
-// private constructor utilizing unique_ptr standard setup
 LyricsManifestLI::LyricsManifestLI(QObject *parent)
     : QAbstractListModel(parent),
       m_d(std::make_unique<LyricsManifestPrivate>())
 {
 }
 
-// explicit definition handles incomplete types gracefully across object borders
 LyricsManifestLI::~LyricsManifestLI() = default;
 
 int
@@ -120,7 +113,8 @@ LyricsManifestLI::rowCount(const QModelIndex &parent) const
 size_t
 LyricsManifestLI::line_count() const
 {
-    return static_cast<size_t>(m_d->m_lyrics.size());
+    QReadLocker locker(&m_d->m_lock);
+    return m_d->m_lyrics.size();
 }
 
 QVariant
@@ -129,7 +123,7 @@ LyricsManifestLI::data(const QModelIndex &index, int role) const
     QReadLocker locker(&m_d->m_lock);
 
     if (!index.isValid() || index.row() < 0
-        || index.row() >= static_cast<int>(m_d->m_lyrics.size()))
+        || static_cast<size_t>(index.row()) >= m_d->m_lyrics.size())
         return {};
 
     return m_d->m_roles.extract(role, m_d->m_lyrics[index.row()]);
@@ -145,70 +139,39 @@ std::vector<std::string>
 LyricsManifestLI::current_lines() const
 {
     QReadLocker locker(&m_d->m_lock);
+
     std::vector<std::string> lrc_lines;
     lrc_lines.reserve(m_d->m_lyrics.size());
-
-    // serialize the logical lyrics back to .lrc only to print it back
-    // utilizes a const ref to strictly avoid copying
-    for (const syrinc_lyric_ &single_timestamp_line : m_d->m_lyrics) {
-        lrc_lines.emplace_back(
-            "[" + single_timestamp_line.ts.as_string() + "] "
-            + single_timestamp_line.text.toStdString());
-    };
-
+    std::ranges::transform(m_d->m_lyrics, std::back_inserter(lrc_lines), to_lrc_line);
     return lrc_lines;
 }
 
 QFuture<void>
 LyricsManifestLI::repopulate_with_lyrics_for_file(const QString &source)
 {
-    return m_d->read_from_metadata_tag(source).then(
-        [](const filelines &lines) {
-            std::vector<syrinc_lyric_> decoupled_lines;
-            decoupled_lines.reserve(lines.size());
+    const quint64 generation = ++m_d->m_generation;
 
-            for (const std::string &line : lines) {
-                std::vector<timestamp> prolly_single_timestamp = lines::line_timestamps(line);
-                timestamp timestamp_to_use;
+    return QtConcurrent::run(read_lyrics, source)
+        .then(this, [this, generation](std::vector<Lyric> lyrics) {
+            if (generation != m_d->m_generation)
+                return; // superseded
 
-                if (prolly_single_timestamp.size() != 1) [[unlikely]] {
-                    qCWarning(l_lyricsmanifest) << "The syrinc lyrics submodule did not unwrap the lyrics correctly. "
-                        << "This should not happen, and lyrics progression may not work as expected.";
-
-                    if (prolly_single_timestamp.empty()) {
-                        timestamp_to_use = timestamp(0);
-                    } else {
-                        timestamp_to_use = prolly_single_timestamp.at(0);
-                    }
-                } else [[likely]] {
-                    timestamp_to_use = prolly_single_timestamp.at(0);
-                }
-
-                decoupled_lines.emplace_back(
-                    timestamp_to_use,
-                    QString::fromStdString(tokens::trim_string(lines::strip_timestamps(line)))
-                );
+            beginResetModel();
+            {
+                QWriteLocker locker(&m_d->m_lock);
+                m_d->m_lyrics.swap(lyrics); // old lyrics are freed outside the lock
             }
+            endResetModel();
 
-            return decoupled_lines;
-        }
-    ).then(this, [this](std::vector<syrinc_lyric_> lines_to_add) {
-        beginResetModel();
-
-        {
-            QWriteLocker locker(&m_d->m_lock);
-            m_d->m_lyrics = std::move(lines_to_add);
-        }
-
-        endResetModel();
-
-        emit count_changed();
-    });
+            emit count_changed();
+        });
 }
 
 void
 LyricsManifestLI::clear()
 {
+    ++m_d->m_generation; // before the early return: a load may be in flight
+
     if (m_d->m_lyrics.empty())
         return;
 
@@ -221,42 +184,49 @@ LyricsManifestLI::clear()
 }
 
 // Lookup
+// These use createIndex/row_at directly: index() and rowCount() would re-lock m_lock.
 
 std::optional<quint64>
 LyricsManifestLI::ts_of_lyric_at(quint64 ts_ms) const
 {
     QReadLocker locker(&m_d->m_lock);
-    const auto row = lookup_lyrics_at(m_d->m_lyrics, ts_ms).active_row;
-    if (!row) return std::nullopt;
 
-    return static_cast<quint64>(m_d->m_lyrics[*row].ts.as_ms());
+    const int row = m_d->row_at(ts_ms);
+    if (row < 0)
+        return std::nullopt;
+
+    return m_d->m_lyrics[row].timestamp;
 }
 
 std::optional<quint64>
 LyricsManifestLI::next_lyric_ts_at(quint64 ts_ms) const
 {
     QReadLocker locker(&m_d->m_lock);
-    const auto row = lookup_lyrics_at(m_d->m_lyrics, ts_ms).next_row;
-    if (!row) return std::nullopt;
 
-    return static_cast<quint64>(m_d->m_lyrics[*row].ts.as_ms());
+    const size_t next = m_d->row_at(ts_ms) + 1;
+    if (next >= m_d->m_lyrics.size())
+        return std::nullopt;
+
+    return m_d->m_lyrics[next].timestamp;
 }
 
 std::optional<QString>
 LyricsManifestLI::lyric_at(quint64 ts_ms) const
 {
     QReadLocker locker(&m_d->m_lock);
-    const auto row = lookup_lyrics_at(m_d->m_lyrics, ts_ms).active_row;
-    if (!row) return std::nullopt;
 
-    return m_d->m_lyrics[*row].text;
+    const int row = m_d->row_at(ts_ms);
+    if (row < 0)
+        return std::nullopt;
+
+    return m_d->m_lyrics[row].text;
 }
 
 QModelIndex
-LyricsManifestLI::index_of_lyric_at (quint64 ts_ms) const
+LyricsManifestLI::index_of_lyric_at(quint64 ts_ms) const
 {
     QReadLocker locker(&m_d->m_lock);
-    const auto row = lookup_lyrics_at(m_d->m_lyrics, ts_ms).active_row;
 
-    return row ? index(*row) : QModelIndex();
+    const int row = m_d->row_at(ts_ms);
+    return row < 0 ? QModelIndex() : createIndex(row, 0);
 }

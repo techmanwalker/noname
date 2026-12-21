@@ -44,7 +44,6 @@ public:
     void clear() override;
 
 signals:
-    void lines_changed();
     void count_changed();
 
 private:
