@@ -251,8 +251,9 @@ target_link_libraries(mediatransforms
 
 target_include_directories(mediatransforms
     PUBLIC
-        src/transforms/shuffle # playqueue instantiates ShuffleProxy
         src/transforms/filter  # the composition root builds MediaTransformsLI
+        src/transforms/permutationproxy
+        src/transforms/permutationproxy/projections
     PRIVATE
         src/transforms/logging
 )
@@ -865,7 +866,7 @@ if(PLAYER_BUILD_TESTS)
     )
 
     target_link_libraries(lightnesstest
-        PUBLIC
+        PRIVATE
             covers
     )
 

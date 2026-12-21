@@ -2,6 +2,7 @@
 
 #include "mediatypes.hpp"
 #include "rolecompiler.hpp" // Isolated completely to the implementation
+#include "rowruns.hpp"
 
 #include "virtual/mediatransforms.hpp"
 
@@ -9,6 +10,7 @@
 #include <cstddef>
 #include <functional>
 #include <numeric>
+#include <ranges>
 #include <vector>
 
 Q_LOGGING_CATEGORY(l_mediasequences, "mediasequences")
@@ -148,35 +150,20 @@ AbstractMediaSequence::__batch_remove_rows (std::vector<size_t> indices)
 {
     if (indices.empty()) return 0;
 
-    // descending, deduplicated: the run-merging loop below relies on both
-    std::ranges::sort(indices, std::greater<size_t>());
-    const auto dupes = std::ranges::unique(indices);
-    indices.erase(dupes.begin(), dupes.end());
+    const std::vector<RowRun> runs = contiguous_runs(std::move(indices));
 
-    const auto removed = static_cast<qsizetype>(indices.size());
-
-    size_t i = 0;
-    while (i < indices.size()) {
-        size_t last_idx = indices[i];
-        size_t first_idx = last_idx;
-
-        size_t j = i + 1;
-        while (j < indices.size() && indices[j] == first_idx - 1) {
-            first_idx = indices[j];
-            j++;
-        }
-
-        beginRemoveRows(QModelIndex(), static_cast<int>(first_idx), static_cast<int>(last_idx));
+    // highest run first: removing it doesn't shift the ones below
+    qsizetype removed = 0;
+    for (const RowRun &run : std::views::reverse(runs)) {
+        beginRemoveRows({}, run.first, run.last);
 
         {
             QWriteLocker locker (&m_d->m_lock);
-            for (size_t k = i; k < j; ++k) {
-                m_d->m_items.removeAt(static_cast<int>(indices[k]));
-            }
+            m_d->m_items.remove(run.first, run.length());
         }
 
         endRemoveRows();
-        i = j;
+        removed += run.length();
     }
 
     emit count_changed();

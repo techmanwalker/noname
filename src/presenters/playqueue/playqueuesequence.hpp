@@ -14,7 +14,8 @@
 
 #include "mediatypes.hpp"
 #include "playlistsequence.hpp"
-#include "shuffleproxy.hpp"
+#include "sequenceprojector.hpp"
+#include "shuffle.hpp"
 
 #include <QList>
 #include <QModelIndex>
@@ -28,13 +29,11 @@ namespace sequence {
 class State
 {
 public:
-    State();
-
+    State() : m_view(m_source) {}
 private:
-    friend struct Access; // defined in playqueuesequence.cpp: the only code allowed in here
-
-    PlaylistSequence m_source;
-    ShuffleProxy     m_view;
+    friend struct Access;
+    PlaylistSequence                     m_source;
+    SequenceProjector<ShuffleProjection> m_view; // after the source: dies first
 };
 
 // the model the queue presents; PlayQueueLI is an identity proxy over it

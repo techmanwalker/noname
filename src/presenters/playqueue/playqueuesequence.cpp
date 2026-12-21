@@ -3,19 +3,22 @@
 namespace sequence {
 
 struct Access {
-    static PlaylistSequence &source (State &s) { return s.m_source; }
-    static ShuffleProxy     &view   (State &s) { return s.m_view; }
+    static PlaylistSequence  &source  (State &s) { return s.m_source; }
+    static auto              &view    (State &s) { return s.m_view; }
+    static ShuffleProjection &shuffle (State &s) { return s.m_view.stage<ShuffleProjection>(); }
 };
 
-State::State()
+// every writer ends here: nothing may be lost or invented between the sequence and its projection
+static void
+verify ([[maybe_unused]] State &s)
 {
-    m_view.setSourceModel(&m_source);
+    Q_ASSERT_X(Access::view(s).consistent(), "sequence", "The projection and the source disagree on their items.");
 }
 
 QAbstractItemModel *
 projection (State &s)
 {
-    return &Access::view(s);
+    return Access::view(s).projection();
 }
 
 void
@@ -29,39 +32,24 @@ on_count_changed (State &s, const QObject *context, std::function<void()> callba
 QModelIndex
 to_source (State &s, const QModelIndex &projected)
 {
-    return Access::view(s).mapToSource(projected);
+    return Access::view(s).to_source(projected);
 }
 
 QPersistentModelIndex
 to_projected (State &s, const QModelIndex &source)
 {
-    return QPersistentModelIndex(Access::view(s).mapFromSource(source));
+    return QPersistentModelIndex(Access::view(s).from_source(source));
 }
 
-QPersistentModelIndex
-predecessor_of (State &s, const QModelIndex &projected)
-{
-    const ShuffleProxy &view = Access::view(s);
-    if (!projected.isValid() || projected.row() - 1 < 0) return {};
-
-    return QPersistentModelIndex(view.index(projected.row() - 1, 0));
-}
-
-QPersistentModelIndex
-successor_of (State &s, const QModelIndex &projected)
-{
-    const ShuffleProxy &view = Access::view(s);
-    if (!projected.isValid() || projected.row() + 1 >= view.rowCount()) return {};
-
-    return QPersistentModelIndex(view.index(projected.row() + 1, 0));
-}
+QPersistentModelIndex predecessor_of (State &s, const QModelIndex &projected) { return Access::view(s).predecessor_of(projected); }
+QPersistentModelIndex successor_of   (State &s, const QModelIndex &projected) { return Access::view(s).successor_of(projected); }
 
 // --- readers
 
 bool
 shuffled (State &s)
 {
-    return Access::view(s).shuffled();
+    return Access::shuffle(s).active();
 }
 
 int
@@ -75,13 +63,15 @@ items (State &s)
 {
     QList<Types::Track> in_source_order = Access::source(s).items();
 
-    const ShuffleProxy &view = Access::view(s);
-    if (!view.shuffled()) return in_source_order;
+    const auto &view = Access::view(s);
+    if (!view.reorders_presentation()) return in_source_order;
+
+    QAbstractItemModel *top = view.projection();
 
     QList<Types::Track> presented;
     presented.reserve(in_source_order.size());
-    for (int row = 0; row < view.rowCount(); ++row) {
-        presented.append(in_source_order.at(view.mapToSource(view.index(row, 0)).row()));
+    for (int row = 0; row < top->rowCount(); ++row) {
+        presented.append(in_source_order.at(view.to_source(top->index(row, 0)).row()));
     }
     return presented;
 }
@@ -99,7 +89,7 @@ pointed_to (State &s, const QPersistentModelIndex &projected,
     // mapToSource is the identity while unshuffled and the permutation while shuffled,
     // so this one call is the source's pointed_to in both modes
     return Access::source(s).pointed_to(
-        QPersistentModelIndex(Access::view(s).mapToSource(projected)), callback);
+        QPersistentModelIndex(Access::view(s).to_source(projected)), callback);
 }
 
 // --- writers
@@ -108,43 +98,48 @@ void
 clear (State &s)
 {
     Access::source(s).clear();
+    verify(s);
 }
-
 void
 batch_append (State &s, QList<Types::Track> tracks)
 {
     Access::source(s).batch_append(std::move(tracks));
+    verify(s);
 }
-
 void
 spawn (State &s, QList<Types::Track> tracks)
 {
     batch_append(s, std::move(tracks));
-    Access::view(s).reshuffle(); // no-op while unshuffled
+    Access::shuffle(s).rearrange(); // no-op while unshuffled
+    verify(s);
 }
 
 bool
 move_item (State &s, const QPersistentModelIndex &src, const QPersistentModelIndex &dest)
 {
-    if (Access::view(s).shuffled()) {
-        // only the shuffled view moves; the source keeps its order
-        return Access::view(s).move_presented(src, dest);
-    }
+    auto &view = Access::view(s);
 
-    // unshuffled: the projection is the source, so this is the real move
-    return Access::source(s).move_item(to_source(s, src), to_source(s, dest));
+    // an active stage moves alone; with none, the projection is the source: the real move
+    const bool moved = view.reorders_presentation()
+        ? view.move_presented(src, dest)
+        : Access::source(s).move_item(to_source(s, src), to_source(s, dest));
+
+    verify(s);
+    return moved;
 }
 
 void
 batch_remove (State &s, const QList<QPersistentModelIndex> &source_indices)
 {
     Access::source(s).batch_remove(source_indices);
+    verify(s);
 }
 
 void
 set_shuffled (State &s, bool enabled, const QPersistentModelIndex &lead)
 {
-    Access::view(s).set_shuffled(enabled, lead);
+    Access::view(s).set_active<ShuffleProjection>(enabled, lead);
+    verify(s);
 }
 
 }
