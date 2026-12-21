@@ -1,6 +1,8 @@
 #include "playqueue.hpp"
 
-#include "playqueuesequence.hpp"
+#include "playlistsequence.hpp"
+#include "sequenceprojector.hpp"
+#include "shuffle.hpp"
 
 #include "songfactory.hpp"
 
@@ -17,7 +19,10 @@ Q_LOGGING_CATEGORY(l_playqueue, "playqueue")
 class PlayQueueLIPrivate
 {
 public:
-    sequence::State                         state;
+    // Written to directly; the projector follows through the sequence's signals and presents.
+    PlaylistSequence                     sequence;
+    SequenceProjector<ShuffleProjection> projector;
+
     std::shared_ptr<configuration::manager> cm;
     std::shared_ptr<PlaylistsList>          pl;
 
@@ -25,9 +30,17 @@ public:
         std::shared_ptr<configuration::manager> confmanager,
         std::shared_ptr<PlaylistsList>          playlistslist
     ) :
+        projector(sequence),
         cm(std::move(confmanager)),
         pl(std::move(playlistslist))
     {}
+
+    // a new queue gets a new shuffle
+    void spawn (QList<Types::Track> tracks)
+    {
+        sequence.batch_append(std::move(tracks));
+        projector.rearrange<ShuffleProjection>(); // no-op while unshuffled
+    }
 };
 
 namespace {
@@ -86,11 +99,10 @@ PlayQueueLI::PlayQueueLI (
     : QIdentityProxyModel(parent),
       m_d(std::make_unique<PlayQueueLIPrivate> (confmanager, playlistslist))
 {
-    // There are two lists behind this queue (the source and its shuffled view) and only the
-    // sequence namespace may touch them. We present whatever it projects.
-    setSourceModel(sequence::projection(m_d->state));
+    // We write to the sequence and present what the projector makes of it.
+    setSourceModel(m_d->projector.projection());
 
-    sequence::on_count_changed(m_d->state, this, [this] { emit count_changed(); });
+    connect(&m_d->sequence, &PlaylistSequence::count_changed, this, [this] { emit count_changed(); });
 
     // load shuffle and repeat from conf file
     const auto shuffle_lines = m_d->cm->fetch_setting(configuration::setting::shuffle)    .value_or({});
@@ -129,7 +141,7 @@ PlayQueueLI::~PlayQueueLI() = default;
 QList<Types::Track>
 PlayQueueLI::items () const
 {
-    return sequence::items(m_d->state); // projected order
+    return m_d->projector.items<Types::Track>(); // projected order
 }
 
 QList<QUrl>
@@ -147,23 +159,23 @@ PlayQueueLI::sources() const
 int
 PlayQueueLI::item_count () const
 {
-    return sequence::item_count(m_d->state);
+    return m_d->sequence.rowCount();
 }
 
 void
 PlayQueueLI::clear ()
 {
-    sequence::clear(m_d->state);
+    m_d->sequence.clear();
 }
 
 QFuture<void>
 PlayQueueLI::batch_append (const QList<QUrl> &sources)
 {
     return song_factory::batch_extract(sources).then(this, [this] (QList<Types::Track> to_append) {
-        sequence::batch_append(m_d->state, std::move(to_append));
+        m_d->sequence.batch_append(std::move(to_append));
     });
 
-    // append is done at the end of both projections, playhead remains unchanged
+    // the projection follows the sequence, playhead remains unchanged
 }
 
 QFuture<void>
@@ -177,7 +189,7 @@ PlayQueueLI::spawn_queue(const QStringList &sources)
     }
 
     return song_factory::batch_extract(uri_sources).then(this, [this] (QList<Types::Track> to_spawn) {
-        sequence::spawn(m_d->state, std::move(to_spawn));
+        m_d->spawn(std::move(to_spawn));
 
         emit playhead_changed(); // the reshuffle emits nothing the queue listens to
     });
@@ -188,9 +200,9 @@ PlayQueueLI::move_item(const QPersistentModelIndex &src, const QPersistentModelI
 {
     if (src.model() != this || dest.model() != this) return false;
 
-    if (!sequence::move_item(m_d->state,
-                             QPersistentModelIndex(mapToSource(src)),
-                             QPersistentModelIndex(mapToSource(dest)))) return false;
+    // an active stage moves alone; with none, the projection is the sequence: the real move
+    if (!m_d->projector.move(QPersistentModelIndex(mapToSource(src)), QPersistentModelIndex(mapToSource(dest)),
+            [this](const QPersistentModelIndex &s, const QPersistentModelIndex &d) { return m_d->sequence.move_item(s, d); })) return false;
 
     // same track, maybe a different row; the upcoming track may have changed
     emit playhead_changed();
@@ -210,7 +222,7 @@ PlayQueueLI::respawn_queue(QList<Types::Track> tracks)
 {
     clear();
 
-    sequence::spawn(m_d->state, std::move(tracks));
+    m_d->spawn(std::move(tracks));
     emit playhead_changed();
 }
 
@@ -241,7 +253,7 @@ PlayQueueLI::batch_remove(const QList<QPersistentModelIndex> &indices)
         heir_row = m_playhead.row() - doomed_in_front;
     }
 
-    sequence::batch_remove(m_d->state, mapped_indices);
+    m_d->sequence.batch_remove(mapped_indices);
 
     if (playhead_doomed) {
         emit playhead_changed(); // the persistent playhead died with its row
@@ -278,8 +290,8 @@ QFuture<QPersistentModelIndex>
 PlayQueueLI::replace_with (const QUrl &source)
 {
     return song_factory::extract(source).then(this, [this] (Types::Track song) {
-        sequence::clear(m_d->state);
-        sequence::batch_append(m_d->state, QList<Types::Track>{std::move(song)});
+        m_d->sequence.clear();
+        m_d->sequence.batch_append(QList<Types::Track>{std::move(song)});
         return index_at(0);
     });
 }
@@ -287,7 +299,7 @@ PlayQueueLI::replace_with (const QUrl &source)
 QPersistentModelIndex
 PlayQueueLI::find_by_source(const QUrl &needle)
 {
-    return QPersistentModelIndex(mapFromSource(sequence::find_by_source(m_d->state, needle)));
+    return QPersistentModelIndex(mapFromSource(m_d->projector.find(&Types::Track::source, needle)));
 }
 
 std::optional<Types::Track>
@@ -295,9 +307,8 @@ PlayQueueLI::query_metadata_for_source(const QUrl &needle) const
 {
     std::optional<Types::Track> result = std::nullopt;
 
-    const bool success = sequence::pointed_to(
-        m_d->state,
-        sequence::find_by_source(m_d->state, needle),
+    const bool success = m_d->projector.pointed_to<Types::Track>(
+        m_d->projector.find(&Types::Track::source, needle),
         [&result](const Types::Track &prolly_song) {
             result = prolly_song;
             return true;
@@ -312,7 +323,7 @@ PlayQueueLI::query_metadata_for_source(const QUrl &needle) const
 QModelIndex
 PlayQueueLI::to_sequence (const QModelIndex &mine) const
 {
-    return sequence::to_source(m_d->state, mapToSource(mine));
+    return m_d->projector.to_source(mapToSource(mine));
 }
 
 QPersistentModelIndex
@@ -322,14 +333,14 @@ PlayQueueLI::predecessor_of (const QPersistentModelIndex &mine) const
     // a negative index is never valid
     if (!m_playhead.isValid()) return QPersistentModelIndex (index (item_count() - 1, 0));
 
-    return QPersistentModelIndex(mapFromSource(sequence::predecessor_of(m_d->state, mapToSource(mine))));
+    return QPersistentModelIndex(mapFromSource(m_d->projector.predecessor_of(mapToSource(mine))));
 }
 
 QPersistentModelIndex
 PlayQueueLI::successor_of (const QPersistentModelIndex &mine, bool strict) const
 {
     const QPersistentModelIndex upcoming_from_sequence =
-        mapFromSource(sequence::successor_of(m_d->state, mapToSource(mine)));
+        mapFromSource(m_d->projector.successor_of(mapToSource(mine)));
 
     if (strict) return upcoming_from_sequence;
 
@@ -353,7 +364,7 @@ PlayQueueLI::successor_of (const QPersistentModelIndex &mine, bool strict) const
 bool
 PlayQueueLI::shuffled () const
 {
-    return sequence::shuffled(m_d->state);
+    return m_d->projector.stage<ShuffleProjection>().active();
 }
 
 void
@@ -367,7 +378,7 @@ PlayQueueLI::set_shuffle (bool enabled)
     const QPersistentModelIndex lead = enabled ? QPersistentModelIndex(to_sequence(playhead()))
                                                : QPersistentModelIndex();
 
-    sequence::set_shuffled(m_d->state, enabled, lead);
+    m_d->projector.set_active<ShuffleProjection>(enabled, lead);
 
     emit shuffle_changed();
     emit playhead_changed(); // same track, different row; the upcoming track changed
@@ -380,7 +391,7 @@ void PlayQueueLI::set_repeat_mode(PlayQueueLI::repeat_mode mode)
 bool
 PlayQueueLI::pointed_to (const QPersistentModelIndex &idx, std::function<bool(const Types::Track &)> callback) const
 {
-    return sequence::pointed_to(m_d->state, QPersistentModelIndex(mapToSource(idx)), callback);
+    return m_d->projector.pointed_to<Types::Track>(QPersistentModelIndex(mapToSource(idx)), callback);
 }
 
 QFuture<bool>

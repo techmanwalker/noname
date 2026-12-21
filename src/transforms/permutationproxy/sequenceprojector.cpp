@@ -62,8 +62,10 @@ SequenceProjectorBase::move_presented(const QPersistentModelIndex &src, const QP
     if (topmost == m_chain.rend()) return false;
 
     PermutationProxy *stage = *topmost;
-    return stage->move_presented(QPersistentModelIndex(stage->index(src.row(), 0)),
-                                 QPersistentModelIndex(stage->index(dest.row(), 0)));
+    const bool moved = stage->move_presented(QPersistentModelIndex(stage->index(src.row(), 0)),
+                                             QPersistentModelIndex(stage->index(dest.row(), 0)));
+    verify();
+    return moved;
 }
 
 void
@@ -77,6 +79,7 @@ SequenceProjectorBase::set_active(PermutationProxy &stage, bool enabled, const Q
     }
 
     stage.set_active(enabled, QPersistentModelIndex(lead));
+    verify();
 }
 
 bool
@@ -90,4 +93,23 @@ SequenceProjectorBase::consistent() const
         if (!source.isValid() || from_source(source).row() != row) return false;
     }
     return true;
+}
+
+void
+SequenceProjectorBase::watch()
+{
+#ifndef QT_NO_DEBUG
+    // connected after the stages': Qt runs slots in connection order, so by now they followed
+    QObject::connect(m_source, &QAbstractItemModel::rowsInserted, &m_guard, [this] { verify(); });
+    QObject::connect(m_source, &QAbstractItemModel::rowsRemoved,  &m_guard, [this] { verify(); });
+    QObject::connect(m_source, &QAbstractItemModel::rowsMoved,    &m_guard, [this] { verify(); });
+    QObject::connect(m_source, &QAbstractItemModel::layoutChanged, &m_guard, [this] { verify(); });
+    QObject::connect(m_source, &QAbstractItemModel::modelReset,    &m_guard, [this] { verify(); });
+#endif
+}
+
+void
+SequenceProjectorBase::verify() const
+{
+    Q_ASSERT_X(consistent(), "SequenceProjector", "The projection and the sequence disagree on their items.");
 }

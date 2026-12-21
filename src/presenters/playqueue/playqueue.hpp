@@ -96,7 +96,7 @@ public:
         void repeat_changed ();
 
     private:
-        // PlayQueueLI space -> source space (the identity hop, then the sequence namespace's)
+        // PlayQueueLI space -> source space (the identity hop, then the projector's)
         QModelIndex to_sequence (const QModelIndex &mine) const;
 
         QPersistentModelIndex m_playhead;
