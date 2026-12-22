@@ -3,7 +3,7 @@
 #include "defaultroles.hpp"
 #include "songfactory.hpp" // IWYU pragma: keep
 
-#include "virtual/manager.hpp"
+#include "virtual/confmanager.hpp"
 
 ShortcutsListLI::ShortcutsListLI(QObject *parent, std::shared_ptr<configuration::manager> confmanager)
     : AbstractMediaSequence (parent, container_roles),

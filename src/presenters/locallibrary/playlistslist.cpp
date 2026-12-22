@@ -8,7 +8,7 @@
 
 #include "l_locallibrary.hpp"
 
-#include "virtual/manager.hpp"
+#include "virtual/confmanager.hpp"
 
 #include <QtConcurrent/QtConcurrent>
 

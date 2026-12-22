@@ -34,6 +34,10 @@ ColumnLayout {
 
     property bool gridMode: false
 
+    // Shown on the first and second page when it has nothing to list
+    property string placeholderText
+    property string openedPlaceholderText
+
     // The first page's heading. Follows the tab's title unless the tab says otherwise
     property string heading: title
     property real headingGap: Theme.sizes.cardCoverHeight / 16
@@ -130,6 +134,7 @@ ColumnLayout {
             id: firstPage
             items: root.model
             itemAt: root.itemAt
+            placeholderText: root.placeholderText
             extras: root.menuActions
             refreshable: true
         }
@@ -138,6 +143,7 @@ ColumnLayout {
             id: secondPage
             items: root.opened ? root.opened.tracks : []
             itemAt: (row) => root.opened.tracks[row]
+            placeholderText: root.openedPlaceholderText
             open: root.secondPageOpen // a fresh view, scrolled to the top, on every opening
         }
     }
@@ -148,6 +154,7 @@ ColumnLayout {
 
         required property var items
         required property var itemAt
+        property string placeholderText
         property list<T.Action> extras
         property bool refreshable: false
         property bool open: true
@@ -212,6 +219,17 @@ ColumnLayout {
             anchors.fill: parent
             active: listing.open && listing.hasItems
             sourceComponent: root.gridMode ? gridView : listView
+        }
+
+        BigThinLabel {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+
+            visible: view.item?.count === 0
+            text: listing.placeholderText
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
         }
 
         // Lays itself over the view (see its `parent`); the views know nothing of refreshing

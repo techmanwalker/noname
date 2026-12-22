@@ -13,7 +13,7 @@
 
 #include "virtual/audioengine.hpp"
 #include "virtual/coverstorage.hpp"
-#include "virtual/manager.hpp"
+#include "virtual/confmanager.hpp"
 #include "virtual/playerpresenter.hpp"
 #include "virtual/windowgeometry.hpp"
 

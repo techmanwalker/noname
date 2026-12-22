@@ -5,7 +5,7 @@
 #include "mediatypes.hpp"
 #include "songfactory.hpp"
 
-#include "virtual/manager.hpp"
+#include "virtual/confmanager.hpp"
 #include "virtual/mediatransforms.hpp"
 
 #include <malloc.h>
@@ -131,6 +131,12 @@ LocalLibraryLI::take_snapshots (const QSet<QUrl> &paths)
                 snapshots.append(snapshot.result());
             return snapshots;
         });
+}
+
+QString
+LocalLibraryLI::known_music_directories_path () const
+{
+    return cm->location(configuration::setting::known_music_directories);
 }
 
 QFuture<void>

@@ -4,7 +4,7 @@
 
 #include "basicsequenceops.hpp"
 
-#include "virtual/manager.hpp"
+#include "virtual/confmanager.hpp"
 #include "virtual/shortcutslist.hpp"
 
 #include <memory>

@@ -11,6 +11,9 @@ TabPage {
 
     gridMode: true
 
+    placeholderText: qsTr("No artists listed.")
+    openedPlaceholderText: qsTr("This artist has no listed tracks in your library.")
+
     function refresh(): void {
         root.model = LocalLibrary.artists()
     }

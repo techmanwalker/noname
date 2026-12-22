@@ -4,7 +4,7 @@
 #include "mediatypes.hpp"
 
 #include "virtual/locallibrary.hpp" // interface header
-#include "virtual/manager.hpp"
+#include "virtual/confmanager.hpp"
 
 #include <QFuture>
 #include <QLoggingCategory>
@@ -19,6 +19,8 @@ class LocalLibraryLI : public DirectoryList, public LocalLibrary
 
 public:
     explicit LocalLibraryLI(QObject *parent, std::shared_ptr<configuration::manager> confmanager);
+
+    QString known_music_directories_path () const override;
 
     // Resolve what the snapshot of the given directory path(s) should become.
     [[nodiscard]] QFuture<Types::Directory> take_snapshot (const QUrl &dir_path);

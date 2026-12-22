@@ -3,6 +3,8 @@
 #include "basicdiskio.hpp"
 #include "standardpaths.hpp"
 
+#include "virtual/confmanager.hpp"
+
 #include <QDir>
 #include <QLockFile>
 #include <QStandardPaths>
@@ -11,10 +13,8 @@
 
 namespace configuration {
 
-Q_LOGGING_CATEGORY(l_configuration, "memory.configuration");
-
 QString
-file (setting s)
+managerLI::location (setting s) const
 {
     QString conf_file_name;
 
@@ -46,6 +46,8 @@ file (setting s)
     return conf_dir.absoluteFilePath(conf_file_name);
 }
 
+Q_LOGGING_CATEGORY(l_configuration, "memory.configuration");
+
 // managerLI implementation
 
 managerLI::managerLI(QObject *parent)
@@ -56,14 +58,14 @@ managerLI::managerLI(QObject *parent)
 std::optional<QStringList>
 managerLI::fetch_setting (setting s)
 {
-    return diskio::read_lines(file(s));
+    return diskio::read_lines(location(s));
 }
 
 
 QFuture<bool>
 managerLI::write_setting (setting s, const QStringList &lines)
 {
-    return diskio::write_lines(file(s), lines);
+    return diskio::write_lines(location(s), lines);
 }
 
 }

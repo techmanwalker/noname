@@ -42,6 +42,10 @@ public:
         return call (&LocalLibrary::itemAt, row);
     }
 
+    Q_INVOKABLE QString knownMusicDirectoriesListPath () const {
+        return call (&LocalLibrary::known_music_directories_path);
+    }
+
 signals:
     void refreshFinished();
 };

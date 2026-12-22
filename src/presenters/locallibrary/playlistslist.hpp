@@ -4,7 +4,7 @@
 #include "basicsequenceops.hpp"
 #include "mediatypes.hpp"
 
-#include "virtual/manager.hpp"
+#include "virtual/confmanager.hpp"
 #include "virtual/playlistslist.hpp"
 
 #include <memory>

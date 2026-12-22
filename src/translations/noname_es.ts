@@ -9,6 +9,16 @@
         <translation>Álbumes</translation>
     </message>
     <message>
+        <location filename="../qml/browser/vtabs/Albums.qml" line="14"/>
+        <source>No albums listed.</source>
+        <translation>No se han listado álbumes.</translation>
+    </message>
+    <message>
+        <location filename="../qml/browser/vtabs/Albums.qml" line="15"/>
+        <source>No tracks belong to this album.</source>
+        <translation>Ninguna pista pertenece a este álbum.</translation>
+    </message>
+    <message>
         <source>Unknown Album</source>
         <translation type="vanished">Álbum desconocido</translation>
     </message>
@@ -50,6 +60,16 @@
         <location filename="../qml/browser/vtabs/Artists.qml" line="9"/>
         <source>Artists</source>
         <translation>Artistas</translation>
+    </message>
+    <message>
+        <location filename="../qml/browser/vtabs/Artists.qml" line="14"/>
+        <source>No artists listed.</source>
+        <translation>No se listaron artistas.</translation>
+    </message>
+    <message>
+        <location filename="../qml/browser/vtabs/Artists.qml" line="15"/>
+        <source>This artist has no listed tracks in your library.</source>
+        <translation>Este artista no tiene pistas listadas en tu biblioteca.</translation>
     </message>
     <message>
         <source>Unknown Artist</source>
@@ -103,6 +123,20 @@
         <source>Folders</source>
         <translation>Carpetas</translation>
     </message>
+    <message>
+        <location filename="../qml/browser/vtabs/Folders.qml" line="13"/>
+        <source>No music directories set up. List your music directories paths in file %1</source>
+        <translation>No se configuraron directorios de música. Lista las rutas de tus directorios de música en el archivo %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/browser/vtabs/Folders.qml" line="15"/>
+        <source>This directory does not contain any track.</source>
+        <translation>Este directorio no contiene ninguna pista.</translation>
+    </message>
+    <message>
+        <source>This music directory is empty.</source>
+        <translation type="vanished">Este directorio de música está vacío.</translation>
+    </message>
     <message numerus="yes">
         <source>%n track(s)</source>
         <comment>number of tracks in this directory</comment>
@@ -148,7 +182,7 @@
         <translation type="vanished">No hay letras disponibles</translation>
     </message>
     <message>
-        <location filename="../qml/theater/Lyrics.qml" line="46"/>
+        <location filename="../qml/theater/Lyrics.qml" line="55"/>
         <source>No lyrics available.</source>
         <translation>No hay letras disponibles.</translation>
     </message>
@@ -231,7 +265,7 @@
     <message>
         <location filename="../qml/listings/delegates/MediaPresentation.qml" line="28"/>
         <source>Unnamed Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Carpeta sin nombre</translation>
     </message>
     <message>
         <source>Untitled Folder</source>
@@ -351,8 +385,18 @@
         <source>Playlists</source>
         <translation>Listas de reproducción</translation>
     </message>
+    <message>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="18"/>
+        <source>No saved playlists. Create one by saving your current play queue as a playlist.</source>
+        <translation>No hay listas de reproducción guardadas. Crea una guardando tu cola de reproducción actual como una lista de reproducción.</translation>
+    </message>
+    <message>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="19"/>
+        <source>This playlist is empty.</source>
+        <translation>Esta lista de reproducción está vacía.</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="29"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="52"/>
         <source>Delete playlist(s)</source>
         <comment>in the tab that displays your Playlists</comment>
         <translation>
@@ -376,7 +420,7 @@
 <context>
     <name>PullToRefresh</name>
     <message>
-        <location filename="../qml/primitives/PullToRefresh.qml" line="112"/>
+        <location filename="../qml/primitives/PullToRefresh.qml" line="116"/>
         <source>Release to refresh</source>
         <translation>Suelta para actualizar</translation>
     </message>
@@ -479,17 +523,15 @@
 <context>
     <name>TabPage</name>
     <message>
-        <location filename="../qml/browser/vtabs/TabPage.qml" line="107"/>
         <source>List</source>
-        <translation>Lista</translation>
+        <translation type="vanished">Lista</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/TabPage.qml" line="107"/>
         <source>Grid</source>
-        <translation>Cuadrícula</translation>
+        <translation type="vanished">Cuadrícula</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/TabPage.qml" line="197"/>
+        <location filename="../qml/browser/vtabs/TabPage.qml" line="205"/>
         <source>Play all</source>
         <translation>Reproducir todo</translation>
     </message>
@@ -626,7 +668,7 @@
         <translation type="vanished">Tu biblioteca</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Tracks.qml" line="22"/>
+        <location filename="../qml/browser/vtabs/Tracks.qml" line="24"/>
         <source>Search results</source>
         <translation>Resultados de búsqueda</translation>
     </message>
@@ -636,7 +678,12 @@
         <translation>Pistas</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Tracks.qml" line="103"/>
+        <location filename="../qml/browser/vtabs/Tracks.qml" line="20"/>
+        <source>No tracks in your library.</source>
+        <translation>No hay pistas en tu biblioteca.</translation>
+    </message>
+    <message>
+        <location filename="../qml/browser/vtabs/Tracks.qml" line="105"/>
         <source>The track you are looking for is likely not in your Library.</source>
         <translation>La pista que buscas probablemente no está en tu biblioteca.</translation>
     </message>

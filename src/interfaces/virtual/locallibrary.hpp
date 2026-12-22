@@ -25,6 +25,8 @@ public:
     virtual QList<Types::Album>  albums   () const = 0;
 
     virtual Types::Directory itemAt (int row) = 0;
+
+    virtual QString known_music_directories_path () const = 0;
 };
 
 inline constexpr const char* LocalLibrary_iid = interface_iid<"LocalLibrary">.buf;

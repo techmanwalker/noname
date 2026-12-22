@@ -11,6 +11,9 @@ TabPage {
 
     gridMode: true
 
+    placeholderText: qsTr("No albums listed.")
+    openedPlaceholderText: qsTr("No tracks belong to this album.")
+
     function refresh(): void {
         root.model = LocalLibrary.albums()
     }

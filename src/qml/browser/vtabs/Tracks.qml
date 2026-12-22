@@ -17,6 +17,8 @@ TabPage {
 
     property list<track> displayedTracks
 
+    placeholderText: qsTr("No tracks in your library.")
+
     model: displayedTracks
     gridMode: true
     heading: searchBarItem.clearable ? qsTr("Search results") : title

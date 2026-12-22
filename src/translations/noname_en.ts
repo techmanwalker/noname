@@ -38,7 +38,7 @@
 <context>
     <name>Playlists</name>
     <message numerus="yes">
-        <location filename="../qml/browser/vtabs/Playlists.qml" line="29"/>
+        <location filename="../qml/browser/vtabs/Playlists.qml" line="52"/>
         <source>Delete playlist(s)</source>
         <comment>in the tab that displays your Playlists</comment>
         <translation>

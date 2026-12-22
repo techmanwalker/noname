@@ -15,6 +15,9 @@ TabPage {
     model: PlaylistsList
     itemAt: (row) => PlaylistsList.itemAt(row)
 
+    placeholderText: qsTr("No saved playlists. Create one by saving your current play queue as a playlist.")
+    openedPlaceholderText: qsTr("This playlist is empty.")
+
     renamable: true
     onRenameRequested: (oldName, newName) => PlaylistsList.renamePlaylist(oldName, newName)
 

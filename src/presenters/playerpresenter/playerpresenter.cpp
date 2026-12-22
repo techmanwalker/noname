@@ -8,7 +8,7 @@
 
 #include "virtual/audioengine.hpp"
 #include "virtual/coverstorage.hpp"
-#include "virtual/manager.hpp"
+#include "virtual/confmanager.hpp"
 #include "virtual/playqueue.hpp"
 
 #include <QImage>

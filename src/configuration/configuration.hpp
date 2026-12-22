@@ -7,13 +7,11 @@
 #include <QString>
 #include <QUrl>
 
-#include "virtual/manager.hpp"
+#include "virtual/confmanager.hpp"
 
 namespace configuration {
 
 Q_DECLARE_LOGGING_CATEGORY(l_configuration)
-
-QString file (setting s);
 
 class managerLI : public QObject, public manager
 {
@@ -22,6 +20,8 @@ class managerLI : public QObject, public manager
 public:
     explicit managerLI(QObject *parent);
     ~managerLI() override = default;
+
+    QString location (setting s) const override;
 
     std::optional<QStringList> fetch_setting (setting s) override;
 

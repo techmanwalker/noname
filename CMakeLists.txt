@@ -298,8 +298,8 @@ target_include_directories(configuration
         src/configuration
 )
 
-
 add_library(configuration_in INTERFACE)
+# diskio should not be here
 target_include_directories(configuration_in INTERFACE src/interfaces)
 target_link_libraries(configuration_in INTERFACE Qt6::Core)
 

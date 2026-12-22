@@ -5,7 +5,7 @@
 
 #include <memory>
 
-#include "virtual/manager.hpp"
+#include "virtual/confmanager.hpp"
 #include "virtual/windowgeometry.hpp"
 
 class WindowGeometryLI : public QObject, public WindowGeometry
