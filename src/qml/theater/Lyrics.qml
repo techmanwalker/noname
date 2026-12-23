@@ -80,7 +80,11 @@ ColumnLayout {
 
             focusIndex: root.highlightedRowIndex
             autoscrollEnabled: root.autoscrollEnabled
-            // autoscrollDurationMs: 0
+
+            Binding on autoscrollDurationMs {
+                value: 0
+                when: LyricsManifest.noLyricsTransitions
+            }
 
             // The layout resizes us in its polish pass, after any Qt.callLater
             // has already run, so recentering has to follow the actual resize.

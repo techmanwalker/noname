@@ -70,6 +70,9 @@ main (int argc, char ** argv)
     // whether to react to cover lightness
     bool disable_lightness_awareness = false;
 
+    // zero ms from one lyric to another
+    bool no_lyrics_transitions = false;
+
     // default target backend for soundio
     audio_backend backend { audio_backend::pulseaudio };
 
@@ -97,7 +100,14 @@ main (int argc, char ** argv)
             "-l,--disable-light-awareness",
             disable_lightness_awareness,
             "Always keep the theater background at mid-brightness and \
-                disable automatic light/dark keying"
+                disable automatic light/dark keying."
+        );
+        cli.add_flag(
+            "--no-lyrics-transitions",
+            no_lyrics_transitions,
+            "Lyrics advance instantly without transitions. Ideal to \
+                manually create and edit .lrc files with greater \
+                accuracy."
         );
 
         cli.allow_extras();
@@ -233,6 +243,8 @@ main (int argc, char ** argv)
     PlaylistsListProxy    ::inject(pl);
     MediaTransformsProxy  ::inject(mf);
     WindowGeometryProxy   ::inject(wi);
+
+    LyricsManifestProxy   ::setNoLyricsTransitions(no_lyrics_transitions);
 
     QTranslator translator;
     if (translator.load(QLocale::system(), name_qstr, "_", ":/i18n")) {
