@@ -123,6 +123,10 @@ LocalLibraryLI::take_snapshots (const QSet<QUrl> &paths)
     for (const QUrl &dir_path : paths)
         snapshot_futures.append(take_snapshot(dir_path));
 
+    if (snapshot_futures.isEmpty()) {
+        return QtFuture::makeReadyValueFuture<QList<Types::Directory>>({});
+    }
+
     return QtFuture::whenAll(snapshot_futures.begin(), snapshot_futures.end())
         .then(this, [](QList<QFuture<Types::Directory>> done) {
             QList<Types::Directory> snapshots;
@@ -192,7 +196,8 @@ LocalLibraryLI::refresh ()
                 "%2\n").arg(join_urls(inmemorypaths, ", "), join_urls(dirlist, ", ")).toUtf8().constData()
         );
 
-        emit refreshFinished();
+        // queued: with nothing to extract this runs inside refresh(), before callers can listen
+        QMetaObject::invokeMethod(this, &LocalLibraryLI::refreshFinished, Qt::QueuedConnection);
     });
 }
 
