@@ -129,6 +129,7 @@ bool
 rename_file (const QString &src_path, const QString &dest_path)
 {
     if (!QFile::exists(src_path)) {
+        qCWarning (l_diskio) << "File to rename" << src_path << "does not exist.";
         return false;
     }
 

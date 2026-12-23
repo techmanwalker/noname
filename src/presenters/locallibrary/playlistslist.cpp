@@ -88,7 +88,7 @@ PlaylistsListLI::refresh ()
 
                 // song_factory reads the metadata for each path
                 Types::Playlist playlist {
-                    QFileInfo(playlist_text).baseName(),
+                    QFileInfo(playlist_text).fileName(),
                     std::move(tracks_of_playlist),
                 };
 
