@@ -197,7 +197,7 @@ LocalLibraryLI::refresh ()
         );
 
         // queued: with nothing to extract this runs inside refresh(), before callers can listen
-        QMetaObject::invokeMethod(this, &LocalLibraryLI::refreshFinished, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(this, &LocalLibraryLI::refresh_finished, Qt::QueuedConnection);
     });
 }
 
@@ -299,7 +299,7 @@ LocalLibraryLI::albums () const
 }
 
 Types::Directory
-LocalLibraryLI::itemAt(int row)
+LocalLibraryLI::item_at(int row)
 {
     // to mark as const, pointed_to should overload to mark itself as const when T is
     std::unique_ptr<Types::Directory> dptr;

@@ -34,10 +34,10 @@ public:
     QList<Types::Artist> artists  () const override;
     QList<Types::Album>  albums   () const override;
 
-    Types::Directory itemAt (int row) override;
+    Types::Directory item_at (int row) override;
 
 signals:
-    void refreshFinished ();
+    void refresh_finished ();
 
 private:
     std::shared_ptr<configuration::manager> cm;

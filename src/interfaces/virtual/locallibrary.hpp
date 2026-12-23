@@ -24,7 +24,7 @@ public:
     virtual QList<Types::Artist> artists  () const = 0;
     virtual QList<Types::Album>  albums   () const = 0;
 
-    virtual Types::Directory itemAt (int row) = 0;
+    virtual Types::Directory item_at (int row) = 0;
 
     virtual QString known_music_directories_path () const = 0;
 };

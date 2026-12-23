@@ -16,7 +16,7 @@ class LocalLibraryProxy : public QIdentityProxyModel,
 
 public:
     explicit LocalLibraryProxy(QObject *parent = nullptr) : QIdentityProxyModel(parent) {
-        forward(SIGNAL(refreshFinished()), SIGNAL(refreshFinished()));
+        forward(SIGNAL(refresh_finished()), SIGNAL(refreshFinished()));
     }
 
     Q_INVOKABLE QFuture<void> refresh() {
@@ -39,7 +39,7 @@ public:
 
     // the Folders list is this model: its rows are Types::Directory under the "model" role
     Q_INVOKABLE Types::Directory itemAt(int row) const {
-        return call (&LocalLibrary::itemAt, row);
+        return call (&LocalLibrary::item_at, row);
     }
 
     Q_INVOKABLE QString knownMusicDirectoriesListPath () const {
