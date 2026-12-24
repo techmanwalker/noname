@@ -164,11 +164,13 @@ Row {
 
             spacing: root.trackCoverHeight * .2
 
-            PlayQueueHeader {
+            TrackHeader {
                 id: metadataContainer
                 title:  root.stateModel.title
                 artist: root.stateModel.artist
                 album:  root.stateModel.album
+
+                titleFontSize: 20
 
                 Layout.fillWidth: true
                 Layout.leftMargin: 15 // playlist track lateral padding

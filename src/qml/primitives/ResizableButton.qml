@@ -15,7 +15,7 @@ T.ToolButton {
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
                              implicitContentHeight + topPadding + bottomPadding)
 
-    padding: 6
+    padding: Theme.sizes.buttonPadding
 
     property bool magnify: true
 
@@ -30,7 +30,7 @@ T.ToolButton {
     hoverEnabled: true
 
     icon.name: root.iconName
-    
+
     icon.width: root.iconSize
     icon.height: root.iconSize
     icon.color: root.filled ? "black" : (root.lightMode ? "black" : "white")
@@ -38,7 +38,7 @@ T.ToolButton {
     text: root.text
 
     font.pointSize : magnify ? 13: 12
- 
+
     contentItem: IconLabel {
         spacing: root.spacing
         mirrored: root.mirrored
@@ -50,7 +50,7 @@ T.ToolButton {
         font: root.font
         color: root.icon.color
     }
-    
+
     font.weight: magnify ? Font.Light /*Yagami*/ : Font.Medium
 
     background: ElementBackground {

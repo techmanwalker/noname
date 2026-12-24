@@ -58,6 +58,8 @@ QtObject {
 
         required final property int scrollBarWidth
         required final property int loadingStrokeWidth
+
+        required final property int buttonPadding
     }
 
     final readonly property Palette dark: Palette {
@@ -145,5 +147,7 @@ QtObject {
 
         scrollBarWidth: 4
         loadingStrokeWidth: 4
+
+        buttonPadding: 6
     }
 }

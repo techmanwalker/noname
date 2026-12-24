@@ -287,6 +287,28 @@ T.ApplicationWindow {
                     Layout.preferredHeight: searchBox.height
                 }
             }
+
+            TrackHeader {
+                anchors.horizontalCenter: playerNavbar.horizontalCenter
+                anchors.verticalCenter: playerNavbar.verticalCenter
+                width: playerNavbar.width * 0.4
+
+                opacity: .7
+
+                titleFontSize: 12
+
+                anchors.verticalCenterOffset: Theme.sizes.buttonPadding
+
+                visible: stack_player.playerLyrics === 1 && !stack_player.immersive
+
+                title:  PlayerPresenter.title
+                artist: PlayerPresenter.artist
+
+                titleMaximumLineCount: 1
+                horizontalAlignment: Text.AlignHCenter
+
+                background: bg
+            }
         }
     }
 

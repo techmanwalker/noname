@@ -353,7 +353,7 @@
     </message>
 </context>
 <context>
-    <name>PlayQueueHeader</name>
+    <name>TrackHeader</name>
     <message>
         <location filename="../qml/theater/PlayQueueHeader.qml" line="62"/>
         <source>Unknown Artist</source>

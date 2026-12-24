@@ -12,6 +12,10 @@ Column {
     property string artist
     property string album
 
+    property int horizontalAlignment: Text.AlignLeft
+    property int titleFontSize: -1
+    property int titleMaximumLineCount: 3
+
     // no need to be very precise, used to calculate the backdrop lightness
     readonly property int textContentWidth: Math.max(title_it.contentWidth, artist_it.contentWidth, album_it.contentWidth)
     readonly property int textContentHeight: title_it.contentHeight + artist_it.contentHeight + album_it.contentHeight + spacing * 2
@@ -33,10 +37,18 @@ Column {
 
         text: root.title
         font.weight: Font.DemiBold
-        font.pointSize: 20
 
-        // the label spans the column; the glyphs fill contentWidth × contentHeight from its top-left
-        readonly property rect inkBounds: Qt.rect(titleBounds_.x, titleBounds_.y, contentWidth, contentHeight)
+        Binding on font.pointSize {
+            value: root.titleFontSize
+            when:  root.titleFontSize >= 0
+        }
+
+        horizontalAlignment: root.horizontalAlignment
+
+        // the label spans the column; the glyphs only fill contentWidth × contentHeight of it
+        readonly property rect inkBounds: Qt.rect(
+            titleBounds_.x + (root.horizontalAlignment === Text.AlignHCenter ? (width - contentWidth) / 2 : 0),
+            titleBounds_.y, contentWidth, contentHeight)
 
         property bool lightMode: Light.lightModeForBounds(inkBounds, root.background, PlayerPresenter)
 
@@ -47,7 +59,7 @@ Column {
         width: parent.width
         elide: Text.ElideRight
 
-        maximumLineCount: 3
+        maximumLineCount: root.titleMaximumLineCount
         wrapMode: Text.WordWrap
     }
 
@@ -65,6 +77,7 @@ Column {
 
         width: parent.width
         elide: Text.ElideRight
+        horizontalAlignment: root.horizontalAlignment
 
         color: title_it.lightMode ? Theme.light.texts.secondaryText : Theme.dark.texts.secondaryText
     }
@@ -80,5 +93,6 @@ Column {
 
         width: parent.width
         elide: Text.ElideRight
+        horizontalAlignment: root.horizontalAlignment
     }
 }
