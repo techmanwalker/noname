@@ -28,12 +28,8 @@ AutoscrollListView {
 
     clip: true
 
-    // a drag never makes the ListView "move", so userInteracting is blind to it,
-    // and so is a two-finger gesture until the fingers lift
-    autoscrollEnabled: !root.drag.armed && !trackpadScroll.active
-
-    KineticWheel { id: trackpadScroll; flickable: root }
-    readonly property alias wheel: trackpadScroll
+    // a drag never makes the ListView "move", so userInteracting is blind to it
+    autoscrollEnabled: !root.drag.armed
 
     property int scrollBarWidth: Theme.sizes.scrollBarWidth
 

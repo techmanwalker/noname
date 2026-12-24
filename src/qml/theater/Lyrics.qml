@@ -95,8 +95,6 @@ ColumnLayout {
                         lyricsRows_cBounds.y, interactiveWidth, lyricsRows_cBounds.height),
                 root.background, root.stateModel)
 
-            KineticWheel { flickable: lyricsRows_c }
-
             // Extra scroll room so row 0 / the last row can reach dead
             // center too, same as any line in the middle of the list.
 

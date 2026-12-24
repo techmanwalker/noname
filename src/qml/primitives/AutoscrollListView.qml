@@ -47,7 +47,12 @@ ListView {
     property bool racing: false
 
     // true while the user drives the view (flick, wheel, drag or scrollbar)
-    readonly property bool userInteracting: moving || (root.ScrollBar.vertical?.pressed ?? false)
+    // a two-finger gesture doesn't set `moving` until the fingers lift
+    readonly property bool userInteracting:
+        moving || trackpadScroll.active || (root.ScrollBar.vertical?.pressed ?? false)
+
+    KineticWheel { id: trackpadScroll; flickable: root }
+    readonly property alias wheel: trackpadScroll
 
     readonly property bool autoscrollAllowed:
         autoscrollEnabled && !userInteracting && !cooldownTimer.running
