@@ -363,8 +363,9 @@ Row {
                     title: qsTr("Queue")
                     iconName: "view-media-playlist-symbolic"
 
-                    MediaColumn {
+                    MediaCollection {
                         id: queueAndMetadata_c
+                        reorderable: true
                         anchors.fill: parent
 
                         model: PlayQueue

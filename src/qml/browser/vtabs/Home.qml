@@ -13,9 +13,12 @@ TabPage {
     heading: qsTr("Shortcuts")
     headingGap: shortcutsList.trackCoverHeight / 16
 
-    MediaRow {
+    MediaCollection {
         id: shortcutsList
         model: ShortcutsList
+
+        distribution: MediaCollection.Row
+        draggable: false
 
         Layout.fillWidth: true
 

@@ -73,17 +73,33 @@ ColumnLayout {
             }
         }
 
-        AutoscrollListView {
+        ListView {
             id: lyricsRows_c
 
             model: root.model
 
-            focusIndex: root.highlightedRowIndex
-            autoscrollEnabled: root.autoscrollEnabled
+            // Build every row: with uneven heights, a ListView only estimates where
+            // unbuilt ones are, and a far jump then misses its target
+            cacheBuffer: 1000000
 
-            Binding on autoscrollDurationMs {
-                value: 0
-                when: LyricsManifest.noLyricsTransitions
+            KineticWheel {
+                id: wheel
+                flickable: lyricsRows_c
+            }
+
+            Autoscroller {
+                id: scrolling
+                view: lyricsRows_c
+                horizontal: false
+                userInteracting: lyricsRows_c.moving || wheel.active
+
+                active: root.autoscrollEnabled
+                focusIndex: root.highlightedRowIndex
+
+                Binding on duration {
+                    value: 0
+                    when: LyricsManifest.noLyricsTransitions
+                }
             }
 
             // The layout resizes us in its polish pass, after any Qt.callLater
@@ -122,7 +138,7 @@ ColumnLayout {
                 if (root.highlightedRowIndex >= count)
                     return
 
-                scrollToFocus(animated)
+                scrolling.scrollToFocus(animated)
             }
 
             readonly property int interactiveWidth: root.width * 0.6

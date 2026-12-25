@@ -218,7 +218,20 @@ ColumnLayout {
             id: view
             anchors.fill: parent
             active: listing.open && listing.hasItems
-            sourceComponent: root.gridMode ? gridView : listView
+            sourceComponent: MediaCollection {
+                distribution: root.gridMode ? MediaCollection.VerticalGrid : MediaCollection.Column
+                model: listing.items
+                selection: sel
+                drag: dragger
+                dragKey: root.dragKey
+                reuseItems: root.gridMode
+
+                // as before: only the list autoscrolls and shows a reorder marker
+                autoscrollEnabled: !root.gridMode && !dragger.armed
+                reorderable: reorderable
+
+                onTrackRowClicked: (row) => listing.activate(row)
+            }
         }
 
         BigThinLabel {
@@ -238,34 +251,6 @@ ColumnLayout {
             wheel: view.item ? view.item.wheel : null
             enabled: listing.refreshable && root.pullToRefresh
             onRefreshRequested: root.refreshRequested()
-        }
-
-        Component {
-            id: gridView
-
-            MediaGrid {
-                model: listing.items
-                selection: sel
-                drag: dragger
-                dragKey: root.dragKey
-
-                reuseItems: true
-
-                onTrackRowClicked: (row) => listing.activate(row)
-            }
-        }
-
-        Component {
-            id: listView
-
-            MediaColumn {
-                model: listing.items
-                selection: sel
-                drag: dragger
-                dragKey: root.dragKey
-
-                onTrackRowClicked: (row) => listing.activate(row)
-            }
         }
     }
 }

@@ -5,17 +5,18 @@ import Player.PlayQueue
 import Player.Listings
 import Player.MediaTypes
 
-// Selection state, click semantics and context menu for a list/grid of media rows.
-// One instance per view; delegates forward their gestures to it.
+// Selection state, click semantics and context menu for a collection of media items.
+// One instance per view; delegates forward their gestures to it. Items are identified
+// by their model row (`row`, `rows` and `indices` below).
 Item {
     id: root
 
-    // the view's model; `indices` are rows of it
+    // the view's model; `indices` are model rows of it
     required property var model
 
     property list<int> indices: []
 
-    // How a row becomes a track. Defaults to a JS list; item models (the play queue)
+    // How a model row becomes a track. Defaults to a JS list; item models (the play queue)
     // override it, since `model[row]` doesn't work on them.
     property var trackAt: (row) => root.model[row]
 
@@ -35,7 +36,7 @@ Item {
         indices = next
     }
 
-    // a row outside the selection becomes the whole selection. Tells whether it did, for the
+    // an item outside the selection becomes the whole selection. Tells whether it did, for the
     // callers that only want it selected for as long as a gesture lasts (a drag).
     function adopt(row: int): bool {
         if (isSelected(row)) return false
@@ -43,14 +44,14 @@ Item {
         return true
     }
 
-    // the playable sources of `rows`, in their order
+    // the playable sources of the items at `rows`, in that order
     function sourcesFor(rows: list<int>): var {
         const sources = []
         rows.forEach(row => root.sourcesOf(row).forEach(s => sources.push(s)))
         return sources
     }
 
-    // a right-clicked row follows the same rule
+    // a right-clicked item follows the same rule
     function openMenuFor(row: int): void {
         adopt(row)
         menu.popup()
