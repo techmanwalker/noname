@@ -282,7 +282,7 @@ GridView {
 
     ScrollBar.vertical: AccessibleScrollBar {
         id: scrollbar
-        visible: !root.horizontal
+        visible: !root.horizontal && size < 1
         policy: ScrollBar.AsNeeded
 
         lightMode: root.trackRightLightMode
