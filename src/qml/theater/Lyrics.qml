@@ -112,7 +112,10 @@ ColumnLayout {
             // center too, same as any line in the middle of the list.
 
             header: Item {
-                height: autoscrollEnabled ? Window.height / 2 : 0
+                height: Math.max(
+                    (autoscrollEnabled ? Window.height / 2 : 0) - root.controlsFootprint,
+                    0
+                )
                 width: lyricsRows_c.width
 
                 TapHandler {
@@ -121,7 +124,10 @@ ColumnLayout {
             }
 
             footer: Item {
-                height: autoscrollEnabled ? Window.height / 2 : 0
+                height: Math.max(
+                    (autoscrollEnabled ? Window.height / 2 : 0) - root.controlsFootprint,
+                    0
+                )
                 width: lyricsRows_c.width
 
                 TapHandler {
