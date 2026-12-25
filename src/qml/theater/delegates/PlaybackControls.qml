@@ -22,6 +22,16 @@ ColumnLayout {
     property alias pollWhileNotVisible: duration.pollWhileNotVisible
     readonly property alias position_ms: duration.position_ms
 
+    property int controlsMinimumSpacing: 10
+
+    // basicControls is centered, so each side must fit the wider side group
+    Layout.minimumWidth: basicControls.implicitWidth
+        + 2 * Math.max(volcontrol.width, sideButtons.implicitWidth) + 2 * controlsMinimumSpacing
+
+    // creators set this instead of Layout.maximumWidth
+    property real widthCap: Number.POSITIVE_INFINITY
+    Layout.maximumWidth: Math.max(Layout.minimumWidth, widthCap + 2 * controlsMinimumSpacing)
+
     DurationControl {
         id: duration
 
@@ -45,6 +55,7 @@ ColumnLayout {
 
     // Bottom bar: volume | playback | shuffle+repeat
     Item {
+        id: controlsBar
         Layout.fillWidth: true
         Layout.preferredHeight: basicControls.height
 
@@ -77,6 +88,8 @@ ColumnLayout {
         }
 
         RowLayout {
+            id: sideButtons
+
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: 5

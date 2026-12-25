@@ -229,7 +229,7 @@ ColumnLayout {
         // free poll source
         pollWhileNotVisible: true
 
-        Layout.maximumWidth: lyricsRows_c.wrapWidth * 0.7
+        widthCap: lyricsRows_c.wrapWidth * 0.7
         Layout.alignment: Qt.AlignBottom | Qt.AlignHCenter
 
         Layout.topMargin: 15

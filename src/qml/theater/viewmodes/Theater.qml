@@ -117,7 +117,7 @@ Row {
 
             visible: !root.immersive || leftCol_hover.hovered
 
-            Layout.maximumWidth: Math.min(nowplaying_cover.width * .75 + 2 * buttonPadding, nowplaying_cover.width)
+            widthCap: Math.min(nowplaying_cover.width * .75 + 2 * buttonPadding, nowplaying_cover.width)
             Layout.alignment: Qt.AlignBottom | Qt.AlignHCenter
         }
 
