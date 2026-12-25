@@ -363,7 +363,7 @@ Row {
                     title: qsTr("Queue")
                     iconName: "view-media-playlist-symbolic"
 
-                    Playlist {
+                    MediaColumn {
                         id: queueAndMetadata_c
                         anchors.fill: parent
 

@@ -258,7 +258,7 @@ ColumnLayout {
         Component {
             id: listView
 
-            Playlist {
+            MediaColumn {
                 model: listing.items
                 selection: sel
                 drag: dragger

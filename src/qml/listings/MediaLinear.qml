@@ -10,7 +10,8 @@ import Player.Primitives
 AutoscrollListView {
     id: root
 
-    property size rowSize: Qt.size (Math.max(width - rightMargin, 120), 80)
+    // Set by the concrete list. Horizontal lists show cards, vertical ones show rows.
+    property size rowSize
 
     property bool lightMode: false
 
@@ -19,7 +20,7 @@ AutoscrollListView {
 
     property int playheadRowIdx: -1
 
-    // The playing row rests below the top edge by 0.4x its own height
+    // The playing row rests past the leading edge by 0.4x its own extent
     focusIndex: playheadRowIdx
     focusPosition: ListView.Beginning
     focusMarginRatio: 0.4
@@ -31,18 +32,11 @@ AutoscrollListView {
     // a drag never makes the ListView "move", so userInteracting is blind to it
     autoscrollEnabled: !root.drag.armed
 
-    property int scrollBarWidth: Theme.sizes.scrollBarWidth
+    property int trackCoverWidth:  horizontal ? Theme.sizes.cardCoverWidth  : Theme.sizes.rowTrackCoverWidth
+    property int trackCoverHeight: horizontal ? Theme.sizes.cardCoverHeight : Theme.sizes.rowTrackCoverHeight
 
-    // expose to Theater
-    readonly property int trackCoverWidth:     Theme.sizes.rowTrackCoverWidth
-    readonly property int trackCoverHeight:    Theme.sizes.rowTrackCoverWidth
-    readonly property int trackInnerSpacing:   trackCoverWidth / 8
-    readonly property int trackFadePadding:    Theme.sizes.rowTrackFadePadding
-    readonly property int trackLateralPadding: Theme.sizes.rowTrackLateralPadding
-
-    // Right padding reserves space for the scrollbar so it appears
-    // to float outside the list content without overlapping it
-    rightMargin: scrollbar.logicalWidth
+    // Whether rows can be picked up and carried
+    property bool draggable: true
 
     signal trackClicked(var clicked_track) // a container row too, when a page lists containers
     signal trackRowClicked (int row)
@@ -83,29 +77,15 @@ AutoscrollListView {
     property alias additionalMenuActions: ownSelection.extraActions
     property alias trackAt: ownSelection.trackAt
 
-    // A lone dragged row is a move; any other number of rows is not
-    SingleRowMove {
-        id: rowMove
-        view: root
-        selectionDrag: root.drag
-        lightMode: root.lightMode
+    readonly property alias ghost: ghostSpawner
 
-        onMoveRequested: (from, to) => {
-            root.selection.clear() // selected rows are raw ints, stale after a move
-            root.moveRequested(from, to)
-        }
-    }
-
-    // Several dragged rows travel as a ghost playlist. A lone row is SingleRowMove's, and
-    // the Loader below already draws it.
+    // Several dragged rows travel as a ghost playlist
     GhostSpawner {
+        id: ghostSpawner
         selectionDrag: root.drag
         cards: false
         dragKey: root.dragKey
         metadataOf: MediaPresentation.metadata
-
-        // a reorder inside this list is taken by the list itself, no DropArea answers it
-        acceptsDrop: rowMove.willMove
 
         lightMode: root.lightMode
         leftLightMode:  root.trackLeftLightMode
@@ -129,6 +109,8 @@ AutoscrollListView {
         width:  root.rowSize.width
         height: root.rowSize.height
 
+        readonly property int fadePadding: root.horizontal ? 0 : Theme.sizes.rowTrackFadePadding
+
         // Rides the playhead row in content space. The focus margin brings the row to
         // the pin; where the scroll can't (cooldown, drag, clamped ends) it stays on the row.
         visible: root.playheadRowIdx >= 0
@@ -139,8 +121,14 @@ AutoscrollListView {
 
         // Not row * stride: the ListView lays out lazily from the first visible row, so rows
         // removed above the viewport move originY instead of the visible rows.
-        y: root.originY + (root.headerItem ? root.headerItem.height : 0)
-           + row * (root.rowSize.height + root.spacing)
+        x: root.horizontal
+           ? root.originX + (root.headerItem ? root.headerItem.width : 0)
+             + row * (root.rowSize.width + root.spacing)
+           : 0
+        y: root.horizontal
+           ? 0
+           : root.originY + (root.headerItem ? root.headerItem.height : 0)
+             + row * (root.rowSize.height + root.spacing)
 
         Component.onCompleted: row = Math.max(root.playheadRowIdx, 0)
 
@@ -160,8 +148,8 @@ AutoscrollListView {
         playing: true
         lightMode: root.lightMode
 
-        inner_leftstop:   Theme.sizes.rowTrackFadePadding                       / Math.max(1, playheadBackground.width)
-        inner_rightstop: (playheadBackground.width - Theme.sizes.rowTrackFadePadding) / Math.max(1, playheadBackground.width)
+        inner_leftstop:   fadePadding                               / Math.max(1, playheadBackground.width)
+        inner_rightstop: (playheadBackground.width - fadePadding) / Math.max(1, playheadBackground.width)
     }
 
     delegate: MediaDelegate {
@@ -172,6 +160,10 @@ AutoscrollListView {
 
         item: MediaPresentation.itemOf(root.model, index, model)
 
+        card: root.horizontal
+        coverWidth:  root.trackCoverWidth
+        coverHeight: root.trackCoverHeight
+
         width:  root.rowSize.width
         height: root.rowSize.height
 
@@ -179,14 +171,14 @@ AutoscrollListView {
         leftLightMode:  root.trackLeftLightMode
         rightLightMode: root.trackRightLightMode
 
-        showSeparator: true
+        showSeparator: !root.horizontal
 
         selected: root.selection.isSelected(index)
 
         opacity: root.drag.carries(index) ? 0.4 : 1
 
-        SelectionDrag.Arm   { controller: root.drag; row: track.index }
-        SelectionDrag.Track { controller: root.drag; row: track.index }
+        SelectionDrag.Arm   { controller: root.drag; row: track.index; enabled: root.draggable }
+        SelectionDrag.Track { controller: root.drag; row: track.index; enabled: root.draggable }
 
         onClicked: {
             root.selection.clear() // a plain click drops the multi-selection
@@ -195,12 +187,5 @@ AutoscrollListView {
         }
         onCtrlClicked: root.selection.toggle(index)
         onRightClicked: root.selection.openMenuFor(index)
-    }
-
-    ScrollBar.vertical: AccessibleScrollBar {
-        id: scrollbar
-        policy: ScrollBar.AsNeeded
-
-        lightMode: root.trackRightLightMode
     }
 }

@@ -11,9 +11,9 @@ TabPage {
     iconName: "user-home-symbolic"
 
     heading: qsTr("Shortcuts")
-    headingGap: shortcutsList.shortcutCoverHeight / 16
+    headingGap: shortcutsList.trackCoverHeight / 16
 
-    Shortcuts {
+    MediaRow {
         id: shortcutsList
         model: ShortcutsList
 

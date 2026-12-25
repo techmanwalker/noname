@@ -17,6 +17,8 @@ import Player.Primitives
 ListView {
     id: root
 
+    readonly property bool horizontal: orientation === ListView.Horizontal
+
     // Row to follow. -1 means "no row": rest at the very beginning of the
     // content, header included.
     property int focusIndex: -1
@@ -49,9 +51,10 @@ ListView {
     // true while the user drives the view (flick, wheel, drag or scrollbar)
     // a two-finger gesture doesn't set `moving` until the fingers lift
     readonly property bool userInteracting:
-        moving || trackpadScroll.active || (root.ScrollBar.vertical?.pressed ?? false)
+        moving || trackpadScroll.active
+        || ((horizontal ? root.ScrollBar.horizontal : root.ScrollBar.vertical)?.pressed ?? false)
 
-    KineticWheel { id: trackpadScroll; flickable: root }
+    KineticWheel { id: trackpadScroll; flickable: root; orientation: root.orientation }
     readonly property alias wheel: trackpadScroll
 
     readonly property bool autoscrollAllowed:
@@ -74,7 +77,7 @@ ListView {
         // Row sizes may have just changed (a highlight moved); resolve against settled geometry
         forceLayout()
 
-        const fromY = contentY
+        const from = horizontal ? contentX : contentY
 
         // No focus row: rest at the very top, so whatever the header holds is
         // what's on screen.
@@ -84,32 +87,41 @@ ListView {
             positionViewAtIndex(focusIndex, position)
 
         // Qt resolved (and clamped) the destination: read it back
-        let toY = contentY
+        let to = horizontal ? contentX : contentY
 
         // The margin is the only thing Qt can't resolve. Next to either end
         // with no empty space left to scroll into, Qt's clamped position is
         // already the right one and the margin can't be honored. Anywhere
-        // else, including ends padded by a header/footer, lift the row by
-        // its own height fraction. positionViewAtIndex() instantiates the
+        // else, including ends padded by a header/footer, offset the row by
+        // a fraction of its own extent. positionViewAtIndex() instantiates the
         // target delegate, so it can be queried right after.
-        if (focusMarginRatio > 0 && focusIndex >= 0 && !atYBeginning && !atYEnd) {
+        const atEitherEnd = horizontal ? atXBeginning || atXEnd : atYBeginning || atYEnd
+        if (focusMarginRatio > 0 && focusIndex >= 0 && !atEitherEnd) {
             const item = itemAtIndex(focusIndex)
-            if (item && position === ListView.Beginning)
-                toY -= focusMarginRatio * item.height
-            else if (item && position === ListView.End)
-                toY += focusMarginRatio * item.height
+            const extent = item ? (horizontal ? item.width : item.height) : 0
+            if (position === ListView.Beginning)
+                to -= focusMarginRatio * extent
+            else if (position === ListView.End)
+                to += focusMarginRatio * extent
         }
 
         if (!animated) {
             scrollAnimation.stop()
-            contentY = toY
+            setScrollPosition(to)
             return
         }
 
-        contentY = fromY
+        setScrollPosition(from)
 
-        scrollAnimation.to = toY
+        scrollAnimation.to = to
         scrollAnimation.restart()
+    }
+
+    function setScrollPosition(position : real) : void {
+        if (horizontal)
+            contentX = position
+        else
+            contentY = position
     }
 
     // Scrolls to the focus row only if autoscroll is currently allowed
@@ -121,7 +133,7 @@ ListView {
     NumberAnimation {
         id: scrollAnimation
         target: root
-        property: "contentY"
+        property: root.horizontal ? "contentX" : "contentY"
         duration: root.autoscrollDurationMs
         easing.type: root.autoscrollEasing
 
@@ -176,7 +188,19 @@ ListView {
     // Whether the focus row is entirely out of the viewport
     function focusOffscreen() : bool {
         const item = itemAtIndex(focusIndex)
-        return !item || item.y + item.height <= contentY || item.y >= contentY + height
+        if (!item)
+            return true
+        return horizontal
+            ? item.x + item.width <= contentX || item.x >= contentX + width
+            : item.y + item.height <= contentY || item.y >= contentY + height
+    }
+
+    // The row in the middle of the viewport, or the one after the gap that is there
+    function middleIndex() : int {
+        const x = horizontal ? contentX + width / 2 : 0
+        const y = horizontal ? 0 : contentY + height / 2
+        const index = indexAt(x, y)
+        return index >= 0 ? index : indexAt(x + (horizontal ? spacing : 0), y + (horizontal ? 0 : spacing))
     }
 
     // What a racing focus gets: nothing while it stays in view, a scroll when it leaves
@@ -194,7 +218,7 @@ ListView {
         if (still)
             scrollToFocus()
         else
-            scrollToFocusAt(focusIndex < indexAt(0, contentY + height / 2) ? ListView.End : focusPosition)
+            scrollToFocusAt(focusIndex < middleIndex() ? ListView.End : focusPosition)
 
         racing = !still         // left the view mid-race, or back at its spot
     }
