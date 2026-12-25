@@ -239,7 +239,7 @@ ColumnLayout {
     Connections {
         target: root.stateModel
 
-        function onSeekFinished () {lyricsRows_c.scrollToHighlighted() } // this is not an autoscroll event
+        function onSeekFinished () { scrolling.followJump() }
     }
 
     SceneRect {

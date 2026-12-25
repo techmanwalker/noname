@@ -87,6 +87,12 @@ Item {
         animation.restart()
     }
 
+    // The owner jumped somewhere on purpose (e.g. a seek): follow, despite any cooldown
+    function followJump() : void {
+        cooldownTimer.stop()
+        autoscroll()
+    }
+
     function setScrollPosition(position : real) : void {
         if (horizontal)
             view.contentX = position
