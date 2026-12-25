@@ -37,6 +37,9 @@ Item {
     property bool paged: false
     property bool racing: false
 
+    // Also jump back to the focus when the view itself is resized, populated or first shown
+    property bool pinned: false
+
     readonly property bool allowed: active && !userInteracting && !cooldownTimer.running
 
     // Emitted right before acting on a focus change, so owners can animate alongside
@@ -91,6 +94,12 @@ Item {
     function followJump() : void {
         cooldownTimer.stop()
         autoscroll()
+    }
+
+    // The view itself changed, not the focus: jump back into place
+    function reposition() : void {
+        if (pinned && active)
+            scrollToFocus(false)
     }
 
     function setScrollPosition(position : real) : void {
@@ -152,6 +161,23 @@ Item {
             scrollToFocusAt(focusIndex < firstVisibleIndex() ? ListView.End : focusPosition)
 
         racing = !still
+    }
+
+    readonly property real viewExtent: horizontal ? view.width : view.height
+    readonly property bool viewPopulated: view.count > 0
+    readonly property bool viewVisible: view.visible
+    property bool viewWasShown: false
+
+    onViewExtentChanged: if (view.visible) reposition()
+    onViewPopulatedChanged: if (viewPopulated) Qt.callLater(reposition)
+
+    // Only the first time: later ones must keep where the user left it
+    onViewVisibleChanged: {
+        if (!viewVisible || viewWasShown)
+            return
+
+        viewWasShown = true
+        reposition()
     }
 
     NumberAnimation {

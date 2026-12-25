@@ -35,15 +35,13 @@ ColumnLayout {
     signal scrollToHighlightRequested_r ()
 
     onClickedOnEmptySpace: root.switchToPlayerViewRequested()
-    onScrollToHighlightRequested_r: lyricsRows_c.scrollToHighlighted(false)
+    onScrollToHighlightRequested_r: scrolling.scrollToFocus(false)
 
     StackLayout {
         id: stack
 
         currentIndex: lyricsRows_c.count > 0 ? 1 : 0
         clip: true
-
-        onCurrentIndexChanged: if (currentIndex === 1) Qt.callLater(lyricsRows_c.scrollToHighlighted, false)
 
         Layout.topMargin: root.controlsFootprint
 
@@ -88,6 +86,7 @@ ColumnLayout {
                 id: scrolling
                 view: lyricsRows_c
                 horizontal: false
+                pinned: true
                 userInteracting: lyricsRows_c.moving || wheel.active
 
                 active: root.autoscrollEnabled
@@ -98,10 +97,6 @@ ColumnLayout {
                     when: LyricsManifest.noLyricsTransitions
                 }
             }
-
-            // The layout resizes us in its polish pass, after any Qt.callLater
-            // has already run, so recentering has to follow the actual resize.
-            onHeightChanged: if (visible) scrollToHighlighted(false)
 
             readonly property bool lightMode: Light.lightModeForBounds(
                 Qt.rect(lyricsRows_cBounds.x + (lyricsRows_cBounds.width - interactiveWidth) / 2,
@@ -135,15 +130,6 @@ ColumnLayout {
                 }
             }
 
-            // Scrolls to the highlighted row regardless of cooldown or
-            // interaction (seeks and taps are not autoscroll events).
-            function scrollToHighlighted(animated = true) : void {
-                if (root.highlightedRowIndex >= count)
-                    return
-
-                scrolling.scrollToFocus(animated)
-            }
-
             readonly property int interactiveWidth: root.width * 0.6
             readonly property int wrapWidth: root.width * 0.4
 
@@ -163,7 +149,6 @@ ColumnLayout {
 
                         if (onLyric) {
                             root.stateModel.seekTo(del.model.timestamp)
-                            lyricsRows_c.scrollToHighlighted()
                         } else {
                             root.clickedOnEmptySpace()
                         }
@@ -245,17 +230,5 @@ ColumnLayout {
     SceneRect {
         id: controlsBounds
         target: controls
-    }
-
-    // The list is built while hidden and nothing moves it until the next
-    // highlight change, so the first open shows the top. Once is enough.
-    property bool shownOnce: false
-
-    onVisibleChanged: {
-        if (!visible || shownOnce)
-            return
-
-        shownOnce = true
-        lyricsRows_c.scrollToHighlighted(false)
     }
 }
