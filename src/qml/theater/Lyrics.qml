@@ -21,9 +21,6 @@ ColumnLayout {
     // warning: this is NOT vsynced, wished it was
     property bool autoscrollEnabled: true
 
-    property real headerHeight: autoscrollEnabled ? Window.height / 2 : 0
-    property real footerHeight: autoscrollEnabled ? Window.height / 2 : 0
-
     // also enable first and last rows to be centered too
     property bool centerEdgeLines: true
 
@@ -115,7 +112,7 @@ ColumnLayout {
             // center too, same as any line in the middle of the list.
 
             header: Item {
-                height: root.headerHeight
+                height: autoscrollEnabled ? Window.height / 2 : 0
                 width: lyricsRows_c.width
 
                 TapHandler {
@@ -124,7 +121,7 @@ ColumnLayout {
             }
 
             footer: Item {
-                height: root.footerHeight
+                height: autoscrollEnabled ? Window.height / 2 : 0
                 width: lyricsRows_c.width
 
                 TapHandler {
