@@ -1,5 +1,6 @@
 import QtQuick
 
+import Player.Listings
 import Player.LocalLibrary
 
 TabPage {
@@ -9,7 +10,7 @@ TabPage {
     title: qsTr("Albums")
     iconName: "media-album-cover"
 
-    gridMode: true
+    distribution: MediaCollection.VerticalGrid
 
     placeholderText: qsTr("No albums listed.")
     openedPlaceholderText: qsTr("No tracks belong to this album.")

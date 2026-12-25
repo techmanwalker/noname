@@ -8,7 +8,7 @@ import Player.PlayQueue
 import Player.Presenter
 import Player.Primitives
 
-// A vtab of Browser's stack. It lists `model` as rows or cards (the grid switch). A click on
+// A vtab of Browser's stack. It lists `model` in the tab's `distribution`. A click on
 // a container (artist, album, playlist, folder) opens a second page with its tracks; a click
 // on a track plays it. Heading, selection, drag, "Play all" and the scrollbars live here, so
 // a tab only says what it lists. Without a model it is a plain page: the heading, then
@@ -32,7 +32,7 @@ ColumnLayout {
     // How a row becomes its media value. Item models override it, like MediaSelection.trackAt
     property var itemAt: (row) => root.model[row]
 
-    property bool gridMode: false
+    property int distribution: MediaCollection.Column
 
     // Shown on the first and second page when it has nothing to list
     property string placeholderText
@@ -59,8 +59,8 @@ ColumnLayout {
     // Tags this page's drags, for the minibar's DropArea
     readonly property string dragKey: "noname/tracks"
 
-    // Ghosts of a drag are cut to this many rows; the whole selection still travels
-    readonly property real maxDraggedRows: gridMode ? Infinity : 5
+    // Ghosts of a drag are cut to this many items; the whole selection still travels
+    readonly property real maxDraggedItems: distribution === MediaCollection.Column ? 5 : Infinity
 
     // The container whose tracks the second page lists
     property var opened: null
@@ -108,9 +108,10 @@ ColumnLayout {
         /*
         ResizableButton {
             visible: root.listsModel
-            iconName: root.gridMode ? "view-list-details" : "view-grid"
-            text: root.gridMode ? qsTr("List") : qsTr("Grid")
-            onClicked: root.gridMode = !root.gridMode
+            readonly property bool column: root.distribution === MediaCollection.Column
+            iconName: column ? "view-grid" : "view-list-details"
+            text: column ? qsTr("Grid") : qsTr("List")
+            onClicked: root.distribution = column ? MediaCollection.VerticalGrid : MediaCollection.Column
             }*/
     }
 
@@ -210,7 +211,7 @@ ColumnLayout {
             id: dragger
             view: view.item
             selection: sel
-            maxSelectedItems: root.maxDraggedRows
+            maxSelectedItems: root.maxDraggedItems
             cancelSequences: [StandardKey.Cancel]
         }
 
@@ -219,16 +220,15 @@ ColumnLayout {
             anchors.fill: parent
             active: listing.open && listing.hasItems
             sourceComponent: MediaCollection {
-                distribution: root.gridMode ? MediaCollection.VerticalGrid : MediaCollection.Column
+                distribution: root.distribution
                 model: listing.items
                 selection: sel
                 drag: dragger
                 dragKey: root.dragKey
-                reuseItems: root.gridMode
+                reuseItems: root.distribution === MediaCollection.VerticalGrid
 
-                // as before: only the list autoscrolls and shows a reorder marker
-                autoscrollEnabled: !root.gridMode && !dragger.armed
-                reorderable: reorderable
+                // only a column autoscrolls
+                autoscrollEnabled: root.distribution === MediaCollection.Column && !dragger.armed
 
                 onTrackRowClicked: (row) => listing.activate(row)
             }

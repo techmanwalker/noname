@@ -28,6 +28,13 @@ public:
     USING_SEQUENCE_OPS(ShortcutsListLI, Types::Track);
     using AbstractMediaSequence::clear;
 
+    // qualified, so it reaches the typed facade instead of recursing
+    bool pointed_to (const QPersistentModelIndex &idx,
+                     std::function<bool(const Types::Track &)> callback) override
+    {
+        return BasicSequenceOps<ShortcutsListLI, Types::Track>::pointed_to(idx, std::move(callback));
+    }
+
     // shorthand
     QFuture<void> read_conf_and_load ();
 

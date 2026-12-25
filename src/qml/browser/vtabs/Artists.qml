@@ -1,5 +1,6 @@
 import QtQuick
 
+import Player.Listings
 import Player.LocalLibrary
 
 TabPage {
@@ -9,7 +10,7 @@ TabPage {
     title: qsTr("Artists")
     iconName: "view-media-artist"
 
-    gridMode: true
+    distribution: MediaCollection.VerticalGrid
 
     placeholderText: qsTr("No artists listed.")
     openedPlaceholderText: qsTr("This artist has no listed tracks in your library.")

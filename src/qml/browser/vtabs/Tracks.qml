@@ -5,6 +5,7 @@ import Player.LocalLibrary
 import Player.MediaTypes
 import Player.MediaTransforms
 import Player.Primitives
+import Player.Listings
 
 TabPage {
     id: root
@@ -20,7 +21,7 @@ TabPage {
     placeholderText: qsTr("No tracks in your library.")
 
     model: displayedTracks
-    gridMode: true
+    distribution: MediaCollection.VerticalGrid
     heading: searchBarItem.clearable ? qsTr("Search results") : title
 
     // libraryChanges.enabled opens once the initial refresh is done
