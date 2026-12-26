@@ -167,6 +167,7 @@ Item {
     readonly property bool viewPopulated: view.count > 0
     readonly property bool viewVisible: view.visible
     property bool viewWasShown: false
+    property bool completed: false
 
     onViewExtentChanged: if (view.visible) reposition()
     onViewPopulatedChanged: if (viewPopulated) Qt.callLater(reposition)
@@ -211,10 +212,13 @@ Item {
         }
     }
 
-    // Toggling restarts the cooldown, so the view settles before it scrolls
-    onActiveChanged: cooldownTimer.restart()
+    // Toggling (not the initial value) restarts the cooldown, so the view settles first
+    onActiveChanged: if (completed) cooldownTimer.restart()
 
     onFocusIndexChanged: Qt.callLater(followFocus)
 
-    Component.onCompleted: Qt.callLater(autoscroll)
+    Component.onCompleted: {
+        completed = true
+        Qt.callLater(autoscroll)
+    }
 }
