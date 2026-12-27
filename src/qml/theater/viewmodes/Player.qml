@@ -16,9 +16,9 @@ Item {
     property alias playerLyrics: stack.currentIndex // 0 = player, 1 = lyrics
 
     // readonly, to set the background light anchors
-    readonly property alias playerGlobalBounds: stackBounds.bounds
-    readonly property alias coverGlobalBounds:  fsp.coverGlobalBounds
-    readonly property alias coverSize: fsp.coverSize
+    readonly property alias playerGlobalBounds: theaterBounds.bounds
+    readonly property alias coverGlobalBounds:  theater.coverGlobalBounds
+    readonly property alias coverSize: theater.coverSize
 
     signal backToBrowser()
     signal backButtonClicked_r()
@@ -55,7 +55,7 @@ Item {
             TapHandler {
                 onTapped: (eventPoint, button) => {
                     // eventPoint.position is in delegateRoot coordinates
-                    const onPlayer = fsp.contains(fsp.mapFromItem(parent, eventPoint.position))
+                    const onPlayer = theater.contains(theater.mapFromItem(parent, eventPoint.position))
 
                     if (!onPlayer)
                         root.backToBrowser()
@@ -63,7 +63,7 @@ Item {
             }
 
             Theater {
-                id: fsp
+                id: theater
 
                 anchors.centerIn: parent
 
@@ -89,7 +89,7 @@ Item {
     }
 
     SceneRect {
-        id: stackBounds
-        target: stack
+        id: theaterBounds
+        target: theater
     }
 }
