@@ -18,7 +18,7 @@
         <location filename="../qml/listings/delegates/MediaPresentation.qml" line="41"/>
         <source>%n track(s)</source>
         <comment>tracks inside an artist, album, playlist or folder</comment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n track</numerusform>
             <numerusform>%n tracks</numerusform>
         </translation>
@@ -32,6 +32,18 @@
         <translation>
             <numerusform>%n track in queue.</numerusform>
             <numerusform>%n tracks in queue.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>PlayQueuePane</name>
+    <message numerus="yes">
+        <location filename="../qml/theater/PlayQueuePane.qml" line="345"/>
+        <source>You have %n queued tracks. (For n=1: Add more tracks from the selector or click Play to play only this track) (For n&gt;1: Press Play to start your queue.).</source>
+        <comment>Count of tracks in the play queue</comment>
+        <translation>
+            <numerusform>You have %n queued track. Add more tracks from the selector or click Play to listen to just this one.</numerusform>
+            <numerusform>You have %n queued tracks. Press Play to start your queue.</numerusform>
         </translation>
     </message>
 </context>
@@ -58,10 +70,9 @@
 <context>
     <name>Theater</name>
     <message numerus="yes">
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="449"/>
         <source>You have %n queued tracks. (For n=1: Add more tracks from the selector or click Play to play only this track) (For n&gt;1: Press Play to start your queue.).</source>
         <comment>Count of tracks in the play queue</comment>
-        <translation>
+        <translation type="vanished">
             <numerusform>You have %n queued track. Add more tracks from the selector or click Play to listen to just this one.</numerusform>
             <numerusform>You have %n queued tracks. Press Play to start your queue.</numerusform>
         </translation>

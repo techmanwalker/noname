@@ -182,7 +182,7 @@
         <translation type="vanished">No hay letras disponibles</translation>
     </message>
     <message>
-        <location filename="../qml/theater/Lyrics.qml" line="53"/>
+        <location filename="../qml/theater/Lyrics.qml" line="67"/>
         <source>No lyrics available.</source>
         <translation>No hay letras disponibles.</translation>
     </message>
@@ -350,6 +350,48 @@
         <location filename="../qml/mainwindow/Navbar.qml" line="58"/>
         <source>Back</source>
         <translation>Atrás</translation>
+    </message>
+</context>
+<context>
+    <name>PlayQueuePane</name>
+    <message>
+        <location filename="../qml/theater/PlayQueuePane.qml" line="243"/>
+        <source>No media playing right now. Browse or drag one or more audio files here to start playing.</source>
+        <translation>No se está reproduciendo nada. Elige o arrastra uno o más archivos de audio aquí para comenzar a reproducirlos.</translation>
+    </message>
+    <message>
+        <location filename="../qml/theater/PlayQueuePane.qml" line="259"/>
+        <source>Queue</source>
+        <translation>Lista</translation>
+    </message>
+    <message>
+        <location filename="../qml/theater/PlayQueuePane.qml" line="308"/>
+        <source>Save as playlist (UUID name)</source>
+        <translation>Guardar lista de reproducción (nombre por UUID)</translation>
+    </message>
+    <message>
+        <location filename="../qml/theater/PlayQueuePane.qml" line="315"/>
+        <source>Remove from queue</source>
+        <translation>Quitar de la cola</translation>
+    </message>
+    <message>
+        <location filename="../qml/theater/PlayQueuePane.qml" line="323"/>
+        <source>Clear queue</source>
+        <translation>Vaciar cola</translation>
+    </message>
+    <message>
+        <location filename="../qml/theater/PlayQueuePane.qml" line="332"/>
+        <source>Details</source>
+        <translation>Detalles</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../qml/theater/PlayQueuePane.qml" line="345"/>
+        <source>You have %n queued tracks. (For n=1: Add more tracks from the selector or click Play to play only this track) (For n&gt;1: Press Play to start your queue.).</source>
+        <comment>Count of tracks in the play queue</comment>
+        <translation>
+            <numerusform>Tienes %n pista en cola. Agrega más desde el selector de pistas o, para reproducir solo esta, presiona Reproducir.</numerusform>
+            <numerusform>Tienes %n pistas en cola. Pulsa Reproducir para iniciar.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -552,30 +594,25 @@
         <translation type="vanished">No se está reproduciendo nada. Escoge una canción o arrastra un archivo de audio para reproducirlo.</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="363"/>
         <source>Queue</source>
-        <translation>Lista</translation>
+        <translation type="vanished">Lista</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="412"/>
         <source>Save as playlist (UUID name)</source>
-        <translation>Guardar lista de reproducción (nombre por UUID)</translation>
+        <translation type="vanished">Guardar lista de reproducción (nombre por UUID)</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="419"/>
         <source>Remove from queue</source>
-        <translation>Quitar de la cola</translation>
+        <translation type="vanished">Quitar de la cola</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="436"/>
         <source>Details</source>
-        <translation>Detalles</translation>
+        <translation type="vanished">Detalles</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="449"/>
         <source>You have %n queued tracks. (For n=1: Add more tracks from the selector or click Play to play only this track) (For n&gt;1: Press Play to start your queue.).</source>
         <comment>Count of tracks in the play queue</comment>
-        <translation>
+        <translation type="vanished">
             <numerusform>Tienes %n pista en cola. Agrega más desde el selector de pistas o, para reproducir solo esta, presiona Reproducir.</numerusform>
             <numerusform>Tienes %n pistas en cola. Pulsa Reproducir para iniciar.</numerusform>
         </translation>
@@ -597,18 +634,16 @@
         <translation type="vanished">No se está reproduciendo ninguna pista. Presiona el botón Reproducir para iniciar tu lista de reproducción.</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="427"/>
         <source>Clear queue</source>
-        <translation>Vaciar cola</translation>
+        <translation type="vanished">Vaciar cola</translation>
     </message>
     <message>
         <source>Back</source>
         <translation type="vanished">Atrás</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="347"/>
         <source>No media playing right now. Browse or drag one or more audio files here to start playing.</source>
-        <translation>No se está reproduciendo nada. Elige o arrastra uno o más archivos de audio aquí para comenzar a reproducirlos.</translation>
+        <translation type="vanished">No se está reproduciendo nada. Elige o arrastra uno o más archivos de audio aquí para comenzar a reproducirlos.</translation>
     </message>
 </context>
 <context>
