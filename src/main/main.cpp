@@ -19,6 +19,7 @@
 #include "filter.hpp" // MediaTransformsLI
 #include "locallibrary.hpp"
 #include "lyricsmanifest.hpp"
+#include "playbackhistory.hpp"
 #include "playerpresenter.hpp"
 #include "playlistslist.hpp"
 #include "playqueue.hpp"
@@ -35,6 +36,7 @@
 #include "qmlproxies/shortcutslistproxy.hpp"
 #include "qmlproxies/playlistslistproxy.hpp"
 #include "qmlproxies/windowgeometryproxy.hpp"
+#include "qmlproxies/playbackhistoryproxy.hpp"
 
 #include "backendstrings.hpp"
 
@@ -159,9 +161,9 @@ main (int argc, char ** argv)
     auto sl = std::make_shared<ShortcutsListLI>   (nullptr, cm);
     auto pl = std::make_shared<PlaylistsListLI>   (nullptr, cm);
     auto pq = std::make_shared<PlayQueueLI>       (nullptr, cm, pl);
-    auto pp = std::make_shared<PlayerPresenterLI> (nullptr, cm, ae, pq, wi, cs);
+    auto ph = std::make_shared<PlaybackHistoryLI> (nullptr);
+    auto pp = std::make_shared<PlayerPresenterLI> (nullptr, cm, ae, pq, wi, cs, ph);
     auto lm = std::make_shared<LyricsManifestLI>  (nullptr);
-
     auto mf = std::make_shared<MediaTransformsLI> ();
 
     pp->set_lightness_awareness_enabled(!disable_lightness_awareness);
@@ -234,6 +236,8 @@ main (int argc, char ** argv)
     // invoke the track_changed handlers if needed
     lm->repopulate_with_lyrics_for_file(ae->current_track_source().toLocalFile());
 
+    ph->boot();
+
     // initialize QML proxies
     LyricsManifestProxy   ::inject(lm);
     LocalLibraryProxy     ::inject(ll);
@@ -243,6 +247,7 @@ main (int argc, char ** argv)
     PlaylistsListProxy    ::inject(pl);
     MediaTransformsProxy  ::inject(mf);
     WindowGeometryProxy   ::inject(wi);
+    PlaybackHistoryProxy  ::inject(ph);
 
     LyricsManifestProxy   ::setNoLyricsTransitions(no_lyrics_transitions);
 

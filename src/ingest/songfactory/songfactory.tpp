@@ -15,7 +15,7 @@ QList<QUrl> string_file_paths_to_qurllist (const sl &sources)
 
     for (const auto &source : sources) {
         if constexpr (std::is_same_v<std::ranges::range_value_t<sl>, QString>)
-            urls.emplace_back(QUrl::fromLocalFile(source));
+            urls.emplace_back(QUrl::fromUserInput(source));
         else
             urls.emplace_back(source);
     }

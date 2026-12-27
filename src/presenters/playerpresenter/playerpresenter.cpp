@@ -40,17 +40,25 @@ PlayerPresenterLI::PlayerPresenterLI(
     std::shared_ptr<audio_engine> audioengine,
     std::shared_ptr<PlayQueue> playqueue,
     std::shared_ptr<WindowGeometry> windowgeometry,
-    std::shared_ptr<cover_storage> coverstorage
+    std::shared_ptr<cover_storage> coverstorage,
+    std::shared_ptr<PlaybackHistory> history
 )
     : QObject(parent),
       cm(std::move(confmanager)),
       ae(std::move(audioengine)),
       pq(std::move(playqueue)),
       wi(std::move(windowgeometry)),
-      cs(std::move(coverstorage))
+      cs(std::move(coverstorage)),
+      ph(std::move(history))
 {
     connect (this, &PlayerPresenterLI::volume_changed,
              this, &PlayerPresenterLI::handle_volume_changed);
+
+    connect (this, &PlayerPresenterLI::track_changed,
+             this, &PlayerPresenterLI::stage_if_playing_);
+    connect (this, &PlayerPresenterLI::playback_state_changed,
+             this, &PlayerPresenterLI::stage_if_playing_);
+
     // load volume from conf file
     const auto lines = cm->fetch_setting(configuration::setting::volume).value_or({});
 
@@ -330,6 +338,17 @@ QFuture<void>
 PlayerPresenterLI::load(Types::Track &song) const
 {
     return ae->load(song);
+}
+
+void
+PlayerPresenterLI::stage_if_playing_ ()
+{
+    const QUrl source = ae->current_track_source();
+
+    if (playback_state() != PlaybackState::playing || source.isEmpty() || source == m_last_staged) return;
+
+    m_last_staged = source;
+    ph->stage(source);
 }
 
 // --- Signal handlers

@@ -16,6 +16,7 @@
 #include "virtual/confmanager.hpp"
 #include "virtual/playerpresenter.hpp"
 #include "virtual/windowgeometry.hpp"
+#include "virtual/playbackhistory.hpp"
 
 #include <atomic>
 #include <cstddef>
@@ -65,7 +66,8 @@ public:
         std::shared_ptr<audio_engine> audioengine,
         std::shared_ptr<PlayQueue> playqueue,
         std::shared_ptr<WindowGeometry> windowgeometry,
-        std::shared_ptr<cover_storage> coverstorage
+        std::shared_ptr<cover_storage> coverstorage,
+        std::shared_ptr<PlaybackHistory> history
     );
 
     // Getters
@@ -140,6 +142,7 @@ public slots:
 
 private slots:
     QFuture<void> recompute_lightness_levels(const Types::Track &backdrop_source);
+    void stage_if_playing_ ();
 
 private:
     std::shared_ptr<configuration::manager> cm; // configuration
@@ -147,6 +150,9 @@ private:
     std::shared_ptr<PlayQueue> pq; // tape roll
     std::shared_ptr<WindowGeometry> wi; // information about the window
     std::shared_ptr<cover_storage> cs; // cover provider
+    std::shared_ptr<PlaybackHistory> ph; // stage the recently listened to
+
+    QUrl m_last_staged; // resuming from pause is not a new play
 
     std::atomic_bool m_slider_pressed {false};
 

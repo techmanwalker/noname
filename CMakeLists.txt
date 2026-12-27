@@ -603,6 +603,7 @@ qt_add_qml_module(playerpresenter
         src/interfaces/virtual/playbackenums.hpp
 
         "${QML_PROXIES_DIR}/playerpresenterproxy.hpp"
+        "${QML_PROXIES_DIR}/playbackhistoryproxy.hpp"
         ${PLAYERPRESENTER_SOURCES}
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/Player/Presenter"
 )
@@ -623,6 +624,12 @@ target_link_libraries(playerpresenter
 
         configuration_in # load last volume from its save file
         mediatypes
+
+        # own a sequence to save playback history
+        mediasequences
+        diskio
+        songfactory
+        mediatransforms
 )
 
 target_include_directories(playerpresenter
@@ -634,6 +641,9 @@ add_library(playerpresenter_in INTERFACE)
 target_include_directories(playerpresenter_in INTERFACE src/interfaces)
 target_link_libraries(playerpresenter_in INTERFACE Qt6::Core constexprstrings)
 
+add_library(playbackhistory_in INTERFACE)
+target_include_directories(playbackhistory_in INTERFACE src/interfaces)
+target_link_libraries(playbackhistory_in INTERFACE Qt6::Core constexprstrings)
 
 
 ### The Graphical Interface

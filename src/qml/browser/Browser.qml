@@ -98,6 +98,7 @@ RowLayout {
             Albums {}
             Playlists {}
             Folders {}
+            RecentlyPlayed {}
 
             Tracks {
                 id: tracksitem

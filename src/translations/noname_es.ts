@@ -4,17 +4,17 @@
 <context>
     <name>Albums</name>
     <message>
-        <location filename="../qml/browser/vtabs/Albums.qml" line="9"/>
+        <location filename="../qml/browser/vtabs/Albums.qml" line="10"/>
         <source>Albums</source>
         <translation>Álbumes</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Albums.qml" line="14"/>
+        <location filename="../qml/browser/vtabs/Albums.qml" line="15"/>
         <source>No albums listed.</source>
         <translation>No se han listado álbumes.</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Albums.qml" line="15"/>
+        <location filename="../qml/browser/vtabs/Albums.qml" line="16"/>
         <source>No tracks belong to this album.</source>
         <translation>Ninguna pista pertenece a este álbum.</translation>
     </message>
@@ -57,17 +57,17 @@
 <context>
     <name>Artists</name>
     <message>
-        <location filename="../qml/browser/vtabs/Artists.qml" line="9"/>
+        <location filename="../qml/browser/vtabs/Artists.qml" line="10"/>
         <source>Artists</source>
         <translation>Artistas</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Artists.qml" line="14"/>
+        <location filename="../qml/browser/vtabs/Artists.qml" line="15"/>
         <source>No artists listed.</source>
         <translation>No se listaron artistas.</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Artists.qml" line="15"/>
+        <location filename="../qml/browser/vtabs/Artists.qml" line="16"/>
         <source>This artist has no listed tracks in your library.</source>
         <translation>Este artista no tiene pistas listadas en tu biblioteca.</translation>
     </message>
@@ -161,12 +161,12 @@
 <context>
     <name>Home</name>
     <message>
-        <location filename="../qml/browser/vtabs/Home.qml" line="10"/>
+        <location filename="../qml/browser/vtabs/Home.qml" line="8"/>
         <source>Home</source>
         <translation>Inicio</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Home.qml" line="13"/>
+        <location filename="../qml/browser/vtabs/Home.qml" line="11"/>
         <source>Shortcuts</source>
         <translation>Accesos directos</translation>
     </message>
@@ -182,7 +182,7 @@
         <translation type="vanished">No hay letras disponibles</translation>
     </message>
     <message>
-        <location filename="../qml/theater/Lyrics.qml" line="55"/>
+        <location filename="../qml/theater/Lyrics.qml" line="53"/>
         <source>No lyrics available.</source>
         <translation>No hay letras disponibles.</translation>
     </message>
@@ -353,14 +353,6 @@
     </message>
 </context>
 <context>
-    <name>TrackHeader</name>
-    <message>
-        <location filename="../qml/theater/PlayQueueHeader.qml" line="62"/>
-        <source>Unknown Artist</source>
-        <translation>Artista desconocido</translation>
-    </message>
-</context>
-<context>
     <name>Player</name>
     <message>
         <source>Back</source>
@@ -426,6 +418,24 @@
     </message>
 </context>
 <context>
+    <name>RecentlyPlayed</name>
+    <message>
+        <location filename="../qml/browser/vtabs/RecentlyPlayed.qml" line="7"/>
+        <source>Recent</source>
+        <translation>Reciente</translation>
+    </message>
+    <message>
+        <location filename="../qml/browser/vtabs/RecentlyPlayed.qml" line="12"/>
+        <source>Recently Played</source>
+        <translation>Escuchadas recientemente</translation>
+    </message>
+    <message>
+        <location filename="../qml/browser/vtabs/RecentlyPlayed.qml" line="15"/>
+        <source>Each played track will show up here.</source>
+        <translation>Las pistas que reproduzcas aparecerán aquí.</translation>
+    </message>
+</context>
+<context>
     <name>RepeatButton</name>
     <message>
         <location filename="../qml/theater/delegates/buttons/RepeatButton.qml" line="32"/>
@@ -465,9 +475,8 @@
         <translation type="vanished">Artista desconocido</translation>
     </message>
     <message>
-        <location filename="../qml/listings/Shortcuts.qml" line="47"/>
         <source>Unknown Artist</source>
-        <translation>Artista desconocido</translation>
+        <translation type="vanished">Artista desconocido</translation>
     </message>
 </context>
 <context>
@@ -531,7 +540,7 @@
         <translation type="vanished">Cuadrícula</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/TabPage.qml" line="205"/>
+        <location filename="../qml/browser/vtabs/TabPage.qml" line="206"/>
         <source>Play all</source>
         <translation>Reproducir todo</translation>
     </message>
@@ -543,27 +552,27 @@
         <translation type="vanished">No se está reproduciendo nada. Escoge una canción o arrastra un archivo de audio para reproducirlo.</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="361"/>
+        <location filename="../qml/theater/viewmodes/Theater.qml" line="363"/>
         <source>Queue</source>
         <translation>Lista</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="409"/>
+        <location filename="../qml/theater/viewmodes/Theater.qml" line="412"/>
         <source>Save as playlist (UUID name)</source>
         <translation>Guardar lista de reproducción (nombre por UUID)</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="416"/>
+        <location filename="../qml/theater/viewmodes/Theater.qml" line="419"/>
         <source>Remove from queue</source>
         <translation>Quitar de la cola</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="433"/>
+        <location filename="../qml/theater/viewmodes/Theater.qml" line="436"/>
         <source>Details</source>
         <translation>Detalles</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="446"/>
+        <location filename="../qml/theater/viewmodes/Theater.qml" line="449"/>
         <source>You have %n queued tracks. (For n=1: Add more tracks from the selector or click Play to play only this track) (For n&gt;1: Press Play to start your queue.).</source>
         <comment>Count of tracks in the play queue</comment>
         <translation>
@@ -588,7 +597,7 @@
         <translation type="vanished">No se está reproduciendo ninguna pista. Presiona el botón Reproducir para iniciar tu lista de reproducción.</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="424"/>
+        <location filename="../qml/theater/viewmodes/Theater.qml" line="427"/>
         <source>Clear queue</source>
         <translation>Vaciar cola</translation>
     </message>
@@ -597,7 +606,7 @@
         <translation type="vanished">Atrás</translation>
     </message>
     <message>
-        <location filename="../qml/theater/viewmodes/Theater.qml" line="345"/>
+        <location filename="../qml/theater/viewmodes/Theater.qml" line="347"/>
         <source>No media playing right now. Browse or drag one or more audio files here to start playing.</source>
         <translation>No se está reproduciendo nada. Elige o arrastra uno o más archivos de audio aquí para comenzar a reproducirlos.</translation>
     </message>
@@ -662,28 +671,36 @@
     </message>
 </context>
 <context>
+    <name>TrackHeader</name>
+    <message>
+        <location filename="../qml/theater/TrackHeader.qml" line="74"/>
+        <source>Unknown Artist</source>
+        <translation>Artista desconocido</translation>
+    </message>
+</context>
+<context>
     <name>Tracks</name>
     <message>
         <source>Your library</source>
         <translation type="vanished">Tu biblioteca</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Tracks.qml" line="24"/>
+        <location filename="../qml/browser/vtabs/Tracks.qml" line="25"/>
         <source>Search results</source>
         <translation>Resultados de búsqueda</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Tracks.qml" line="13"/>
+        <location filename="../qml/browser/vtabs/Tracks.qml" line="14"/>
         <source>Tracks</source>
         <translation>Pistas</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Tracks.qml" line="20"/>
+        <location filename="../qml/browser/vtabs/Tracks.qml" line="21"/>
         <source>No tracks in your library.</source>
         <translation>No hay pistas en tu biblioteca.</translation>
     </message>
     <message>
-        <location filename="../qml/browser/vtabs/Tracks.qml" line="105"/>
+        <location filename="../qml/browser/vtabs/Tracks.qml" line="106"/>
         <source>The track you are looking for is likely not in your Library.</source>
         <translation>La pista que buscas probablemente no está en tu biblioteca.</translation>
     </message>

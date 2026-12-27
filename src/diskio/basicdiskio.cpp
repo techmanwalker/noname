@@ -1,7 +1,9 @@
 #include "basicdiskio.hpp"
 
 #include <QDirIterator>
+#include <QSaveFile>
 #include <QtConcurrent/QtConcurrent>
+#include <QtCore/qapplicationstatic.h>
 
 namespace diskio
 {
@@ -73,40 +75,124 @@ read_lines (const QString &path)
     return lines;
 }
 
-QFuture<bool>
-write_lines(const QString &path, QStringList lines)
+namespace
 {
-    auto deferred_write = [](QString local_path, QStringList lines) -> bool {
 
-        // lock file to sync multiple instances of the player
-        QLockFile lock_file (local_path + QStringLiteral(".lock"));
+// a single thread runs writes in submission order
+struct writer_pool : QThreadPool
+{
+    writer_pool () { setMaxThreadCount(1); }
+};
 
-        // try to acquire lock
-        if (!lock_file.tryLock(10000)) {
-            qCWarning(l_diskio) << "Failed to write to " << local_path << " because the file was locked for writing for more than 10 seconds.";
-            return false;
-        }
+// destroyed along with QCoreApplication, draining pending writes
+Q_APPLICATION_STATIC(writer_pool, disk_writer)
 
-        QFile file_object (local_path);
+// the upcast selects QtConcurrent::run's pool overload
+QThreadPool *
+write_pool ()
+{
+    return disk_writer();
+}
 
-        if (!file_object.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate)) {
-            qCWarning(l_diskio) << "Failed to open " << local_path << " for writing. Aborting.";
-            lock_file.unlock();
-            return false;
-        }
+// the lock syncs multiple instances of the player
+bool
+open_locked (QLockFile &lock_file, QFileDevice &file, QIODevice::OpenMode mode)
+{
+    if (!lock_file.tryLock(10000)) {
+        const char *reason =
+            lock_file.error() == QLockFile::LockFailedError ? "it stayed locked for more than 10 seconds." :
+            lock_file.error() == QLockFile::PermissionError ? "there is no permission to create its lock file." :
+                                                              "its lock file could not be created.";
 
-        QTextStream out(&file_object);
-        for (const QString& line : lines) {
-            out << line << "\n";
-        }
+        qCWarning(l_diskio) << "Failed to write to " << file.fileName() << " because " << reason;
+        return false;
+    }
 
-        file_object.close();
-        lock_file.unlock(); // free external lock
+    if (!file.open(mode | QIODevice::Text)) {
+        qCWarning(l_diskio) << "Failed to open " << file.fileName() << " for writing:" << file.errorString();
+        return false;
+    }
 
-        return true;
-    };
+    return true;
+}
 
-    return QtConcurrent::run(deferred_write, path, std::move(lines));
+bool
+stream_lines (QFileDevice &file, const QStringList &lines)
+{
+    QTextStream out (&file);
+
+    for (const QString &line : lines) {
+        out << line << "\n";
+    }
+
+    out.flush();
+
+    if (out.status() != QTextStream::Ok) {
+        qCWarning(l_diskio) << "Failed to write to " << file.fileName() << ":" << file.errorString();
+        return false;
+    }
+
+    return true;
+}
+
+bool
+replace_contents (const QString &path, const QStringList &lines)
+{
+    // declared before the file, so it is released after the file is closed
+    QLockFile lock_file (path + QStringLiteral(".lock"));
+    QSaveFile file (path);
+
+    // returning before commit() leaves the old content untouched
+    if (!open_locked(lock_file, file, QIODevice::WriteOnly) || !stream_lines(file, lines)) {
+        return false;
+    }
+
+    if (!file.commit()) {
+        qCWarning(l_diskio) << "Failed to commit " << path << ":" << file.errorString();
+        return false;
+    }
+
+    return true;
+}
+
+bool
+extend_contents (const QString &path, QStringList lines)
+{
+    QLockFile lock_file (path + QStringLiteral(".lock"));
+    QFile file (path);
+
+    // ReadWrite: the last byte has to be inspected
+    if (!open_locked(lock_file, file, QIODevice::ReadWrite | QIODevice::Append)) {
+        return false;
+    }
+
+    char last = '\n';
+
+    if (file.size() > 0 && (!file.seek(file.size() - 1) || !file.getChar(&last))) {
+        qCWarning(l_diskio) << "Failed to read the end of " << path << ":" << file.errorString();
+        return false;
+    }
+
+    // never glue the first new line to an unterminated last one
+    if (last != '\n') {
+        lines.prepend(QString());
+    }
+
+    return stream_lines(file, lines);
+}
+
+}
+
+QFuture<bool>
+write_lines (const QString &path, QStringList lines)
+{
+    return QtConcurrent::run(write_pool(), replace_contents, path, std::move(lines));
+}
+
+QFuture<bool>
+append_lines (const QString &path, QStringList lines)
+{
+    return QtConcurrent::run(write_pool(), extend_contents, path, std::move(lines));
 }
 
 bool

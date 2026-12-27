@@ -25,7 +25,8 @@ url_delta url_diff(const QSet<QUrl> &old_urls, const QSet<QUrl> &new_urls);
 [[nodiscard]]
 std::optional<QStringList> read_lines (const QString &path);
 
-QFuture<bool> write_lines (const QString &path, QStringList lines);
+QFuture<bool> write_lines  (const QString &path, QStringList lines);
+QFuture<bool> append_lines (const QString &path, QStringList lines);
 
 bool move_to_trash(const QString &path);
 

@@ -147,7 +147,7 @@ template <media_type T>
 QPersistentModelIndex
 AbstractMediaSequence::append(T item)
 {
-    return batch_append(std::array<T, 1>{std::move(item)}).at(0);
+    return batch_append(std::array<T, 1>{std::move(item)}).value(0);
 }
 
 template <media_type T, std::predicate<const std::remove_cvref_t<T> &> P>
