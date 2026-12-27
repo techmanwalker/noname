@@ -181,6 +181,8 @@ LyricsManifestLI::clear()
         m_d->m_lyrics.clear();
     }
     endResetModel();
+
+    emit count_changed();
 }
 
 // Lookup

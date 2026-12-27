@@ -15,7 +15,10 @@ ColumnLayout {
     property PlayerPresenter stateModel: PlayerPresenter
 
     required property LyricsManifest model
-    property int highlightedRowIndex: LyricsManifest.indexOfLyricAt(controls.position_ms)
+    property int highlightedRowIndex: {
+        LyricsManifest.count // notified on every load, even if equal: re-evaluates the row
+        return LyricsManifest.indexOfLyricAt(controls.position_ms)
+    }
 
     // whether to follow the lyrics by scrolling the list
     // warning: this is NOT vsynced, wished it was
