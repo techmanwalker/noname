@@ -16,8 +16,9 @@ Item {
     property alias playerLyrics: stack.currentIndex // 0 = player, 1 = lyrics
 
     // readonly, to set the background light anchors
-    readonly property alias playerGlobalBounds: theaterBounds.bounds
-    readonly property alias coverGlobalBounds:  theater.coverGlobalBounds
+    readonly property rect playerGlobalBounds: stack.currentIndex === 0 ? theaterBounds.bounds      : lyrics.contentBounds
+    readonly property rect coverGlobalBounds:  stack.currentIndex === 0 ? theater.coverGlobalBounds : lyrics.focusBounds
+
     readonly property alias coverSize: theater.coverSize
 
     signal backToBrowser()

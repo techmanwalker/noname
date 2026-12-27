@@ -33,6 +33,20 @@ ColumnLayout {
     readonly property real controlsFootprint: immersive ? 0
         : controls.implicitHeight + controls.Layout.topMargin + controls.Layout.bottomMargin + spacing
 
+    // inner anchors, window space: full height, one wrap width, centered
+    readonly property rect focusBounds: Qt.rect(
+        rootBounds.x + (rootBounds.width - lyricsRows_c.wrapWidth) / 2,
+        0,
+        lyricsRows_c.wrapWidth,
+        Window.height)
+
+    // outer anchors: a quarter of the way from focusBounds to each edge
+    readonly property rect contentBounds: {
+        const margin = (root.width - focusBounds.width) / 2 * 0.25
+        return Qt.rect(focusBounds.x - margin, focusBounds.y,
+                       focusBounds.width + 2 * margin, focusBounds.height)
+    }
+
     signal switchToPlayerViewRequested ()
     signal clickedOnEmptySpace ()
     signal scrollToHighlightRequested_r ()
@@ -233,5 +247,10 @@ ColumnLayout {
     SceneRect {
         id: controlsBounds
         target: controls
+    }
+
+    SceneRect {
+        id: rootBounds
+        target: root
     }
 }
