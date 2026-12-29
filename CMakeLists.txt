@@ -537,8 +537,6 @@ target_link_libraries(lyricsmanifest
 
         Qt6::Core
 
-        audioengine_in # track position, ask for current track if requested
-
         mediatypes
         rolecompiler
 
