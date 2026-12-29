@@ -211,7 +211,8 @@ target_compile_definitions(mediasequences PRIVATE QT_NO_URL_CAST_FROM_STRING)
 
 # --- Media transforms: filter (service), sort (header-only templates,
 #     in the interface),
-#     shuffle (model). One entity, one interface, one target.
+#     permutation proxy and its sequence projections.
+#       one entity, one interface, one target.
 
 add_library(mediatransforms_in INTERFACE)
 target_include_directories(mediatransforms_in INTERFACE src/interfaces)
@@ -575,7 +576,7 @@ target_link_libraries(playqueue
 
         mediasequences
 
-        # ShuffleProxy: the queue owns one next to its PlaylistSequence
+        # SequenceProjector: the queue owns one next to its PlaylistSequence
         mediatransforms
 
         # qml can drop tracks to the play queue graphically, needs to read them
