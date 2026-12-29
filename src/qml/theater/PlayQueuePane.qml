@@ -62,6 +62,7 @@ DropArea {
 
         TrackHeader {
             id: metadataContainer
+            visible: root.stateModel.isMediaLoaded
             title:  root.stateModel.title
             artist: root.stateModel.artist
             album:  root.stateModel.album
@@ -212,12 +213,7 @@ DropArea {
             Connections {
                 target: PlayerPresenter
 
-                function onTrackChanged () {
-                    if (!PlayerPresenter.isMediaLoaded && root.immersive) {
-                        root.immersiveToggleRequested()
-                    }
-                    queueAndMetadata_s.syncToMediaState()
-                }
+                function onTrackChanged () { queueAndMetadata_s.syncToMediaState() }
             }
 
             component PlaceholderLabel: Label {

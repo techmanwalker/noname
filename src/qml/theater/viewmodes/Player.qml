@@ -5,6 +5,7 @@ import Player.Theater
 import Player.LyricsManifest
 import Player.Primitives
 import Player.PlayQueue
+import Player.Presenter
 
 Item {
     id: root
@@ -30,6 +31,16 @@ Item {
             playerLyrics = 0;
         } else {
             backToBrowser()
+        }
+    }
+
+    Connections {
+        target: PlayerPresenter
+
+        function onTrackChanged () {
+            if (!PlayerPresenter.isMediaLoaded) {
+                root.immersive = false;
+            }
         }
     }
 
@@ -73,7 +84,9 @@ Item {
                 availableHeight: root.height
 
                 onSwitchToLyricsViewRequested: stack.currentIndex = 1
-                onImmersiveToggleRequested: root.immersive = !root.immersive
+
+                // can always leave immersive, can only enter it with media loaded
+                onImmersiveToggleRequested: root.immersive = !root.immersive && PlayerPresenter.isMediaLoaded
             }
         }
 
